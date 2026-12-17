@@ -48,6 +48,10 @@ import gri_master_reader  # noqa: E402
 from thresholds import bands_from_labels  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5.json')
+# Turkish text → English text for every active question and answer option.
+# A row whose Turkish text has no entry here (or in EN_BY_TR) stops the run:
+# add the English to this file and run again.
+TRANSLATIONS = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5_en.json')
 REPORT = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5_sync_report.md')
 
 # Reserved primary-key ranges for rows this script adds (far above anything
@@ -55,8 +59,6 @@ REPORT = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5_sync_report.md
 NEW_QUESTION_PK = 9001
 NEW_CHOICE_PK = 90001
 
-# Surveys whose questions already carry English translations.  When the
-# Turkish text of one of their rows changes, the English text must change too.
 LAYER_MAX = {'P': 4, 'I': 6, 'M': 6, 'R': 4}
 
 # ── Context for questions that only make sense next to the previous one ──
@@ -155,7 +157,8 @@ EXTRA_OPTIONS = {
     ('TECH-01', 'SEC'): [(2, 'PUE ve yenilenebilir enerji hedeflerinin ikisi de mevcut ve kamuya açıklanıyor')],
 }
 
-# English for Turkish strings that changed on rows which already had English.
+# English for Turkish strings that changed on rows which already had English
+# (G criteria and gate answers).  Everything else is in TRANSLATIONS.
 EN_BY_TR = {
     # gate answers
     'Hayır — tek sahipli / yönetici ortaklık yapısı': 'No — sole proprietorship / owner-managed structure',
@@ -259,6 +262,11 @@ def main():
 
     with open(FIXTURE, encoding='utf-8') as fh:
         data = json.load(fh)
+    with open(TRANSLATIONS, encoding='utf-8') as fh:
+        translations = json.load(fh)
+
+    def english(tr):
+        return EN_BY_TR.get(tr) or translations.get(tr, '')
     original = copy.deepcopy(data)
 
     questions = {o['pk']: o for o in data if o['model'] == 'questionnaire.question'}
@@ -313,14 +321,12 @@ def main():
         """English text for a row whose Turkish text is now ``tr_new``."""
         if explicit is not None:
             return explicit
-        if tr_new == tr_old:
+        if tr_new == tr_old and en_old:
             return en_old
-        if not en_old:
-            return ''
-        if tr_new in EN_BY_TR:
-            return EN_BY_TR[tr_new]
-        missing_en.append(f'{where}: {tr_new}')
-        return en_old
+        en = english(tr_new)
+        if not en:
+            missing_en.append(f'{where}: {tr_new}')
+        return en or en_old
 
     for pk in sorted(questions, key=lambda p: (questions[p]['fields']['survey'], questions[p]['fields']['order'])):
         qo = questions[pk]
@@ -348,10 +354,10 @@ def main():
         old_tr, old_en = f['text_tr'], f['text_en']
         if flat:
             new_tr = flat['text']
-            new_en = en_for(new_tr, old_tr, old_en, flat.get('text_en') if old_en else None, where)
+            new_en = en_for(new_tr, old_tr, old_en, flat.get('text_en'), where)
         elif ctx:
             new_tr = ctx[0]
-            new_en = en_for(new_tr, old_tr, old_en, ctx[1] if old_en else None, where)
+            new_en = en_for(new_tr, old_tr, old_en, ctx[1], where)
         else:
             new_tr = sq['text']
             new_en = en_for(new_tr, old_tr, old_en, where=where)
@@ -440,11 +446,7 @@ def main():
                 # "Option N" placeholders are not translations.
                 if old_cen.startswith('Option '):
                     old_cen = ''
-                sibling_has_en = any(c['fields']['text_en'] and not c['fields']['text_en'].startswith('Option ')
-                                     for c in existing)
-                new_cen = en_for(tr, old_ctr, old_cen,
-                                 en_explicit if (en_explicit and sibling_has_en) else None,
-                                 f'{where} choice c{co["pk"]}')
+                new_cen = en_for(tr, old_ctr, old_cen, en_explicit, f'{where} choice c{co["pk"]}')
                 if tr != old_ctr:
                     report['Answer options'].append(f'- **{where}** c{co["pk"]}: "{old_ctr}" → "{tr}"')
                 if new_score != old_score:
@@ -455,13 +457,9 @@ def main():
                 cf['order'] = order
                 keep_pks.add(co['pk'])
             else:
-                sibling_has_en = any(c['fields']['text_en'] and not c['fields']['text_en'].startswith('Option ')
-                                     for c in existing)
-                en_new = ''
-                if sibling_has_en:
-                    en_new = en_explicit or EN_BY_TR.get(tr, '')
-                    if not en_new:
-                        missing_en.append(f'{where} new choice: {tr}')
+                en_new = en_explicit or english(tr)
+                if not en_new:
+                    missing_en.append(f'{where} new choice: {tr}')
                 obj = {'model': 'questionnaire.choice', 'pk': next_c_pk, 'fields': {
                     'question': pk, 'text': tr, 'text_tr': tr, 'text_en': en_new,
                     'score': score or 0, 'order': order}}
@@ -493,7 +491,7 @@ def main():
                 continue
             obj = {'model': 'questionnaire.question', 'pk': next_q_pk, 'fields': {
                 'survey': pf['survey'], 'category': pf['category'],
-                'text': sub['text'], 'text_tr': sub['text'], 'text_en': '',
+                'text': sub['text'], 'text_tr': sub['text'], 'text_en': english(sub['text']),
                 'question_type': 'numerical', 'order': pf['order'] + 5, 'is_active': True,
                 'allow_multiple': False, 'created_at': '2026-12-17T00:00:00Z', 'attachment': '',
                 'sector': pf['sector'], 'criterion_code': code, 'layer': 'CONDITIONAL',
@@ -525,8 +523,17 @@ def main():
     for code, slot in unmapped:
         report['In the master bank but not in the fixture'].append(f'- {code} {slot}: {src[(code, slot)]["text"]}')
 
+    # Follow-ups added by an earlier run are skipped above; give them English too.
+    for pk, qo in questions.items():
+        f = qo['fields']
+        if f['is_active'] and not f['text_en'] and branch_follow_up(f['criterion_code'], f):
+            f['text_en'] = english(f['text_tr'])
+            if not f['text_en']:
+                missing_en.append(f'{f["criterion_code"]} follow-up (q{pk}): {f["text_tr"]}')
+
     if missing_en:
-        print('Missing English for changed rows that had English:', file=sys.stderr)
+        print(f'Missing English text; add these Turkish strings to {os.path.relpath(TRANSLATIONS, ROOT)}:',
+              file=sys.stderr)
         for m in missing_en:
             print('  ', m, file=sys.stderr)
         sys.exit(1)
@@ -593,9 +600,9 @@ def write_report(report, original, data):
         '  (P 4, I 6, M 6, R 4) when scored; G11 P options add up to 8.',
         '- **Not expressible**: G2 I is scored per selected function (1 pt each) instead of the',
         '  banded rule in the source ("4+ fonksiyon = 6, 2–3 = 4, 1 = 2").',
-        '- **English texts** were updated only where a row already had English (survey',
-        '  "Bölüm 1" and the gate Yes/No answers). Other English texts are still empty and fall',
-        '  back to Turkish.',
+        '- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every',
+        '  active question and answer option. Survey names stay Turkish: the dashboard uses them',
+        '  as phase keys.',
         '',
     ]
     for section in order + [s for s in report if s not in order]:

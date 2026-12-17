@@ -30,9 +30,9 @@ fixture match the master document; review it before deploying.
   (P 4, I 6, M 6, R 4) when scored; G11 P options add up to 8.
 - **Not expressible**: G2 I is scored per selected function (1 pt each) instead of the
   banded rule in the source ("4+ fonksiyon = 6, 2–3 = 4, 1 = 2").
-- **English texts** were updated only where a row already had English (survey
-  "Bölüm 1" and the gate Yes/No answers). Other English texts are still empty and fall
-  back to Turkish.
+- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
+  active question and answer option. Survey names stay Turkish: the dashboard uses them
+  as phase keys.
 
 ## Question text (33)
 

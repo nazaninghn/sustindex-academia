@@ -116,6 +116,15 @@ class FixtureIntegrityTest(SimpleTestCase):
         for pk, f in self.active().items():
             self.assertGreaterEqual(len(f['text_tr'].split()), 4, f'question {pk}: {f["text_tr"]!r}')
 
+    def test_every_active_row_has_english(self):
+        turkish_letters = re.compile('[ğĞşŞıİçÇöÖüÜ]')
+        active = self.active()
+        rows = [(f'question {pk}', f) for pk, f in active.items()]
+        rows += [(f'choice {c["pk"]}', c['fields']) for c in self.choices if c['fields']['question'] in active]
+        for label, f in rows:
+            self.assertTrue(f['text_en'].strip(), f'{label} has no English: {f["text_tr"]!r}')
+            self.assertIsNone(turkish_letters.search(f['text_en']), f'{label} English looks Turkish: {f["text_en"]!r}')
+
 
 def _q(survey, cat, **fields):
     q = Question(survey=survey, category=cat, text=fields.pop('text', 'Q'), **fields)
