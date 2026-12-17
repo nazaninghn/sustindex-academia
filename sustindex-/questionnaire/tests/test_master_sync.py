@@ -1,0 +1,291 @@
+"""Tests for the questionnaire ↔ GRI master bank sync.
+
+* numerical thresholds given only as labels ("≥90%", "60–89%", "<30%")
+* multi-select scoring (layer cap, answers saved before a question became
+  multi-select)
+* integrity of data/fixtures/questionnaire_v5.json
+* the reconcile_questionnaire_fixture deploy command
+"""
+import json
+import os
+import re
+import tempfile
+from decimal import Decimal
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
+
+from questionnaire.models import Answer, Category, Choice, Question, QuestionnaireAttempt, Survey
+from questionnaire.thresholds import (
+    bands_from_labels, normalise_thresholds, parse_band_label, score_numerical,
+)
+
+FIXTURE = os.path.join(settings.BASE_DIR, 'data', 'fixtures', 'questionnaire_v5.json')
+
+
+class ThresholdLabelTest(SimpleTestCase):
+    PERCENT = [('≥90%', 6), ('60–89%', 4), ('30–59%', 2), ('<30%', 0)]
+
+    def test_parse_labels(self):
+        self.assertEqual(parse_band_label('≥ 4 toplantı'), ('>=', 4.0, 4.0))
+        self.assertEqual(parse_band_label('60–89%'), ('range', 60.0, 89.0))
+        self.assertEqual(parse_band_label('3–4.9%'), ('range', 3.0, 4.9))
+        self.assertEqual(parse_band_label('<%25 veya değerlendirme yok'), ('<', 25.0, 25.0))
+        self.assertEqual(parse_band_label('İzlenmiyor'), (None, None, None))
+
+    def test_more_is_better(self):
+        bands = bands_from_labels(self.PERCENT)
+        for value, expected in [(100, 6), (90, 6), (89.5, 4), (60, 4), (59, 2), (30, 2), (29.9, 0), (0, 0)]:
+            self.assertEqual(score_numerical(bands, value), expected, value)
+
+    def test_less_is_better(self):
+        bands = bands_from_labels([('<2%', 6), ('2–4%', 4), ('4–6%', 2), ('>6% veya izlenmiyor', 0)])
+        for value, expected in [(0, 6), (1.99, 6), (2, 4), (4, 4), (5, 2), (6, 2), (6.5, 0)]:
+            self.assertEqual(score_numerical(bands, value), expected, value)
+
+    def test_counts_starting_at_zero(self):
+        bands = bands_from_labels([('0 — ihlal yok', 8), ('1 — giderildi', 4), ('2–3 ihlal', 1), ('≥4', 0)])
+        for value, expected in [(0, 8), (1, 4), (2, 1), (3, 1), (4, 0), (10, 0)]:
+            self.assertEqual(score_numerical(bands, value), expected, value)
+
+    def test_range_only_rows_no_longer_score_top_band(self):
+        """Old rows had only a label; every value used to match the first band."""
+        legacy = [{'range': r, 'score': s} for r, s in self.PERCENT]
+        self.assertTrue(all(b.get('min') is not None or b.get('max') is not None
+                            for b in normalise_thresholds(legacy)[:-1]))
+        self.assertEqual(score_numerical(legacy, 10), 0)
+        self.assertEqual(score_numerical(legacy, 75), 4)
+        self.assertEqual(score_numerical(legacy, 95), 6)
+
+    def test_explicit_bounds_kept(self):
+        bands = [{'min': 4, 'max': None, 'score': 6}, {'min': 0, 'max': 3, 'score': 2}]
+        self.assertEqual(normalise_thresholds(bands), bands)
+        self.assertEqual(score_numerical(bands, 3.5), 0)   # gap stays a gap
+        self.assertEqual(score_numerical(None, 3), 0)
+        self.assertEqual(score_numerical(bands, None), 0)
+
+
+class FixtureIntegrityTest(SimpleTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        with open(FIXTURE, encoding='utf-8') as fh:
+            data = json.load(fh)
+        cls.questions = {o['pk']: o['fields'] for o in data if o['model'] == 'questionnaire.question'}
+        cls.choices = [o for o in data if o['model'] == 'questionnaire.choice']
+        cls.categories = [o for o in data if o['model'] == 'questionnaire.category']
+        cls.surveys = {o['pk']: o['fields'] for o in data if o['model'] == 'questionnaire.survey'}
+
+    def active(self):
+        return {pk: f for pk, f in self.questions.items() if f['is_active']}
+
+    def test_multi_questions_allow_multiple(self):
+        for pk, f in self.questions.items():
+            self.assertEqual(f['question_type'] == 'multi', f['allow_multiple'], f'question {pk}')
+
+    def test_no_placeholder_options(self):
+        for c in self.choices:
+            f = c['fields']
+            for text in (f['text'], f['text_tr'], f['text_en']):
+                self.assertIsNone(re.match(r'^Option \d+$', text or ''), f'choice {c["pk"]}: {text!r}')
+
+    def test_choice_questions_have_options(self):
+        with_choices = {c['fields']['question'] for c in self.choices}
+        for pk, f in self.active().items():
+            if f['question_type'] in ('single', 'multi', 'binary'):
+                self.assertIn(pk, with_choices, f'question {pk} ({f["criterion_code"]} {f["layer"]})')
+
+    def test_numerical_thresholds_are_scorable(self):
+        for pk, f in self.active().items():
+            bands = f['numerical_thresholds']
+            if f['question_type'] != 'numerical' or not bands:
+                continue
+            self.assertTrue(all('range' in b for b in bands), pk)
+            self.assertTrue(any(b.get('min') is not None or b.get('max') is not None for b in bands), pk)
+            top = max(b['score'] for b in bands)
+            self.assertTrue(any(score_numerical(bands, v) == top for v in (0, 100, 1000)),
+                            f'question {pk}: top score unreachable')
+
+    def test_follow_ups_come_after_their_parent(self):
+        for pk, f in self.active().items():
+            parent = f['conditional_on_question']
+            if f['layer'] == 'CONDITIONAL' and parent in self.questions:
+                self.assertGreater(f['order'], self.questions[parent]['order'], f'question {pk}')
+
+    def test_question_texts_are_complete(self):
+        for pk, f in self.active().items():
+            self.assertGreaterEqual(len(f['text_tr'].split()), 4, f'question {pk}: {f["text_tr"]!r}')
+
+    def test_every_active_row_has_english(self):
+        turkish_letters = re.compile('[ğĞşŞıİçÇöÖüÜ]')
+        active = self.active()
+        rows = [(f'question {pk}', f) for pk, f in active.items()]
+        rows += [(f'choice {c["pk"]}', c['fields']) for c in self.choices if c['fields']['question'] in active]
+        for label, f in rows:
+            self.assertTrue(f['text_en'].strip(), f'{label} has no English: {f["text_tr"]!r}')
+            self.assertIsNone(turkish_letters.search(f['text_en']), f'{label} English looks Turkish: {f["text_en"]!r}')
+
+    def test_categories_have_turkish_and_english_names(self):
+        for c in self.categories:
+            f = c['fields']
+            self.assertTrue(f['name_tr'].strip(), f'category {c["pk"]} ({f["name"]}) has no Turkish name')
+            self.assertTrue(f['name_en'].strip(), f'category {c["pk"]} ({f["name"]}) has no English name')
+            # The questionnaire finds the sector phase by "Sector" in the English name.
+            if self.surveys[f['survey']]['name'].startswith('GRI Sector:'):
+                self.assertIn('Sector', f['name_en'], f'category {c["pk"]}')
+
+
+def _q(survey, cat, **fields):
+    q = Question(survey=survey, category=cat, text=fields.pop('text', 'Q'), **fields)
+    q.save(skip_validation=True)
+    return q
+
+
+class MultiSelectScoringTest(TestCase):
+    def setUp(self):
+        self.survey = Survey.objects.create(name='S')
+        self.cat = Category.objects.create(survey=self.survey, name='C', order=0)
+        user = get_user_model().objects.create_user(username='u', password='pw')
+        self.attempt = QuestionnaireAttempt.objects.create(user=user, survey=self.survey)
+
+    def test_layer_cap(self):
+        q = _q(self.survey, self.cat, question_type='multi', allow_multiple=True, layer='P', criterion_code='G11')
+        opts = [Choice.objects.create(question=q, text=f'F{i}', score=s, order=i)
+                for i, s in enumerate([2, 1, 2, 1, 1, 1])]
+        self.assertEqual(q.get_max_possible_score(), 4)
+        ans = Answer.objects.create(attempt=self.attempt, question=q)
+        ans.choices.set(opts)
+        self.assertEqual(ans.get_total_score(), 4)
+        ans.choices.set(opts[:2])
+        self.assertEqual(ans.get_total_score(), 3)
+
+    def test_sector_question_not_capped(self):
+        q = _q(self.survey, self.cat, question_type='multi', allow_multiple=True, layer='', criterion_code='AG-03')
+        opts = [Choice.objects.create(question=q, text=f'O{i}', score=s, order=i)
+                for i, s in enumerate([4, 3, 3, 0])]
+        self.assertEqual(q.get_max_possible_score(), 10)
+        ans = Answer.objects.create(attempt=self.attempt, question=q)
+        ans.choices.set(opts[:3])
+        self.assertEqual(ans.get_total_score(), 10)
+
+    def test_answer_saved_as_single_choice_still_scores(self):
+        q = _q(self.survey, self.cat, question_type='multi', allow_multiple=True, layer='I')
+        a = Choice.objects.create(question=q, text='A', score=2, order=0)
+        ans = Answer.objects.create(attempt=self.attempt, question=q, choice=a)
+        self.assertEqual(ans.get_total_score(), 2)
+
+    def test_numerical_label_only_thresholds(self):
+        q = _q(self.survey, self.cat, question_type='numerical', layer='I',
+               numerical_thresholds=[{'range': '≥90%', 'score': 6}, {'range': '60–89%', 'score': 4},
+                                     {'range': '30–59%', 'score': 2}, {'range': '<30%', 'score': 0}])
+        ans = Answer.objects.create(attempt=self.attempt, question=q, numerical_value=Decimal('45'))
+        self.assertEqual(ans.get_total_score(), 2)
+        self.assertEqual(q.get_max_possible_score(), 6)
+
+
+class ReconcileCommandTest(TestCase):
+    def setUp(self):
+        self.survey = Survey.objects.create(name='S')
+        self.cat = Category.objects.create(survey=self.survey, name='C', order=0)
+        user = get_user_model().objects.create_user(username='u', password='pw')
+        self.attempt = QuestionnaireAttempt.objects.create(user=user, survey=self.survey)
+
+        self.single = _q(self.survey, self.cat, question_type='single', layer='P')
+        self.keep = Choice.objects.create(question=self.single, text='Keep', score=4, order=0)
+        self.stale = Choice.objects.create(question=self.single, text='Option 4', score=0, order=1)
+        self.multi = _q(self.survey, self.cat, question_type='multi', allow_multiple=True, layer='I')
+        self.m1 = Choice.objects.create(question=self.multi, text='M1', score=2, order=0)
+        self.m2 = Choice.objects.create(question=self.multi, text='M2', score=1, order=1)
+        self.unrelated = _q(self.survey, self.cat, question_type='single')
+        self.other = Choice.objects.create(question=self.unrelated, text='Admin-made', score=1, order=0)
+
+        self.ans_stale = Answer.objects.create(attempt=self.attempt, question=self.single, choice=self.stale)
+        self.ans_multi = Answer.objects.create(attempt=self.attempt, question=self.multi, choice=self.m1)
+
+        fixture = [
+            {'model': 'questionnaire.question', 'pk': self.single.pk, 'fields': {}},
+            {'model': 'questionnaire.question', 'pk': self.multi.pk, 'fields': {}},
+            {'model': 'questionnaire.choice', 'pk': self.keep.pk, 'fields': {}},
+            {'model': 'questionnaire.choice', 'pk': self.m1.pk, 'fields': {}},
+            {'model': 'questionnaire.choice', 'pk': self.m2.pk, 'fields': {}},
+        ]
+        fd, self.path = tempfile.mkstemp(suffix='.json')
+        with os.fdopen(fd, 'w') as fh:
+            json.dump(fixture, fh)
+        self.addCleanup(os.remove, self.path)
+
+    def test_dry_run_changes_nothing(self):
+        call_command('reconcile_questionnaire_fixture', self.path, '--dry-run', stdout=open(os.devnull, 'w'))
+        self.assertTrue(Choice.objects.filter(pk=self.stale.pk).exists())
+        self.ans_multi.refresh_from_db()
+        self.assertEqual(self.ans_multi.choice_id, self.m1.pk)
+
+    def test_prunes_stale_choices_and_keeps_answers(self):
+        call_command('reconcile_questionnaire_fixture', self.path, stdout=open(os.devnull, 'w'))
+        self.assertFalse(Choice.objects.filter(pk=self.stale.pk).exists())
+        self.assertTrue(Choice.objects.filter(pk=self.other.pk).exists())   # question not in fixture
+        self.ans_stale.refresh_from_db()                                     # answer survives
+        self.assertIsNone(self.ans_stale.choice_id)
+
+        self.ans_multi.refresh_from_db()
+        self.assertIsNone(self.ans_multi.choice_id)
+        self.assertEqual(list(self.ans_multi.choices.values_list('pk', flat=True)), [self.m1.pk])
+        self.assertEqual(self.ans_multi.get_total_score(), 2)
+
+
+class TypedNumberTest(SimpleTestCase):
+    def test_normalise_number_input(self):
+        from questionnaire.thresholds import normalise_number_input
+        cases = {'45': '45', '12,5': '12.5', ' 30 % ': '30', '1.234,5': '1234.5', '1,234.5': '1234.5',
+                 '-3,25': '-3.25', '': None, '   ': None, None: None, 'abc': 'abc'}
+        for raw, expected in cases.items():
+            self.assertEqual(normalise_number_input(raw), expected, raw)
+
+
+class BilingualSplitTest(SimpleTestCase):
+    def test_only_legacy_pairs_are_split(self):
+        from questionnaire.serializers import LocalisedRepresentationMixin as M
+        self.assertEqual(M._split_bilingual('Evet / Yes', 'tr'), 'Evet')
+        self.assertEqual(M._split_bilingual('Evet / Yes', 'en'), 'Yes')
+        for text in ('Hayır / Uygulanamaz', 'Evet / belirsiz', 'Müşteriler / son kullanıcılar',
+                     'CSRD / ESRS', 'Yes / We have a policy'):
+            self.assertEqual(M._split_bilingual(text, 'tr'), text)
+            self.assertEqual(M._split_bilingual(text, 'en'), text)
+
+
+class NumericalAnswerApiTest(TestCase):
+    def setUp(self):
+        from rest_framework.test import APIClient
+        self.survey = Survey.objects.create(name='S')
+        cat = Category.objects.create(survey=self.survey, name='C', order=0)
+        self.user = get_user_model().objects.create_user(username='num', password='pw')
+        self.attempt = QuestionnaireAttempt.objects.create(user=self.user, survey=self.survey)
+        self.q = _q(self.survey, cat, question_type='numerical', layer='I',
+                    numerical_thresholds=bands_from_labels([('≥10%', 6), ('5–9%', 4), ('1–4%', 2), ('<1%', 0)]))
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def _post(self, value):
+        return self.client.post('/api/v1/answers/', {
+            'attempt': self.attempt.pk, 'question': self.q.pk, 'numerical_value': value,
+        }, format='json', secure=True)   # settings redirect plain HTTP
+
+    def test_decimal_comma_is_saved_and_scored(self):
+        res = self._post('7,5')
+        self.assertIn(res.status_code, (200, 201), res.content)
+        ans = Answer.objects.get(attempt=self.attempt, question=self.q)
+        self.assertEqual(ans.numerical_value, Decimal('7.50'))
+        self.assertEqual(ans.get_total_score(), 4)
+
+    def test_extra_decimals_are_rounded(self):
+        res = self._post('12,345')
+        self.assertIn(res.status_code, (200, 201), res.content)
+        self.assertEqual(Answer.objects.get(attempt=self.attempt, question=self.q).numerical_value,
+                         Decimal('12.35'))
+
+    def test_text_is_rejected_with_a_field_error(self):
+        res = self._post('yok')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('numerical_value', res.json())

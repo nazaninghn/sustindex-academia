@@ -11,11 +11,14 @@
 #    wiping user data (attempts + answers are preserved).
 #    Stale surveys (not in v5) are soft-deactivated.
 # 6. Loads questionnaire fixture (data/fixtures/questionnaire_v5.json)
-#    — exact copy of verified local SQLite data (418 Q, 1281 choices)
-#    — to regenerate: python manage.py dumpdata questionnaire.survey
-#      questionnaire.category questionnaire.question questionnaire.choice
-#      --indent 2 > data/fixtures/questionnaire_v5.json
-# 7. Resets DB sequences so new inserts don't conflict with fixture IDs
+#    — 420 Q (417 active), 1291 choices, matched to the GRI master
+#      question bank (GRI_Master_Soru_Bankasi.docx)
+#    — to regenerate from the master document:
+#      python scripts/sync_questionnaire_with_master.py <master.docx>
+#      (review data/fixtures/questionnaire_v5_sync_report.md)
+# 7. Removes choices the fixture no longer defines and moves saved answers
+#    to the selection mode (single / multi) each question now uses
+# 8. Resets DB sequences so new inserts don't conflict with fixture IDs
 # ============================================================
 
 set -o errexit
@@ -95,6 +98,10 @@ print(f'User data preserved: {QuestionnaireAttempt.objects.count()} attempts, {A
 echo ""
 echo "=== Loading questionnaire fixture (upserts v5 structure) ==="
 python manage.py loaddata "$SCRIPT_DIR/data/fixtures/questionnaire_v5.json"
+
+echo ""
+echo "=== Reconciling questionnaire with fixture (stale choices, selection mode) ==="
+python manage.py reconcile_questionnaire_fixture "$SCRIPT_DIR/data/fixtures/questionnaire_v5.json"
 
 echo ""
 echo "=== Resetting DB sequences after fixture load ==="

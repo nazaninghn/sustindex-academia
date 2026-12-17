@@ -1,4 +1,8 @@
+import re
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
 from rest_framework import serializers
+from .thresholds import normalise_number_input
 from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
@@ -42,25 +46,32 @@ class LocalisedRepresentationMixin:
         # crafted ?lang=../../etc/passwd never reaches downstream code.
         return raw if raw in ('tr', 'en') else ''
 
+    # English half of a legacy two-language answer such as "Evet / Yes".
+    _EN_ANSWER_RE = re.compile(
+        r'^(yes|no|partially|partly|unknown|not applicable|n/a|none|planned|in progress)\b', re.I)
+
     @staticmethod
     def _split_bilingual(text: str, lang: str) -> str:
         """
-        Split combined "Turkish part / English part" stored by the v5 importer.
-        The separator is always ' / ' (space-slash-space).
-        Internal slashes like "ISO 27001/NIST" have no surrounding spaces and
-        are therefore never mistaken for language separators.
+        Split a legacy "Turkish / English" pair ("Evet / Yes", "Hayır / No").
+
+        Only such pairs are split.  A " / " inside one language
+        ("Hayır / Uygulanamaz", "Müşteriler / son kullanıcılar",
+        "Yes / We have a policy") is part of the text: splitting it showed
+        users only the first word.  Mirrors splitBilingual in
+        frontend/lib/questionnaire-answers.ts.
         Returns the language-appropriate half, or the original string unchanged.
         """
         if not text:
             return text
-        sep = text.find(' / ')
-        if sep == -1:
+        parts = text.split(' / ')
+        if len(parts) != 2:
             return text
-        tr_part = text[:sep].strip()
-        en_part = text[sep + 3:].strip()
-        if tr_part and en_part:
-            return tr_part if lang == 'tr' else en_part
-        return text
+        tr_part, en_part = parts[0].strip(), parts[1].strip()
+        en_re = LocalisedRepresentationMixin._EN_ANSWER_RE
+        if not tr_part or not en_part or not en_re.match(en_part) or en_re.match(tr_part):
+            return text
+        return tr_part if lang == 'tr' else en_part
 
     @staticmethod
     def _localise(representation: dict, instance, lang: str, mapping: dict) -> dict:
@@ -418,6 +429,24 @@ class AnswerCreateSerializer(serializers.ModelSerializer):
         # final safety net.
         validators = []
     
+    def to_internal_value(self, data):
+        # Accept numbers as users type them ("12,5" with a Turkish decimal
+        # comma, "45 %"): DecimalField alone rejects them.
+        raw = data.get('numerical_value') if hasattr(data, 'get') else None
+        if isinstance(raw, str):
+            data = data.copy()
+            value = normalise_number_input(raw)
+            if value is None:
+                data.pop('numerical_value', None)
+            else:
+                try:
+                    # the column keeps 2 decimals
+                    value = str(Decimal(value).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+                except InvalidOperation:
+                    pass
+                data['numerical_value'] = value
+        return super().to_internal_value(data)
+
     def validate(self, data):
         # Fix R4-M-01: verify the single `choice` FK belongs to the `question`
         # being answered.  Without this check a client could submit any choice ID
