@@ -11,6 +11,9 @@ import { attemptAPI } from '@/lib/api';
 import { emitDataChange } from '@/lib/events';
 import logger from '@/lib/logger';
 import { GRI_PHASE_DEFS, loc, cleanQuestionText } from '@/components/questionnaire/utils';
+import {
+  isExclusiveChoice, isMultiSelect, normaliseNumberInput, toggleSelection,
+} from '@/lib/questionnaire-answers';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
 
 // ─── Gate / Conditional navigation helpers ─────────────────────────────────
@@ -338,7 +341,7 @@ export function useQuestionnaire() {
     naAnswers[qItem.id] ||
     (answers[qItem.id] ?? []).length > 0 ||
     (textAnswers[qItem.id] ?? '').trim().length > 0 ||
-    (numericalAnswers[qItem.id] ?? '').trim().length > 0
+    normaliseNumberInput(numericalAnswers[qItem.id]) !== null
   ).length;
   const visibleTotal  = visibleQuestions.length;
   const progress      = visibleTotal > 0 ? Math.round((answeredCount / visibleTotal) * 100) : 0;
@@ -362,14 +365,40 @@ export function useQuestionnaire() {
   const isTextType  = q?.question_type === 'text' || (!isNumericalType && !isBinaryType && q?.choices?.length === 0);
   const isMixedType = q?.question_type === 'mixed';
   const hasChoices  = (q?.choices?.length ?? 0) > 0 && !isTextType && !isNumericalType;
+  /** Multi-select when flagged allow_multiple OR typed 'multi' (some rows carry only one). */
+  const isMulti     = isMultiSelect(q);
+  /** The typed number in API form ("12,5" → "12.5"), or null when it is not a number. */
+  const numericalParsed = isNumericalType ? normaliseNumberInput(numericalValue) : null;
 
   const canSubmit =
     isNA ||
     (hasChoices && selection.length > 0) ||
-    (isNumericalType && numericalValue.trim().length > 0) ||
+    (isNumericalType && numericalParsed !== null) ||
     (isTextType && textAns.trim().length > 0) ||
     (isMixedType && (selection.length > 0 || textAns.trim().length > 0)) ||
     (!hasChoices && !isTextType && !isNumericalType);
+
+  /** Why "Next" cannot save yet — shown instead of silently ignoring the click. */
+  const submitBlockedReason = (): string => {
+    const tr = lang === 'tr';
+    if (isNumericalType) {
+      return numericalValue.trim()
+        ? (tr ? `"${numericalValue.trim()}" geçerli bir sayı değil. Örnek: 45 veya 12,5. Bilmiyorsanız "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.`
+              : `"${numericalValue.trim()}" is not a valid number. Example: 45 or 12.5. If it does not apply, tick "Not applicable".`)
+        : (tr ? 'Lütfen sayısal bir değer girin (örnek: 45 veya 12,5) ya da "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.'
+              : 'Please enter a number (e.g. 45 or 12.5) or tick "Not applicable".');
+    }
+    if (isTextType) {
+      return tr ? 'Lütfen yanıtınızı yazın ya da "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.'
+                : 'Please type your answer or tick "Not applicable".';
+    }
+    if (isMulti) {
+      return tr ? 'Lütfen en az bir seçenek işaretleyin ya da "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.'
+                : 'Please select at least one option or tick "Not applicable".';
+    }
+    return tr ? 'Lütfen bir seçenek işaretleyin ya da "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.'
+              : 'Please select an option or tick "Not applicable".';
+  };
 
   /* qText / choiceText: use `text` directly — after refreshTexts() the API already
    * returns the correct language in `text`.  loc() is kept as extra safety for
@@ -417,7 +446,7 @@ export function useQuestionnaire() {
       naAnswers[qid] ||
       (answers[qid] ?? []).length > 0 ||
       (textAnswers[qid] ?? '').trim().length > 0 ||
-      (numericalAnswers[qid] ?? '').trim().length > 0
+      normaliseNumberInput(numericalAnswers[qid]) !== null
     );
   }, [phaseBoundaries, naAnswers, answers, textAnswers, numericalAnswers]);
 
@@ -439,17 +468,14 @@ export function useQuestionnaire() {
   const toggleChoice = (choiceId: number) => {
     if (!q) return;
     const qid = q.id;
-    if (q.allow_multiple) {
-      setAnswers((prev) => {
-        const current = prev[qid] ?? [];
-        const next = current.includes(choiceId)
-          ? current.filter((c) => c !== choiceId)
-          : [...current, choiceId];
-        return { ...prev, [qid]: next };
-      });
-    } else {
-      setAnswers((prev) => ({ ...prev, [qid]: [choiceId] }));
-    }
+    const multi = isMultiSelect(q);
+    // "Hiçbiri" / "None" cannot be combined with the other options.
+    const exclusiveIds = multi ? q.choices.filter(isExclusiveChoice).map((c) => c.id) : [];
+    setAnswers((prev) => ({
+      ...prev,
+      [qid]: toggleSelection(prev[qid] ?? [], choiceId, multi, exclusiveIds),
+    }));
+    setError('');
   };
 
   const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -487,6 +513,7 @@ export function useQuestionnaire() {
   const updateNumericalAnswer = (val: string) => {
     if (!q) return;
     setNumericalAnswers((prev) => ({ ...prev, [q.id]: val }));
+    setError('');
   };
 
   const updateNote = (val: string) => {
@@ -545,10 +572,10 @@ export function useQuestionnaire() {
     if (isNA) {
       const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, true);
       answerId = res?.id ?? null;
-    } else if (isNumericalType && numericalValue.trim()) {
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, false, numericalValue);
+    } else if (isNumericalType && numericalParsed !== null) {
+      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, false, numericalParsed);
       answerId = res?.id ?? null;
-    } else if (hasChoices && q.allow_multiple && selection.length > 0) {
+    } else if (hasChoices && isMulti && selection.length > 0) {
       const res = await attemptAPI.submitAnswer(Number(id), q.id, null, selection, note, textAns, false);
       answerId = res?.id ?? null;
     } else if (hasChoices && selection.length > 0) {
@@ -564,7 +591,7 @@ export function useQuestionnaire() {
       answerId = res?.id ?? null;
     }
     return answerId;
-  }, [q, id, isNA, hasChoices, isTextType, isNumericalType, selection, note, textAns, numericalValue]);
+  }, [q, id, isNA, hasChoices, isMulti, isTextType, isNumericalType, selection, note, textAns, numericalParsed]);
 
   /** Flash the "✓ Saved" indicator for 1.8 s */
   const flashSaved = useCallback(() => {
@@ -575,6 +602,12 @@ export function useQuestionnaire() {
 
   const handleNext = async () => {
     if (!q || saving || submitLockRef.current) return;
+    // The Next button stays clickable so an incomplete answer gets an
+    // explanation instead of a silently dead button.
+    if (!canSubmit) {
+      setError(submitBlockedReason());
+      return;
+    }
     submitLockRef.current = true;
     setSaving(true);
     setError('');
@@ -658,7 +691,7 @@ export function useQuestionnaire() {
       // Gate / conditional gate — block navigation to questions that are currently hidden
       if (!isQuestionVisible(targetQItem, answers, questions)) return;
     }
-    if (q && (selection.length > 0 || note.trim() || textAns.trim())) {
+    if (q && (selection.length > 0 || note.trim() || textAns.trim() || numericalParsed !== null)) {
       try {
         // FM-1: single call replaces the 3-branch inline dispatch
         const answerId = await saveCurrentAnswer();
@@ -779,7 +812,7 @@ export function useQuestionnaire() {
       const done = !!naAnswers[qItem.id] ||
         (answers[qItem.id] ?? []).length > 0 ||
         (textAnswers[qItem.id] ?? '').trim().length > 0 ||
-        (numericalAnswers[qItem.id] ?? '').trim().length > 0;
+        normaliseNumberInput(numericalAnswers[qItem.id]) !== null;
       ch.total += 1;
       ch.idxs.push(i);
       if (done) ch.answered += 1;
@@ -814,6 +847,7 @@ export function useQuestionnaire() {
     /* answer maps */
     answers,
     textAnswers,
+    numericalAnswers,
     /* refs */
     fileInputRef,
     /* derived — current question */
@@ -837,6 +871,7 @@ export function useQuestionnaire() {
     isNumericalType,
     isBinaryType,
     hasChoices,
+    isMulti,
     canSubmit,
     qText,
     catLabel,

@@ -193,6 +193,7 @@ export default function QuestionnairePage() {
             chapterIdxs={chapterIdxs}
             answers={qs.answers}
             textAnswers={qs.textAnswers}
+            numericalAnswers={qs.numericalAnswers}
             bookmarks={qs.bookmarks}
             naAnswers={qs.naAnswers}
             unlockedUpToPhase={qs.unlockedUpToPhase}

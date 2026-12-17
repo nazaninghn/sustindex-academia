@@ -5,6 +5,7 @@
 
 import { Icon } from '@/components/shared';
 import { Ic } from '@/components/dashboard/icons';
+import { normaliseNumberInput } from '@/lib/questionnaire-answers';
 import { GRI_PHASE_DEFS } from './utils';
 import type { Question } from './types';
 import './questionnaire.css';
@@ -16,6 +17,8 @@ interface Props {
   chapterIdxs: number[];
   answers: Record<number, number[]>;
   textAnswers: Record<number, string>;
+  /** Typed numbers per question — a valid number counts as answered. */
+  numericalAnswers?: Record<number, string>;
   bookmarks?: Record<number, boolean>;
   naAnswers?: Record<number, boolean>;
   unlockedUpToPhase: number;
@@ -39,6 +42,7 @@ export function QuestionNav({
   chapterIdxs,
   answers,
   textAnswers,
+  numericalAnswers = {},
   bookmarks = {},
   naAnswers = {},
   unlockedUpToPhase,
@@ -78,7 +82,8 @@ export function QuestionNav({
             if (!qItem) return null;
             const dotPhaseNum  = GRI_PHASE_DEFS.find(({ match }) => qItem.category_name?.includes(match))?.num ?? 1;
             const isLocked     = dotPhaseNum > unlockedUpToPhase;
-            const isAnswered   = naAnswers[qItem.id] || (answers[qItem.id] ?? []).length > 0 || (textAnswers[qItem.id] ?? '').trim().length > 0;
+            const isAnswered   = naAnswers[qItem.id] || (answers[qItem.id] ?? []).length > 0 || (textAnswers[qItem.id] ?? '').trim().length > 0
+              || normaliseNumberInput(numericalAnswers[qItem.id]) !== null;
             const isBookmarked = bookmarks[qItem.id] ?? false;
             const isCurrent    = i === currentIdx;
             return (
@@ -108,11 +113,14 @@ export function QuestionNav({
         )}
 
         {/* Next / Finish */}
+        {/* Stays clickable while the answer is incomplete: the click explains
+            what is missing (inline error above) instead of doing nothing. */}
         <button
           className="btn btn-primary qx-nav-btn"
           onClick={onNext}
-          disabled={!canSubmit || saving}
-          style={{ opacity: canSubmit ? 1 : 0.4 }}
+          disabled={saving}
+          aria-disabled={!canSubmit || undefined}
+          style={{ opacity: canSubmit ? 1 : 0.55 }}
         >
           {saving
             ? (lang === 'tr' ? 'Kaydediliyor…' : 'Saving…')

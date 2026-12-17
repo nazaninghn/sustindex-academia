@@ -1,0 +1,119 @@
+/* Questionnaire answer helpers.
+ *
+ * Pure functions (no React, no I/O) behind the question screen: how a
+ * selection changes when an option is clicked, how a typed number is read,
+ * which text of a translatable row is shown, and whether a Yes/No option is
+ * the "yes" one. Covered by tests/questionnaire-answers.test.mjs.
+ */
+
+export interface SelectableQuestion {
+  allow_multiple?: boolean;
+  question_type?: string;
+}
+
+export interface TranslatableText {
+  text?: string;
+  text_tr?: string;
+  text_en?: string;
+}
+
+/** A question accepts several options when it is flagged `allow_multiple`
+ *  or typed `multi` (some rows only carry one of the two). */
+export function isMultiSelect(q: SelectableQuestion | null | undefined): boolean {
+  return !!q && (q.allow_multiple === true || q.question_type === 'multi');
+}
+
+/* "Hiçbiri" / "None" / "Politika yok" in a multi-select list means "none of
+ * the above": it cannot be combined with the other options. */
+const EXCLUSIVE_RE = /^\s*(hiçbiri|hicbiri|none|politika yok|no policy)(?![\p{L}\p{N}])/iu;
+
+export function isExclusiveChoice(choice: TranslatableText): boolean {
+  return [choice.text_tr, choice.text_en, choice.text].some(
+    (t) => typeof t === 'string' && EXCLUSIVE_RE.test(t),
+  );
+}
+
+/**
+ * Selection after clicking `choiceId`.
+ *  - single choice: the clicked option replaces the selection;
+ *  - multi-select: the clicked option is toggled; picking a "none of the
+ *    above" option clears the others, and picking any other option clears
+ *    "none of the above".
+ */
+export function toggleSelection(
+  current: readonly number[],
+  choiceId: number,
+  multi: boolean,
+  exclusiveIds: readonly number[] = [],
+): number[] {
+  if (!multi) return [choiceId];
+  if (current.includes(choiceId)) return current.filter((c) => c !== choiceId);
+  if (exclusiveIds.includes(choiceId)) return [choiceId];
+  return [...current.filter((c) => !exclusiveIds.includes(c)), choiceId];
+}
+
+/**
+ * Read a number typed by the user, or null when it is not a number.
+ * Accepts a decimal comma ("12,5"), Turkish/English thousands separators
+ * ("1.234,5", "1,234.5"), spaces and a trailing or leading percent sign.
+ */
+export function parseNumberInput(raw: string | null | undefined): number | null {
+  if (raw == null) return null;
+  let s = String(raw).replace(/[\s\u00a0\u202f]/g, '').replace(/^%|%$/g, '');
+  if (!s) return null;
+  const lastComma = s.lastIndexOf(',');
+  const lastDot = s.lastIndexOf('.');
+  if (lastComma !== -1 && lastDot !== -1) {
+    // the separator that comes last is the decimal one
+    const decimal = lastComma > lastDot ? ',' : '.';
+    const thousands = decimal === ',' ? '.' : ',';
+    s = s.split(thousands).join('').replace(decimal, '.');
+  } else if (lastComma !== -1) {
+    s = (s.match(/,/g) || []).length > 1 ? s.split(',').join('') : s.replace(',', '.');
+  } else if ((s.match(/\./g) || []).length > 1) {
+    s = s.split('.').join('');
+  }
+  if (!/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** The value sent to the API: dot decimal, at most 2 decimals (the server
+ *  stores 2), or null when the input is not a number. */
+export function normaliseNumberInput(raw: string | null | undefined): string | null {
+  const n = parseNumberInput(raw);
+  if (n === null) return null;
+  return String(Math.round(n * 100) / 100);
+}
+
+/* Legacy rows stored both languages in one field: "Evet / Yes",
+ * "Hayır / No", "Kısmen / Partially".  Only such pairs are split; a " / "
+ * inside one language ("CEO / çalışan ücret oranı", "Hayır / Uygulanamaz")
+ * is part of the text and must be shown in full. */
+const EN_ANSWER_RE = /^(yes|no|partially|partly|unknown|not applicable|n\/a|none|planned|in progress)\b/i;
+
+export function splitBilingual(raw: string, lang: string): string {
+  if (!raw) return raw;
+  const parts = raw.split(' / ');
+  if (parts.length !== 2) return raw;
+  const tr = parts[0].trim();
+  const en = parts[1].trim();
+  if (!tr || !en || !EN_ANSWER_RE.test(en) || EN_ANSWER_RE.test(tr)) return raw;
+  return lang === 'en' ? en : tr;
+}
+
+/** Text of a translatable row in `lang`, falling back to the main text. */
+export function localText(obj: TranslatableText, lang: string): string {
+  if (lang === 'tr' && obj.text_tr) return splitBilingual(obj.text_tr, 'tr');
+  if (lang === 'en' && obj.text_en) return splitBilingual(obj.text_en, 'en');
+  return splitBilingual(obj.text || '', lang);
+}
+
+/** Whether a Yes/No option is the "yes" side, read from its label
+ *  ("Evet — …", "Hayır / Uygulanamaz"), then from its score. */
+export function isYesChoice(label: string, score: number): boolean {
+  const t = (label || '').trim().toLocaleLowerCase('tr');
+  if (/^(evet|yes)(?![\p{L}])/u.test(t)) return true;
+  if (/^(hayır|hayir|no|uygulanamaz)(?![\p{L}])/u.test(t)) return false;
+  return score > 0;
+}
