@@ -1487,9 +1487,9 @@
     "fields": {
       "survey": 18,
       "category": 266,
-      "text": "Kuruluşunuzda sürdürülebilirlik konularını denetleyen özel bir yönetim kurulu komitesi veya üst düzey bir yönetişim yapısı var mı?",
-      "text_tr": "Kuruluşunuzda sürdürülebilirlik konularını denetleyen özel bir yönetim kurulu komitesi veya üst düzey bir yönetişim yapısı var mı?",
-      "text_en": "Does your organisation have a dedicated board committee or senior governance body that oversees sustainability topics?",
+      "text": "Şirketinizin en üst yönetim organı (YK / İcra Kurulu) resmi olarak var mı?",
+      "text_tr": "Şirketinizin en üst yönetim organı (YK / İcra Kurulu) resmi olarak var mı?",
+      "text_en": "Does your company have a formally constituted highest governance body (Board of Directors / Executive Committee)?",
       "question_type": "binary",
       "order": 100,
       "is_active": true,
@@ -1553,18 +1553,26 @@
       "numerical_thresholds": [
         {
           "range": "≥ 4 toplantı",
+          "min": 4.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "2–3 toplantı",
+          "min": 2.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1 toplantı",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0 toplantı",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -1610,7 +1618,7 @@
       "question_type": "multi",
       "order": 130,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.031Z",
       "attachment": "",
       "sector": "",
@@ -1685,7 +1693,7 @@
       "question_type": "multi",
       "order": 220,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.037Z",
       "attachment": "",
       "sector": "",
@@ -1820,18 +1828,26 @@
       "numerical_thresholds": [
         {
           "range": "≥ 20%",
+          "min": 20.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "10–19%",
+          "min": 10.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–9%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -1849,7 +1865,7 @@
       "text": "ESG KPI'larının başarımı bağımsız üçüncü tarafça doğrulanıyor mu?",
       "text_tr": "ESG KPI'larının başarımı bağımsız üçüncü tarafça doğrulanıyor mu?",
       "text_en": "Is the achievement of ESG KPIs verified by an independent third party?",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 325,
       "is_active": true,
       "allow_multiple": false,
@@ -1977,7 +1993,7 @@
       "question_type": "multi",
       "order": 425,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.060Z",
       "attachment": "",
       "sector": "",
@@ -2012,18 +2028,26 @@
       "numerical_thresholds": [
         {
           "range": "≥15 konu (her biri için yönetim yaklaşımı açıklanmış)",
+          "min": 15.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "10–14 konu",
+          "min": 10.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "5–9 konu",
+          "min": 5.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0–4 konu veya hiç belirlenmemiş",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -2219,7 +2243,7 @@
       "question_type": "multi",
       "order": 630,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.080Z",
       "attachment": "",
       "sector": "",
@@ -2329,18 +2353,26 @@
       "numerical_thresholds": [
         {
           "range": "≥60%",
+          "min": 60.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "30–59%",
+          "min": 30.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–29%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -2446,18 +2478,26 @@
       "numerical_thresholds": [
         {
           "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–89%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "30–59%",
+          "min": 30.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<30%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -2475,7 +2515,7 @@
       "text": "Eğitim tedarikçi, acente, aracı gibi üçüncü tarafları da kapsıyor mu?",
       "text_tr": "Eğitim tedarikçi, acente, aracı gibi üçüncü tarafları da kapsıyor mu?",
       "text_en": "Does the training also cover third parties such as suppliers, agents, and intermediaries?",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 825,
       "is_active": true,
       "allow_multiple": false,
@@ -2497,9 +2537,9 @@
     "fields": {
       "survey": 18,
       "category": 273,
-      "text": "Anonim ihbar hattı işletiliyor mu?",
-      "text_tr": "Anonim ihbar hattı işletiliyor mu?",
-      "text_en": "Is an anonymous whistleblowing channel operated?",
+      "text": "Anonim ihbar hattı işletiliyor mu? İşletiliyorsa, ihbar hattı istatistikleri (başvuru sayısı, çözüm oranı, süre) kamuya açıklanıyor mu?",
+      "text_tr": "Anonim ihbar hattı işletiliyor mu? İşletiliyorsa, ihbar hattı istatistikleri (başvuru sayısı, çözüm oranı, süre) kamuya açıklanıyor mu?",
+      "text_en": "Is an anonymous whistleblowing hotline operated? If so, are hotline statistics (number of reports, resolution rate, time to close) publicly disclosed?",
       "question_type": "single",
       "order": 830,
       "is_active": true,
@@ -2522,9 +2562,9 @@
     "fields": {
       "survey": 18,
       "category": 273,
-      "text": "Son 3 yılda onaylanmış yolsuzluk vakası yaşandı mı?",
-      "text_tr": "Son 3 yılda onaylanmış yolsuzluk vakası yaşandı mı?",
-      "text_en": "Were any confirmed cases of corruption identified in the past 3 years?",
+      "text": "Son 3 yılda onaylanmış yolsuzluk vakası yaşandı mı? Yaşandıysa, bu vakalar nasıl sonuçlandı?",
+      "text_tr": "Son 3 yılda onaylanmış yolsuzluk vakası yaşandı mı? Yaşandıysa, bu vakalar nasıl sonuçlandı?",
+      "text_en": "Were there any confirmed cases of corruption in the past 3 years? If so, how were they resolved?",
       "question_type": "single",
       "order": 840,
       "is_active": true,
@@ -2572,9 +2612,9 @@
     "fields": {
       "survey": 18,
       "category": 274,
-      "text": "Mekanizma nasıl işletiliyor?",
-      "text_tr": "Mekanizma nasıl işletiliyor?",
-      "text_en": "How is the mechanism operated?",
+      "text": "Şikâyet / ihbar mekanizması nasıl işletiliyor?",
+      "text_tr": "Şikâyet / ihbar mekanizması nasıl işletiliyor?",
+      "text_en": "How is the grievance / whistleblowing mechanism operated?",
       "question_type": "single",
       "order": 920,
       "is_active": true,
@@ -2697,9 +2737,9 @@
     "fields": {
       "survey": 18,
       "category": 275,
-      "text": "Uygulanan güvence türü hangisidir?",
-      "text_tr": "Uygulanan güvence türü hangisidir?",
-      "text_en": "What type of assurance is applied?",
+      "text": "Sürdürülebilirlik verilerine uygulanan güvence türü hangisidir?",
+      "text_tr": "Sürdürülebilirlik verilerine uygulanan güvence türü hangisidir?",
+      "text_en": "What type of assurance is applied to sustainability data?",
       "question_type": "single",
       "order": 1020,
       "is_active": true,
@@ -2728,7 +2768,7 @@
       "question_type": "multi",
       "order": 1025,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.119Z",
       "attachment": "",
       "sector": "",
@@ -2803,7 +2843,7 @@
       "question_type": "multi",
       "order": 1110,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.126Z",
       "attachment": "",
       "sector": "",
@@ -2822,9 +2862,9 @@
     "fields": {
       "survey": 18,
       "category": 276,
-      "text": "Raporlama nasıl gerçekleştiriliyor?",
-      "text_tr": "Raporlama nasıl gerçekleştiriliyor?",
-      "text_en": "How is reporting conducted?",
+      "text": "Sürdürülebilirlik raporlaması nasıl gerçekleştiriliyor?",
+      "text_tr": "Sürdürülebilirlik raporlaması nasıl gerçekleştiriliyor?",
+      "text_en": "How is sustainability reporting carried out?",
       "question_type": "single",
       "order": 1120,
       "is_active": true,
@@ -2863,18 +2903,26 @@
       "numerical_thresholds": [
         {
           "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "70–89%",
+          "min": 70.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "50–69%",
+          "min": 50.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<50%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -2955,18 +3003,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–99%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "20–59%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<20% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -2984,7 +3040,7 @@
       "text": "Yüksek riskli tedarikçiler akredite kurum tarafından yerinde denetleniyor mu?",
       "text_tr": "Yüksek riskli tedarikçiler akredite kurum tarafından yerinde denetleniyor mu?",
       "text_en": "Are high-risk suppliers audited on-site by an accredited body?",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 1225,
       "is_active": true,
       "allow_multiple": false,
@@ -3181,9 +3237,9 @@
     "fields": {
       "survey": 18,
       "category": 279,
-      "text": "EVG&D nasıl açıklanıyor?",
-      "text_tr": "EVG&D nasıl açıklanıyor?",
-      "text_en": "How is EVG&D disclosed?",
+      "text": "Üretilen ve dağıtılan ekonomik değer (EVG&D) nasıl açıklanıyor?",
+      "text_tr": "Üretilen ve dağıtılan ekonomik değer (EVG&D) nasıl açıklanıyor?",
+      "text_en": "How is economic value generated and distributed (EVG&D) disclosed?",
       "question_type": "single",
       "order": 1420,
       "is_active": true,
@@ -3222,18 +3278,26 @@
       "numerical_thresholds": [
         {
           "range": "3 yıl veya daha fazla; paydaş bazında dağılım var",
+          "min": 3.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "2 yıl",
+          "min": 2.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1 yıl",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "İzlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -3304,7 +3368,7 @@
       "question_type": "multi",
       "order": 1520,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.164Z",
       "attachment": "",
       "sector": "",
@@ -3373,10 +3437,10 @@
     "fields": {
       "survey": 18,
       "category": 281,
-      "text": "Hangi ekonomik şeffaflık taahhütleri belgelenmiş ve yayımlanmış? (Tümünü işaretleyin)",
-      "text_tr": "Hangi ekonomik şeffaflık taahhütleri belgelenmiş ve yayımlanmış? (Tümünü işaretleyin)",
-      "text_en": "Which economic transparency commitments are documented and published? (Select all that apply)",
-      "question_type": "multi",
+      "text": "Rekabet hukuku uyum politikası var mı?",
+      "text_tr": "Rekabet hukuku uyum politikası var mı?",
+      "text_en": "Is there a competition-law compliance policy?",
+      "question_type": "single",
       "order": 1610,
       "is_active": true,
       "allow_multiple": false,
@@ -3398,9 +3462,9 @@
     "fields": {
       "survey": 18,
       "category": 281,
-      "text": "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?",
-      "text_tr": "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?",
-      "text_en": "What percentage of total R&D expenditure is allocated to sustainability-focused product or process development?",
+      "text": "Son raporlama yılında ticari rollerdeki çalışanların yüzde kaçı rekabet hukuku eğitimi aldı?",
+      "text_tr": "Son raporlama yılında ticari rollerdeki çalışanların yüzde kaçı rekabet hukuku eğitimi aldı?",
+      "text_en": "In the last reporting year, what percentage of employees in commercial roles received competition-law training?",
       "question_type": "numerical",
       "order": 1620,
       "is_active": true,
@@ -3413,19 +3477,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "range": "≥30%",
+          "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 6
         },
         {
-          "range": "15–29%",
+          "range": "60–89%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
-          "range": "5–14%",
+          "range": "30–59%",
+          "min": 30.0,
+          "max": null,
           "score": 2
         },
         {
-          "range": "<5% veya izlenmiyor",
+          "range": "<30% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -3440,9 +3512,9 @@
     "fields": {
       "survey": 18,
       "category": 281,
-      "text": "Sürdürülebilirlik Ar-Ge çıktıları ve kamu yardımı kullanımı nasıl raporlanıyor?",
-      "text_tr": "Sürdürülebilirlik Ar-Ge çıktıları ve kamu yardımı kullanımı nasıl raporlanıyor?",
-      "text_en": "How are sustainability R&D outputs and public funding usage reported?",
+      "text": "Rekabet hukuku ihlalleri ve para cezaları kamuya açıklanıyor mu?",
+      "text_tr": "Rekabet hukuku ihlalleri ve para cezaları kamuya açıklanıyor mu?",
+      "text_en": "Are competition-law violations and fines publicly disclosed?",
       "question_type": "single",
       "order": 1630,
       "is_active": true,
@@ -3465,9 +3537,9 @@
     "fields": {
       "survey": 18,
       "category": 281,
-      "text": "Sürdürülebilirlik Ar-Ge yatırımları ticari çıktıya dönüşüyor mu?",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yatırımları ticari çıktıya dönüşüyor mu?",
-      "text_en": "Are sustainability R&D investments translating into commercial outputs?",
+      "text": "Son 3 yılda onaylanmış rekabet hukuku ihlali yaşandı mı?",
+      "text_tr": "Son 3 yılda onaylanmış rekabet hukuku ihlali yaşandı mı?",
+      "text_en": "Were there any confirmed competition-law violations in the past 3 years?",
       "question_type": "single",
       "order": 1640,
       "is_active": true,
@@ -3521,7 +3593,7 @@
       "question_type": "multi",
       "order": 1720,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.241Z",
       "attachment": "",
       "sector": "",
@@ -3581,18 +3653,26 @@
       "numerical_thresholds": [
         {
           "range": "≥30% azalma",
+          "min": 30.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "15–29% azalma",
+          "min": 15.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–14% azalma",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "Azalma yok veya artış",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -3698,18 +3778,26 @@
       "numerical_thresholds": [
         {
           "range": "≥8 materyal kategori ölçülüyor",
+          "min": 8.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "4–7 kategori",
+          "min": 4.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–3 kategori",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0 — henüz ölçülmüyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -3977,10 +4065,10 @@
       "text": "Senaryo analizinde hangi risk türleri sayısallaştırıldı?",
       "text_tr": "Senaryo analizinde hangi risk türleri sayısallaştırıldı?",
       "text_en": "",
-      "question_type": "numerical",
+      "question_type": "multi",
       "order": 2025,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.276Z",
       "attachment": "",
       "sector": "",
@@ -4002,7 +4090,7 @@
       "text": "İklim finansal riski sayısallaştırılmış mı?",
       "text_tr": "İklim finansal riski sayısallaştırılmış mı?",
       "text_en": "",
-      "question_type": "numerical",
+      "question_type": "single",
       "order": 2030,
       "is_active": true,
       "allow_multiple": false,
@@ -4074,8 +4162,8 @@
     "fields": {
       "survey": 19,
       "category": 286,
-      "text": "ICP politikası yayımlanmış mı?",
-      "text_tr": "ICP politikası yayımlanmış mı?",
+      "text": "İçsel karbon fiyatlandırması (ICP) politikası yayımlanmış mı?",
+      "text_tr": "İçsel karbon fiyatlandırması (ICP) politikası yayımlanmış mı?",
       "text_en": "",
       "question_type": "single",
       "order": 2110,
@@ -4115,18 +4203,26 @@
       "numerical_thresholds": [
         {
           "range": "≥ 50 USD/tCO₂e",
+          "min": 50.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "20–49 USD",
+          "min": 20.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–19 USD",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0 / yalnızca gölge fiyat",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -4141,8 +4237,8 @@
     "fields": {
       "survey": 19,
       "category": 286,
-      "text": "ICP hangi kararlara uygulanıyor?",
-      "text_tr": "ICP hangi kararlara uygulanıyor?",
+      "text": "İçsel karbon fiyatı (ICP) hangi kararlara uygulanıyor?",
+      "text_tr": "İçsel karbon fiyatı (ICP) hangi kararlara uygulanıyor?",
       "text_en": "",
       "question_type": "single",
       "order": 2125,
@@ -4222,7 +4318,7 @@
       "question_type": "multi",
       "order": 2210,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.294Z",
       "attachment": "",
       "sector": "",
@@ -4257,18 +4353,26 @@
       "numerical_thresholds": [
         {
           "range": "≥75%",
+          "min": 75.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "40–74%",
+          "min": 40.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "10–39%",
+          "min": 10.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<10% veya ölçülmüyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -4289,7 +4393,7 @@
       "question_type": "multi",
       "order": 2225,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.298Z",
       "attachment": "",
       "sector": "",
@@ -4349,18 +4453,26 @@
       "numerical_thresholds": [
         {
           "range": "≥15% iyileşme",
+          "min": 15.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "5–14%",
+          "min": 5.0,
+          "max": null,
           "score": 3
         },
         {
           "range": "1–4%",
+          "min": 1.0,
+          "max": null,
           "score": 1
         },
         {
           "range": "Iyileşme yok veya kötüleşme",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -4406,7 +4518,7 @@
       "question_type": "multi",
       "order": 2320,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.305Z",
       "attachment": "",
       "sector": "",
@@ -4491,18 +4603,26 @@
       "numerical_thresholds": [
         {
           "range": "≥10% iyileşme",
+          "min": 10.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "5–9%",
+          "min": 5.0,
+          "max": null,
           "score": 3
         },
         {
           "range": "1–4%",
+          "min": 1.0,
+          "max": null,
           "score": 1
         },
         {
           "range": "İyileşme yok veya kötüleşme",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -4523,7 +4643,7 @@
       "question_type": "multi",
       "order": 2410,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.313Z",
       "attachment": "",
       "sector": "",
@@ -4558,18 +4678,26 @@
       "numerical_thresholds": [
         {
           "range": "≥75%",
+          "min": 75.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "50–74%",
+          "min": 50.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "25–49%",
+          "min": 25.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<25% veya ölçülmüyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -4587,7 +4715,7 @@
       "text": "Atık akış haritalaması (hangi atık, hangi bertaraf yolu) son 2 yılda yapıldı mı?",
       "text_tr": "Atık akış haritalaması (hangi atık, hangi bertaraf yolu) son 2 yılda yapıldı mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 2425,
       "is_active": true,
       "allow_multiple": false,
@@ -4650,18 +4778,26 @@
       "numerical_thresholds": [
         {
           "range": "≥5 puan/yıl artış",
+          "min": 5.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "2–4 puan",
+          "min": 2.0,
+          "max": null,
           "score": 3
         },
         {
           "range": "0–1 puan",
+          "min": 0.0,
+          "max": null,
           "score": 1
         },
         {
           "range": "Azalma veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -4757,7 +4893,7 @@
       "question_type": "multi",
       "order": 2525,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.332Z",
       "attachment": "",
       "sector": "",
@@ -4992,18 +5128,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–99%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "20–59%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<20% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -5021,7 +5165,7 @@
       "text": "Yüksek riskli tedarikçiler akredite kurum tarafından yerinde çevre denetimine tabi tutuldu mu?",
       "text_tr": "Yüksek riskli tedarikçiler akredite kurum tarafından yerinde çevre denetimine tabi tutuldu mu?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 2725,
       "is_active": true,
       "allow_multiple": false,
@@ -5284,18 +5428,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "75–99%",
+          "min": 75.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "25–74%",
+          "min": 25.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<%25 veya değerlendirme yok",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -5410,10 +5562,10 @@
     "fields": {
       "survey": 19,
       "category": 295,
-      "text": "Hangi ekonomik şeffaflık taahhütleri belgelenmiş ve yayımlanmış? (Tümünü işaretleyin)",
-      "text_tr": "Hangi ekonomik şeffaflık taahhütleri belgelenmiş ve yayımlanmış? (Tümünü işaretleyin)",
+      "text": "TNFD açıklaması ve doğa stratejisi yayımlanmış mı?",
+      "text_tr": "TNFD açıklaması ve doğa stratejisi yayımlanmış mı?",
       "text_en": "",
-      "question_type": "multi",
+      "question_type": "single",
       "order": 3010,
       "is_active": true,
       "allow_multiple": false,
@@ -5435,10 +5587,10 @@
     "fields": {
       "survey": 19,
       "category": 295,
-      "text": "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?",
-      "text_tr": "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?",
+      "text": "TNFD LEAP yaklaşımı ne ölçüde uygulandı?",
+      "text_tr": "TNFD LEAP yaklaşımı ne ölçüde uygulandı?",
       "text_en": "",
-      "question_type": "numerical",
+      "question_type": "single",
       "order": 3020,
       "is_active": true,
       "allow_multiple": false,
@@ -5448,24 +5600,7 @@
       "criterion_code": "E14",
       "layer": "I",
       "is_gate": false,
-      "numerical_thresholds": [
-        {
-          "range": "≥30%",
-          "score": 6
-        },
-        {
-          "range": "15–29%",
-          "score": 4
-        },
-        {
-          "range": "5–14%",
-          "score": 2
-        },
-        {
-          "range": "<5% veya izlenmiyor",
-          "score": 0
-        }
-      ],
+      "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
       "bonus_points": 0
@@ -5482,7 +5617,7 @@
       "text_en": "",
       "question_type": "single",
       "order": 3025,
-      "is_active": true,
+      "is_active": false,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.388Z",
       "attachment": "",
@@ -5502,8 +5637,8 @@
     "fields": {
       "survey": 19,
       "category": 295,
-      "text": "Sürdürülebilirlik Ar-Ge çıktıları ve kamu yardımı kullanımı nasıl raporlanıyor?",
-      "text_tr": "Sürdürülebilirlik Ar-Ge çıktıları ve kamu yardımı kullanımı nasıl raporlanıyor?",
+      "text": "TNFD açıklamasının kapsamı nedir?",
+      "text_tr": "TNFD açıklamasının kapsamı nedir?",
       "text_en": "",
       "question_type": "single",
       "order": 3030,
@@ -5527,8 +5662,8 @@
     "fields": {
       "survey": 19,
       "category": 295,
-      "text": "Sürdürülebilirlik Ar-Ge yatırımları ticari çıktıya dönüşüyor mu?",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yatırımları ticari çıktıya dönüşüyor mu?",
+      "text": "Doğa-pozitif sonuçlar doğrulandı mı?",
+      "text_tr": "Doğa-pozitif sonuçlar doğrulandı mı?",
       "text_en": "",
       "question_type": "single",
       "order": 3040,
@@ -5583,7 +5718,7 @@
       "question_type": "multi",
       "order": 3120,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.461Z",
       "attachment": "",
       "sector": "",
@@ -5618,18 +5753,26 @@
       "numerical_thresholds": [
         {
           "range": "0.00 — sıfır kayıp iş günü kazası",
+          "min": null,
+          "max": 0.0,
           "score": 6
         },
         {
           "range": "0.01–0.50",
+          "min": null,
+          "max": 0.5,
           "score": 4
         },
         {
           "range": "0.51–2.00",
+          "min": null,
+          "max": 2.0,
           "score": 2
         },
         {
           "range": ">2.00 veya veri yok",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -5648,7 +5791,7 @@
       "text_tr": "Aynı dönemde Toplam Kayıt Edilebilir Kaza Oranı (TRIR) nedir?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 3125,
+      "order": 3135,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.465Z",
@@ -5735,18 +5878,26 @@
       "numerical_thresholds": [
         {
           "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–89%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "30–59%",
+          "min": 30.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<30% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -5764,7 +5915,7 @@
       "text": "Güvenlik kültürü anketi yıllık yapılıyor ve sonuçlar programa yansıtılıyor mu?",
       "text_tr": "Güvenlik kültürü anketi yıllık yapılıyor ve sonuçlar programa yansıtılıyor mu?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 3225,
       "is_active": true,
       "allow_multiple": false,
@@ -5867,7 +6018,7 @@
       "question_type": "multi",
       "order": 3320,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.481Z",
       "attachment": "",
       "sector": "",
@@ -5902,18 +6053,27 @@
       "numerical_thresholds": [
         {
           "range": "<2%",
-          "score": 6
+          "min": null,
+          "max": 2.0,
+          "score": 6,
+          "max_inclusive": false
         },
         {
           "range": "2–4%",
+          "min": null,
+          "max": 4.0,
           "score": 4
         },
         {
           "range": "4–6%",
+          "min": null,
+          "max": 6.0,
           "score": 2
         },
         {
           "range": ">6% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -5931,8 +6091,8 @@
       "text": "Zihinsel sağlık / refah anket skoru kamuya açıklanıyor mu?",
       "text_tr": "Zihinsel sağlık / refah anket skoru kamuya açıklanıyor mu?",
       "text_en": "",
-      "question_type": "single",
-      "order": 3325,
+      "question_type": "binary",
+      "order": 3335,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.485Z",
@@ -6019,18 +6179,27 @@
       "numerical_thresholds": [
         {
           "range": "<5%",
-          "score": 6
+          "min": null,
+          "max": 5.0,
+          "score": 6,
+          "max_inclusive": false
         },
         {
           "range": "5–10%",
+          "min": null,
+          "max": 10.0,
           "score": 4
         },
         {
           "range": "11–20%",
+          "min": null,
+          "max": 20.0,
           "score": 2
         },
         {
           "range": ">20% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6048,7 +6217,7 @@
       "text": "Çıkış mülakatı programı var ve sonuçlar İK stratejisine yansıtılıyor mu?",
       "text_tr": "Çıkış mülakatı programı var ve sonuçlar İK stratejisine yansıtılıyor mu?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 3425,
       "is_active": true,
       "allow_multiple": false,
@@ -6186,18 +6355,27 @@
       "numerical_thresholds": [
         {
           "range": "<5%",
-          "score": 6
+          "min": null,
+          "max": 5.0,
+          "score": 6,
+          "max_inclusive": false
         },
         {
           "range": "5–10%",
+          "min": null,
+          "max": 10.0,
           "score": 4
         },
         {
           "range": "11–20%",
+          "min": null,
+          "max": 20.0,
           "score": 2
         },
         {
           "range": ">20% veya analiz yapılmadı",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6215,8 +6393,8 @@
       "text": "Boşluk kapatma planı hazırlandı ve kamuya açıklandı mı?",
       "text_tr": "Boşluk kapatma planı hazırlandı ve kamuya açıklandı mı?",
       "text_en": "",
-      "question_type": "single",
-      "order": 3525,
+      "question_type": "binary",
+      "order": 3535,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.505Z",
@@ -6303,18 +6481,26 @@
       "numerical_thresholds": [
         {
           "range": "≤20 katı",
+          "min": null,
+          "max": 20.0,
           "score": 6
         },
         {
           "range": "21–50 katı",
+          "min": null,
+          "max": 50.0,
           "score": 4
         },
         {
           "range": "51–100 katı",
+          "min": null,
+          "max": 100.0,
           "score": 2
         },
         {
           "range": ">100 katı veya açıklanmıyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6329,8 +6515,8 @@
     "fields": {
       "survey": 20,
       "category": 301,
-      "text": "Oran nasıl açıklanıyor?",
-      "text_tr": "Oran nasıl açıklanıyor?",
+      "text": "CEO / çalışan ücret oranı nasıl açıklanıyor?",
+      "text_tr": "CEO / çalışan ücret oranı nasıl açıklanıyor?",
       "text_en": "",
       "question_type": "single",
       "order": 3630,
@@ -6445,18 +6631,26 @@
       "numerical_thresholds": [
         {
           "range": "≥80%",
+          "min": 80.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–79%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "40–59%",
+          "min": 40.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<40% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6512,18 +6706,26 @@
       "numerical_thresholds": [
         {
           "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "75–89%",
+          "min": 75.0,
+          "max": null,
           "score": 3
         },
         {
           "range": "50–74%",
+          "min": 50.0,
+          "max": null,
           "score": 1
         },
         {
           "range": "<50% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6604,18 +6806,26 @@
       "numerical_thresholds": [
         {
           "range": "≥8 hafta ekstra süre",
+          "min": 8.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "4–7 hafta",
+          "min": 4.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–3 hafta",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "Yasal minimum veya altı",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6636,7 +6846,7 @@
       "question_type": "multi",
       "order": 3825,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.531Z",
       "attachment": "",
       "sector": "",
@@ -6655,8 +6865,8 @@
     "fields": {
       "survey": 20,
       "category": 303,
-      "text": "Süreç nasıl raporlanıyor?",
-      "text_tr": "Süreç nasıl raporlanıyor?",
+      "text": "Operasyonel değişiklik bildirim süreci nasıl raporlanıyor?",
+      "text_tr": "Operasyonel değişiklik bildirim süreci nasıl raporlanıyor?",
       "text_en": "",
       "question_type": "single",
       "order": 3830,
@@ -6746,18 +6956,26 @@
       "numerical_thresholds": [
         {
           "range": "≥40 saat",
+          "min": 40.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "20–39 saat",
+          "min": 20.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "10–19 saat",
+          "min": 10.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<10 saat veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6775,7 +6993,7 @@
       "text": "Risk altındaki roller için özel yeniden beceri kazandırma programı var mı?",
       "text_tr": "Risk altındaki roller için özel yeniden beceri kazandırma programı var mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 3925,
       "is_active": true,
       "allow_multiple": false,
@@ -6838,18 +7056,26 @@
       "numerical_thresholds": [
         {
           "range": "≥40%",
+          "min": 40.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "25–39%",
+          "min": 25.0,
+          "max": null,
           "score": 3
         },
         {
           "range": "10–24%",
+          "min": 10.0,
+          "max": null,
           "score": 1
         },
         {
           "range": "<10% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -6905,18 +7131,26 @@
       "numerical_thresholds": [
         {
           "range": "≥40%",
+          "min": 40.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "30–39%",
+          "min": 30.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "20–29%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<20% veya veri yok",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -7006,8 +7240,8 @@
     "fields": {
       "survey": 20,
       "category": 306,
-      "text": "DEI stratejisi yayımlanmış mı?",
-      "text_tr": "DEI stratejisi yayımlanmış mı?",
+      "text": "Çeşitlilik, eşitlik ve kapsayıcılık (DEI) stratejisi yayımlanmış mı?",
+      "text_tr": "Çeşitlilik, eşitlik ve kapsayıcılık (DEI) stratejisi yayımlanmış mı?",
       "text_en": "",
       "question_type": "single",
       "order": 4110,
@@ -7037,7 +7271,7 @@
       "question_type": "multi",
       "order": 4120,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.558Z",
       "attachment": "",
       "sector": "",
@@ -7056,8 +7290,8 @@
     "fields": {
       "survey": 20,
       "category": 306,
-      "text": "DEI performansı nasıl ölçülüyor?",
-      "text_tr": "DEI performansı nasıl ölçülüyor?",
+      "text": "Çeşitlilik, eşitlik ve kapsayıcılık (DEI) performansı nasıl ölçülüyor?",
+      "text_tr": "Çeşitlilik, eşitlik ve kapsayıcılık (DEI) performansı nasıl ölçülüyor?",
       "text_en": "",
       "question_type": "single",
       "order": 4130,
@@ -7147,18 +7381,26 @@
       "numerical_thresholds": [
         {
           "range": "≥5%",
+          "min": 5.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "3–4.9%",
+          "min": 3.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–2.9%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<1% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -7176,7 +7418,7 @@
       "text": "Makul düzenleme (erişilebilir tesis, yardımcı teknoloji vb.) için ayrılmış bütçe var mı?",
       "text_tr": "Makul düzenleme (erişilebilir tesis, yardımcı teknoloji vb.) için ayrılmış bütçe var mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 4225,
       "is_active": true,
       "allow_multiple": false,
@@ -7248,8 +7490,8 @@
     "fields": {
       "survey": 20,
       "category": 308,
-      "text": "HRDD politikası hangi kapsamı içeriyor?",
-      "text_tr": "HRDD politikası hangi kapsamı içeriyor?",
+      "text": "İnsan hakları durum tespiti (HRDD) politikası hangi kapsamı içeriyor?",
+      "text_tr": "İnsan hakları durum tespiti (HRDD) politikası hangi kapsamı içeriyor?",
       "text_en": "",
       "question_type": "single",
       "order": 4310,
@@ -7298,8 +7540,8 @@
     "fields": {
       "survey": 20,
       "category": 308,
-      "text": "HRDD bulguları nasıl açıklanıyor?",
-      "text_tr": "HRDD bulguları nasıl açıklanıyor?",
+      "text": "İnsan hakları durum tespiti (HRDD) bulguları nasıl açıklanıyor?",
+      "text_tr": "İnsan hakları durum tespiti (HRDD) bulguları nasıl açıklanıyor?",
       "text_en": "",
       "question_type": "single",
       "order": 4330,
@@ -7389,18 +7631,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–99%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "20–59%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<20%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -7418,7 +7668,7 @@
       "text": "Yüksek riskli tedarikçiler akredite kurum tarafından yerinde denetlendi mi?",
       "text_tr": "Yüksek riskli tedarikçiler akredite kurum tarafından yerinde denetlendi mi?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 4425,
       "is_active": true,
       "allow_multiple": false,
@@ -7546,7 +7796,7 @@
       "question_type": "multi",
       "order": 4520,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.600Z",
       "attachment": "",
       "sector": "",
@@ -7656,18 +7906,26 @@
       "numerical_thresholds": [
         {
           "range": "≥60%",
+          "min": 60.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "30–59%",
+          "min": 30.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1–29%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "0% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -7782,8 +8040,8 @@
     "fields": {
       "survey": 20,
       "category": 312,
-      "text": "FPIC süreci nasıl uygulanıyor?",
-      "text_tr": "FPIC süreci nasıl uygulanıyor?",
+      "text": "Yerli halklar için özgür, önceden ve bilgilendirilmiş onay (FPIC) süreci nasıl uygulanıyor?",
+      "text_tr": "Yerli halklar için özgür, önceden ve bilgilendirilmiş onay (FPIC) süreci nasıl uygulanıyor?",
       "text_en": "",
       "question_type": "single",
       "order": 4720,
@@ -8048,18 +8306,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "50–99%",
+          "min": 50.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "10–49%",
+          "min": 10.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<10% veya yapılmadı",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -8077,7 +8343,7 @@
       "text": "Boşluk kapatma için fon desteği veya fiyat ayarlama yapıldı mı?",
       "text_tr": "Boşluk kapatma için fon desteği veya fiyat ayarlama yapıldı mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 4925,
       "is_active": true,
       "allow_multiple": false,
@@ -8215,18 +8481,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–99%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "20–59%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<20%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -8472,7 +8746,7 @@
       "question_type": "multi",
       "order": 5220,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.734Z",
       "attachment": "",
       "sector": "",
@@ -8507,18 +8781,26 @@
       "numerical_thresholds": [
         {
           "range": "0 — ihlal yok",
+          "min": null,
+          "max": 0.0,
           "score": 6
         },
         {
           "range": "1 — giderildi ve bildirildi",
+          "min": null,
+          "max": 1.0,
           "score": 3
         },
         {
           "range": "2–3 ihlal",
+          "min": null,
+          "max": 3.0,
           "score": 1
         },
         {
           "range": "≥4 veya takip edilmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -8537,7 +8819,7 @@
       "text_tr": "Ortalama ihlal çözüm süresi kaç gündü?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 5225,
+      "order": 5235,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.744Z",
@@ -8639,7 +8921,7 @@
       "question_type": "multi",
       "order": 5320,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.763Z",
       "attachment": "",
       "sector": "",
@@ -8733,10 +9015,10 @@
     "fields": {
       "survey": 20,
       "category": 319,
-      "text": "Hangi ekonomik şeffaflık taahhütleri belgelenmiş ve yayımlanmış? (Tümünü işaretleyin)",
-      "text_tr": "Hangi ekonomik şeffaflık taahhütleri belgelenmiş ve yayımlanmış? (Tümünü işaretleyin)",
+      "text": "Ürün güvenliği politikası ve yaşam döngüsü değerlendirmesi taahhüdü var mı?",
+      "text_tr": "Ürün güvenliği politikası ve yaşam döngüsü değerlendirmesi taahhüdü var mı?",
       "text_en": "",
-      "question_type": "multi",
+      "question_type": "single",
       "order": 5410,
       "is_active": true,
       "allow_multiple": false,
@@ -8758,8 +9040,8 @@
     "fields": {
       "survey": 20,
       "category": 319,
-      "text": "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?",
-      "text_tr": "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?",
+      "text": "Gelir ağırlıklı ürün hatlarının yüzde kaçı için LCA tamamlandı?",
+      "text_tr": "Gelir ağırlıklı ürün hatlarının yüzde kaçı için LCA tamamlandı?",
       "text_en": "",
       "question_type": "numerical",
       "order": 5420,
@@ -8773,19 +9055,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "range": "≥30%",
+          "range": "≥80%",
+          "min": 80.0,
+          "max": null,
           "score": 6
         },
         {
-          "range": "15–29%",
+          "range": "40–79%",
+          "min": 40.0,
+          "max": null,
           "score": 4
         },
         {
-          "range": "5–14%",
+          "range": "10–39%",
+          "min": 10.0,
+          "max": null,
           "score": 2
         },
         {
-          "range": "<5% veya izlenmiyor",
+          "range": "<10% veya yok",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -8800,10 +9090,10 @@
     "fields": {
       "survey": 20,
       "category": 319,
-      "text": "Alınan devlet yardımları (hibe, sübvansiyon, vergi teşviki) kamuya nasıl açıklanıyor?",
-      "text_tr": "Alınan devlet yardımları (hibe, sübvansiyon, vergi teşviki) kamuya nasıl açıklanıyor?",
+      "text": "Üçüncü taraf ürün güvenliği sertifikası (CE, UL, FDA vb.) var mı?",
+      "text_tr": "Üçüncü taraf ürün güvenliği sertifikası (CE, UL, FDA vb.) var mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 5425,
       "is_active": true,
       "allow_multiple": false,
@@ -8825,10 +9115,10 @@
     "fields": {
       "survey": 20,
       "category": 319,
-      "text": "Sürdürülebilirlik Ar-Ge çıktıları ve kamu yardımı kullanımı nasıl raporlanıyor?",
-      "text_tr": "Sürdürülebilirlik Ar-Ge çıktıları ve kamu yardımı kullanımı nasıl raporlanıyor?",
+      "text": "Son 12 ayda kaç ürün geri çağırması (recall) yaşandı?",
+      "text_tr": "Son 12 ayda kaç ürün geri çağırması (recall) yaşandı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "numerical",
       "order": 5430,
       "is_active": true,
       "allow_multiple": false,
@@ -8838,7 +9128,32 @@
       "criterion_code": "S24",
       "layer": "M",
       "is_gate": false,
-      "numerical_thresholds": null,
+      "numerical_thresholds": [
+        {
+          "range": "0",
+          "min": null,
+          "max": 0.0,
+          "score": 6
+        },
+        {
+          "range": "1 — tam giderildi",
+          "min": null,
+          "max": 1.0,
+          "score": 3
+        },
+        {
+          "range": "2–3",
+          "min": null,
+          "max": 3.0,
+          "score": 1
+        },
+        {
+          "range": "≥4 veya takip edilmiyor",
+          "min": null,
+          "max": null,
+          "score": 0
+        }
+      ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
       "bonus_points": 0
@@ -8850,8 +9165,8 @@
     "fields": {
       "survey": 20,
       "category": 319,
-      "text": "Sürdürülebilirlik Ar-Ge yatırımları ticari çıktıya dönüşüyor mu?",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yatırımları ticari çıktıya dönüşüyor mu?",
+      "text": "Ürün güvenliği olayları son 3 yılda nasıl değişti?",
+      "text_tr": "Ürün güvenliği olayları son 3 yılda nasıl değişti?",
       "text_en": "",
       "question_type": "single",
       "order": 5440,
@@ -8879,8 +9194,8 @@
       "text_tr": "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 5425,
-      "is_active": true,
+      "order": 5445,
+      "is_active": false,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.795Z",
       "attachment": "",
@@ -8970,10 +9285,10 @@
       "text": "Senaryo analizinde hangi risk türleri sayısallaştırıldı?",
       "text_tr": "Senaryo analizinde hangi risk türleri sayısallaştırıldı?",
       "text_en": "",
-      "question_type": "numerical",
+      "question_type": "multi",
       "order": 5525,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.854Z",
       "attachment": "",
       "sector": "",
@@ -8995,7 +9310,7 @@
       "text": "İklim finansal riski nasıl sayısallaştırılıp açıklanıyor?",
       "text_tr": "İklim finansal riski nasıl sayısallaştırılıp açıklanıyor?",
       "text_en": "",
-      "question_type": "numerical",
+      "question_type": "single",
       "order": 5530,
       "is_active": true,
       "allow_multiple": false,
@@ -9083,18 +9398,26 @@
       "numerical_thresholds": [
         {
           "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "60–89%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "30–59%",
+          "min": 30.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<30% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -9112,7 +9435,7 @@
       "text": "Eğitim etkinliği test / değerlendirme ile ölçülüyor mu?",
       "text_tr": "Eğitim etkinliği test / değerlendirme ile ölçülüyor mu?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 5625,
       "is_active": true,
       "allow_multiple": false,
@@ -9250,18 +9573,26 @@
       "numerical_thresholds": [
         {
           "range": "≥3 yıl; paydaş bazında dağılım ve sektör karşılaştırması mevcut",
+          "min": 3.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "2 yıl",
+          "min": 2.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "1 yıl",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "İzlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -9280,7 +9611,7 @@
       "text_tr": "Topluluk ve çalışanlara yönelik EVG&D payı açıklanıyor mu?",
       "text_en": "",
       "question_type": "single",
-      "order": 5725,
+      "order": 5735,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.886Z",
@@ -9467,18 +9798,26 @@
       "numerical_thresholds": [
         {
           "range": "≥60%",
+          "min": 60.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "40–59%",
+          "min": 40.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "20–39%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<20% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -9759,18 +10098,26 @@
       "numerical_thresholds": [
         {
           "range": "≥40%",
+          "min": 40.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "20–39%",
+          "min": 20.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "5–19%",
+          "min": 5.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<5% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -9901,18 +10248,26 @@
       "numerical_thresholds": [
         {
           "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "75–99%",
+          "min": 75.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "25–74%",
+          "min": 25.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<25% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -9930,7 +10285,7 @@
       "text": "Dahili karbon fiyatı (ICP) tüm değerlendirmelere uygulanıyor mu?",
       "text_tr": "Dahili karbon fiyatı (ICP) tüm değerlendirmelere uygulanıyor mu?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 6225,
       "is_active": true,
       "allow_multiple": false,
@@ -10008,7 +10363,7 @@
       "question_type": "multi",
       "order": 6310,
       "is_active": true,
-      "allow_multiple": false,
+      "allow_multiple": true,
       "created_at": "2026-06-15T06:50:23.965Z",
       "attachment": "",
       "sector": "",
@@ -10043,18 +10398,26 @@
       "numerical_thresholds": [
         {
           "range": "≥30%",
+          "min": 30.0,
+          "max": null,
           "score": 6
         },
         {
           "range": "15–29%",
+          "min": 15.0,
+          "max": null,
           "score": 4
         },
         {
           "range": "5–14%",
+          "min": 5.0,
+          "max": null,
           "score": 2
         },
         {
           "range": "<5% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -10148,8 +10511,8 @@
       "text_tr": "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 6325,
-      "is_active": true,
+      "order": 6345,
+      "is_active": false,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:23.976Z",
       "attachment": "",
@@ -10240,7 +10603,7 @@
       "text_tr": "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 6525,
+      "order": 6515,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:24.005Z",
@@ -10339,7 +10702,7 @@
       "text": "Hayvan refahı standartları yasal minimumun üzerinde uygulanıyor ve bağımsız denetleniyor mu?",
       "text_tr": "Hayvan refahı standartları yasal minimumun üzerinde uygulanıyor ve bağımsız denetleniyor mu?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 6910,
       "is_active": true,
       "allow_multiple": false,
@@ -10601,23 +10964,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 50,
-          "max": 100,
+          "range": "≥50%",
+          "min": 50.0,
+          "max": null,
           "score": 10
         },
         {
-          "min": 25,
-          "max": 49,
+          "range": "25–49%",
+          "min": 25.0,
+          "max": null,
           "score": 7
         },
         {
-          "min": 5,
-          "max": 24,
+          "range": "5–24%",
+          "min": 5.0,
+          "max": null,
           "score": 3
         },
         {
-          "min": 0,
-          "max": 4,
+          "range": "<5%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -10672,23 +11039,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 10,
-          "max": 100,
+          "range": "≥10% iyileşme",
+          "min": 10.0,
+          "max": null,
           "score": 6
         },
         {
-          "min": 5,
-          "max": 9,
+          "range": "5–9%",
+          "min": 5.0,
+          "max": null,
           "score": 4
         },
         {
-          "min": 1,
-          "max": 4,
+          "range": "1–4%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 0,
+          "range": "0% veya kötüleşme",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -10803,8 +11174,8 @@
     "fields": {
       "survey": 26,
       "category": 330,
-      "text": "Şirket nükleer güç operasyonları yürütüyor mu?",
-      "text_tr": "Şirket nükleer güç operasyonları yürütüyor mu?",
+      "text": "Şirket nükleer güç operasyonları yürütüyor mu? Yürütüyorsa, WANO akran değerlendirmesi ve IAEA OSART değerlendirmesi yapıldı mı?",
+      "text_tr": "Şirket nükleer güç operasyonları yürütüyor mu? Yürütüyorsa, WANO akran değerlendirmesi ve IAEA OSART değerlendirmesi yapıldı mı?",
       "text_en": "",
       "question_type": "single",
       "order": 8610,
@@ -10882,7 +11253,7 @@
       "text_tr": "Portföyün kaç trilyon USD'si ölçüm kapsamında?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 8825,
+      "order": 8815,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:24.100Z",
@@ -10957,7 +11328,7 @@
       "text_tr": "ESG değerlendirmesi yapılan yeni kredi / yatırım işlemlerinin oranı nedir?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 9025,
+      "order": 9015,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:24.106Z",
@@ -11018,23 +11389,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 30,
-          "max": 100,
+          "range": "≥30%",
+          "min": 30.0,
+          "max": null,
           "score": 8
         },
         {
-          "min": 15,
-          "max": 29,
+          "range": "15–29%",
+          "min": 15.0,
+          "max": null,
           "score": 5
         },
         {
-          "min": 5,
-          "max": 14,
+          "range": "5–14%",
+          "min": 5.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 4,
+          "range": "<5% veya ölçülmüyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11089,23 +11464,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 0,
-          "max": 0,
+          "range": "0 — ihlal yok",
+          "min": null,
+          "max": 0.0,
           "score": 8
         },
         {
-          "min": 1,
-          "max": 1,
+          "range": "1 — giderildi ve yetkiliye bildirildi",
+          "min": null,
+          "max": 1.0,
           "score": 4
         },
         {
-          "min": 2,
-          "max": 3,
+          "range": "2–3 ihlal",
+          "min": null,
+          "max": 3.0,
           "score": 1
         },
         {
-          "min": 4,
-          "max": 9999,
+          "range": "≥4 veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11120,11 +11499,11 @@
     "fields": {
       "survey": 24,
       "category": 331,
-      "text": "Ortalama çözüm süresi kaç gündü?",
-      "text_tr": "Ortalama çözüm süresi kaç gündü?",
+      "text": "Veri ihlallerinin ortalama çözüm süresi kaç gündü?",
+      "text_tr": "Veri ihlallerinin ortalama çözüm süresi kaç gündü?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 9425,
+      "order": 9415,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:24.114Z",
@@ -11195,8 +11574,8 @@
     "fields": {
       "survey": 24,
       "category": 331,
-      "text": "Şirket sigorta taahhütleri (underwriting) yapıyor mu?",
-      "text_tr": "Şirket sigorta taahhütleri (underwriting) yapıyor mu?",
+      "text": "Şirket sigorta taahhütleri (underwriting) yapıyor mu? Yapıyorsa, BM PSI (Sürdürülebilir Sigortacılık İlkeleri) benimsendi mi ve ticari sigortacılıkta ESG kriterleri uygulanıyor mu?",
+      "text_tr": "Şirket sigorta taahhütleri (underwriting) yapıyor mu? Yapıyorsa, BM PSI (Sürdürülebilir Sigortacılık İlkeleri) benimsendi mi ve ticari sigortacılıkta ESG kriterleri uygulanıyor mu?",
       "text_en": "",
       "question_type": "single",
       "order": 9710,
@@ -11235,23 +11614,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 0,
-          "max": 20,
+          "range": "≤20 katı",
+          "min": null,
+          "max": 20.0,
           "score": 10
         },
         {
-          "min": 21,
-          "max": 50,
+          "range": "21–50 katı",
+          "min": null,
+          "max": 50.0,
           "score": 7
         },
         {
-          "min": 51,
-          "max": 100,
+          "range": "51–100 katı",
+          "min": null,
+          "max": 100.0,
           "score": 3
         },
         {
-          "min": 101,
-          "max": 9999,
+          "range": ">100 katı veya açıklanmıyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11331,23 +11714,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 30,
-          "max": 100,
+          "range": "≥30%",
+          "min": 30.0,
+          "max": null,
           "score": 10
         },
         {
-          "min": 10,
-          "max": 29,
+          "range": "10–29%",
+          "min": 10.0,
+          "max": null,
           "score": 7
         },
         {
-          "min": 1,
-          "max": 9,
+          "range": "1–9%",
+          "min": 1.0,
+          "max": null,
           "score": 3
         },
         {
-          "min": 0,
-          "max": 0,
+          "range": "<1% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11402,23 +11789,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 15,
-          "max": 100,
+          "range": "≥15%",
+          "min": 15.0,
+          "max": null,
           "score": 8
         },
         {
-          "min": 5,
-          "max": 14,
+          "range": "5–14%",
+          "min": 5.0,
+          "max": null,
           "score": 5
         },
         {
-          "min": 1,
-          "max": 4,
+          "range": "1–4%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 0,
+          "range": "İyileşme yok veya kötüleşme",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11523,23 +11914,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 10,
-          "max": 100,
+          "range": "≥10%",
+          "min": 10.0,
+          "max": null,
           "score": 6
         },
         {
-          "min": 5,
-          "max": 9,
+          "range": "5–9%",
+          "min": 5.0,
+          "max": null,
           "score": 4
         },
         {
-          "min": 1,
-          "max": 4,
+          "range": "1–4%",
+          "min": 1.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 0,
+          "range": "İyileşme yok",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11669,23 +12064,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 60,
-          "max": 100,
+          "range": "≥60%",
+          "min": 60.0,
+          "max": null,
           "score": 15
         },
         {
-          "min": 40,
-          "max": 59,
+          "range": "40–59%",
+          "min": 40.0,
+          "max": null,
           "score": 9
         },
         {
-          "min": 20,
-          "max": 39,
+          "range": "20–39%",
+          "min": 20.0,
+          "max": null,
           "score": 4
         },
         {
-          "min": 0,
-          "max": 19,
+          "range": "<20%",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11740,23 +12139,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 75,
-          "max": 100,
+          "range": "≥75%",
+          "min": 75.0,
+          "max": null,
           "score": 10
         },
         {
-          "min": 50,
-          "max": 74,
+          "range": "50–74%",
+          "min": 50.0,
+          "max": null,
           "score": 7
         },
         {
-          "min": 25,
-          "max": 49,
+          "range": "25–49%",
+          "min": 25.0,
+          "max": null,
           "score": 3
         },
         {
-          "min": 0,
-          "max": 24,
+          "range": "<25% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11811,23 +12214,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 90,
-          "max": 100,
+          "range": "≥90%",
+          "min": 90.0,
+          "max": null,
           "score": 8
         },
         {
-          "min": 70,
-          "max": 89,
+          "range": "70–89%",
+          "min": 70.0,
+          "max": null,
           "score": 5
         },
         {
-          "min": 50,
-          "max": 69,
+          "range": "50–69%",
+          "min": 50.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 49,
+          "range": "<50% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -11992,8 +12399,8 @@
     "fields": {
       "survey": 28,
       "category": 333,
-      "text": "Geliştirmeler tescilli veya tarihi miras alanlarına yakın konumda mı?",
-      "text_tr": "Geliştirmeler tescilli veya tarihi miras alanlarına yakın konumda mı?",
+      "text": "Geliştirmeler tescilli veya tarihi miras alanlarına yakın konumda mı? Yakın konumdaysa, miras etki değerlendirmesi yapıldı ve önleyici tedbirler alındı mı?",
+      "text_tr": "Geliştirmeler tescilli veya tarihi miras alanlarına yakın konumda mı? Yakın konumdaysa, miras etki değerlendirmesi yapıldı ve önleyici tedbirler alındı mı?",
       "text_en": "",
       "question_type": "single",
       "order": 12310,
@@ -12082,23 +12489,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 95,
-          "max": 100,
+          "range": "≥95%",
+          "min": 95.0,
+          "max": null,
           "score": 10
         },
         {
-          "min": 80,
-          "max": 94,
+          "range": "80–94%",
+          "min": 80.0,
+          "max": null,
           "score": 6
         },
         {
-          "min": 60,
-          "max": 79,
+          "range": "60–79%",
+          "min": 60.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 59,
+          "range": "<%60 veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -12117,7 +12528,7 @@
       "text_tr": "Tüm klinik denemeler WHO onaylı kayıt kuruluşuna kaydedildi mi? (% olarak)",
       "text_en": "",
       "question_type": "numerical",
-      "order": 12625,
+      "order": 12615,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:24.242Z",
@@ -12228,23 +12639,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 80,
-          "max": 100,
+          "range": "≥80%",
+          "min": 80.0,
+          "max": null,
           "score": 6
         },
         {
-          "min": 60,
-          "max": 79,
+          "range": "60–79%",
+          "min": 60.0,
+          "max": null,
           "score": 4
         },
         {
-          "min": 40,
-          "max": 59,
+          "range": "40–59%",
+          "min": 40.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 39,
+          "range": "<40% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -12449,23 +12864,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 80,
-          "max": 100,
+          "range": "≥80%",
+          "min": 80.0,
+          "max": null,
           "score": 10
         },
         {
-          "min": 50,
-          "max": 79,
+          "range": "50–79%",
+          "min": 50.0,
+          "max": null,
           "score": 6
         },
         {
-          "min": 20,
-          "max": 49,
+          "range": "20–49%",
+          "min": 20.0,
+          "max": null,
           "score": 2
         },
         {
-          "min": 0,
-          "max": 19,
+          "range": "<%20 veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -12658,7 +13077,7 @@
       "text": "Çalışan ev-ofis emisyonları (Kapsam 3) ölçülüyor ve azaltmaya yönelik destek programı var mı?",
       "text_tr": "Çalışan ev-ofis emisyonları (Kapsam 3) ölçülüyor ve azaltmaya yönelik destek programı var mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 14610,
       "is_active": true,
       "allow_multiple": false,
@@ -12683,7 +13102,7 @@
       "text": "Tüketici yönelik platformda dijital refah araçları varsayılan olarak sunuluyor ve bağımsız sağlık etkisi araştırması kamuya açık mı?",
       "text_tr": "Tüketici yönelik platformda dijital refah araçları varsayılan olarak sunuluyor ve bağımsız sağlık etkisi araştırması kamuya açık mı?",
       "text_en": "",
-      "question_type": "single",
+      "question_type": "binary",
       "order": 14710,
       "is_active": true,
       "allow_multiple": false,
@@ -12745,23 +13164,27 @@
       "is_gate": false,
       "numerical_thresholds": [
         {
-          "min": 100,
-          "max": 100,
+          "range": "100%",
+          "min": 100.0,
+          "max": null,
           "score": 12
         },
         {
-          "min": 75,
-          "max": 99,
+          "range": "75–99%",
+          "min": 75.0,
+          "max": null,
           "score": 8
         },
         {
-          "min": 50,
-          "max": 74,
+          "range": "50–74%",
+          "min": 50.0,
+          "max": null,
           "score": 4
         },
         {
-          "min": 0,
-          "max": 49,
+          "range": "<50% veya izlenmiyor",
+          "min": null,
+          "max": null,
           "score": 0
         }
       ],
@@ -12780,7 +13203,7 @@
       "text_tr": "Birincil ambalajlarda plastik azaltma hedefi (baz yıla göre %) nedir?",
       "text_en": "",
       "question_type": "numerical",
-      "order": 14925,
+      "order": 14915,
       "is_active": true,
       "allow_multiple": false,
       "created_at": "2026-06-15T06:50:24.330Z",
@@ -13046,6 +13469,56 @@
     }
   },
   {
+    "model": "questionnaire.question",
+    "pk": 9001,
+    "fields": {
+      "survey": 27,
+      "category": 329,
+      "text": "Hacmin yüzde kaçı sertifikalı?",
+      "text_tr": "Hacmin yüzde kaçı sertifikalı?",
+      "text_en": "",
+      "question_type": "numerical",
+      "order": 7415,
+      "is_active": true,
+      "allow_multiple": false,
+      "created_at": "2026-12-17T00:00:00Z",
+      "attachment": "",
+      "sector": "",
+      "criterion_code": "AG-11",
+      "layer": "CONDITIONAL",
+      "is_gate": false,
+      "numerical_thresholds": null,
+      "conditional_on_question": 2169,
+      "conditional_on_min_score": 1,
+      "bonus_points": 0
+    }
+  },
+  {
+    "model": "questionnaire.question",
+    "pk": 9002,
+    "fields": {
+      "survey": 29,
+      "category": 336,
+      "text": "Kendi marka ürünlerin yüzde kaçı cruelty-free sertifikalı?",
+      "text_tr": "Kendi marka ürünlerin yüzde kaçı cruelty-free sertifikalı?",
+      "text_en": "",
+      "question_type": "numerical",
+      "order": 15615,
+      "is_active": true,
+      "allow_multiple": false,
+      "created_at": "2026-12-17T00:00:00Z",
+      "attachment": "",
+      "sector": "",
+      "criterion_code": "RET-09",
+      "layer": "CONDITIONAL",
+      "is_gate": false,
+      "numerical_thresholds": null,
+      "conditional_on_question": 2256,
+      "conditional_on_min_score": 1,
+      "bonus_points": 0
+    }
+  },
+  {
     "model": "questionnaire.choice",
     "pk": 6304,
     "fields": {
@@ -13062,9 +13535,9 @@
     "pk": 6305,
     "fields": {
       "question": 1839,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — tek sahipli / yönetici ortaklık yapısı",
+      "text_tr": "Hayır — tek sahipli / yönetici ortaklık yapısı",
+      "text_en": "No — sole proprietorship / owner-managed structure",
       "score": 0,
       "order": 1
     }
@@ -13482,9 +13955,9 @@
     "pk": 6340,
     "fields": {
       "question": 1849,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — sabit ücret yapısı",
+      "text_tr": "Hayır — sabit ücret yapısı",
+      "text_en": "No — fixed pay structure only",
       "score": 0,
       "order": 1
     }
@@ -14298,9 +14771,9 @@
     "pk": 6408,
     "fields": {
       "question": 1868,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — yasal düzenleme yok",
+      "text_tr": "Hayır — yasal düzenleme yok",
+      "text_en": "No — no legal framework applies",
       "score": 0,
       "order": 1
     }
@@ -14526,9 +14999,9 @@
     "pk": 6427,
     "fields": {
       "question": 1876,
-      "text": "Yıllık raporda detaylı olarak yer alıyor",
-      "text_tr": "Yıllık raporda detaylı olarak yer alıyor",
-      "text_en": "Detailed disclosure in annual report",
+      "text": "Evet — ihbar hattı istatistikleri yıllık raporda detaylı olarak yer alıyor",
+      "text_tr": "Evet — ihbar hattı istatistikleri yıllık raporda detaylı olarak yer alıyor",
+      "text_en": "Yes — hotline statistics are disclosed in detail in the annual report",
       "score": 6,
       "order": 0
     }
@@ -14538,9 +15011,9 @@
     "pk": 6428,
     "fields": {
       "question": 1876,
-      "text": "Toplam başvuru sayısı açıklanıyor",
-      "text_tr": "Toplam başvuru sayısı açıklanıyor",
-      "text_en": "Total number of reports disclosed",
+      "text": "Evet — toplam başvuru sayısı açıklanıyor",
+      "text_tr": "Evet — toplam başvuru sayısı açıklanıyor",
+      "text_en": "Yes — the total number of reports is disclosed",
       "score": 4,
       "order": 1
     }
@@ -14550,9 +15023,9 @@
     "pk": 6429,
     "fields": {
       "question": 1876,
-      "text": "Yalnızca iç raporlama yapılıyor",
-      "text_tr": "Yalnızca iç raporlama yapılıyor",
-      "text_en": "Internal reporting only",
+      "text": "Evet — yalnızca iç raporlama yapılıyor",
+      "text_tr": "Evet — yalnızca iç raporlama yapılıyor",
+      "text_en": "Yes — internal reporting only",
       "score": 2,
       "order": 2
     }
@@ -14562,11 +15035,11 @@
     "pk": 6430,
     "fields": {
       "question": 1877,
-      "text": "Tüm vakalar soruşturuldu; sonuçlar kamuya açıklandı",
-      "text_tr": "Tüm vakalar soruşturuldu; sonuçlar kamuya açıklandı",
-      "text_en": "All cases investigated; outcomes publicly disclosed",
+      "text": "Evet — tüm vakalar soruşturuldu; sonuçlar kamuya açıklandı",
+      "text_tr": "Evet — tüm vakalar soruşturuldu; sonuçlar kamuya açıklandı",
+      "text_en": "Yes — all cases were investigated and the outcomes publicly disclosed",
       "score": 3,
-      "order": 0
+      "order": 1
     }
   },
   {
@@ -14574,11 +15047,11 @@
     "pk": 6431,
     "fields": {
       "question": 1877,
-      "text": "Soruşturuldu; yalnızca iç raporlama yapıldı",
-      "text_tr": "Soruşturuldu; yalnızca iç raporlama yapıldı",
-      "text_en": "Investigated; internal reporting only",
+      "text": "Evet — vakalar soruşturuldu; yalnızca iç raporlama yapıldı",
+      "text_tr": "Evet — vakalar soruşturuldu; yalnızca iç raporlama yapıldı",
+      "text_en": "Yes — cases were investigated; internal reporting only",
       "score": 2,
-      "order": 1
+      "order": 2
     }
   },
   {
@@ -14586,11 +15059,11 @@
     "pk": 6432,
     "fields": {
       "question": 1877,
-      "text": "Soruşturma tamamlanmadı veya devam ediyor",
-      "text_tr": "Soruşturma tamamlanmadı veya devam ediyor",
-      "text_en": "Investigation not completed or ongoing",
+      "text": "Evet — soruşturma tamamlanmadı veya devam ediyor",
+      "text_tr": "Evet — soruşturma tamamlanmadı veya devam ediyor",
+      "text_en": "Yes — the investigation is not completed or still ongoing",
       "score": 0,
-      "order": 2
+      "order": 3
     }
   },
   {
@@ -15954,10 +16427,10 @@
     "pk": 6546,
     "fields": {
       "question": 1909,
-      "text": "Ar-Ge harcamasının sürdürülebilirliğe yönlendirilen payı için hedef belirlenmiş",
-      "text_tr": "Ar-Ge harcamasının sürdürülebilirliğe yönlendirilen payı için hedef belirlenmiş",
-      "text_en": "A target has been set for the share of R&D expenditure directed toward sustainability",
-      "score": 2,
+      "text": "Bağımsız bölüm olarak yayımlanmış; kartel davranışına sıfır tolerans; YK onaylı",
+      "text_tr": "Bağımsız bölüm olarak yayımlanmış; kartel davranışına sıfır tolerans; YK onaylı",
+      "text_en": "Published as a standalone section; zero tolerance for cartel behaviour; board-approved",
+      "score": 4,
       "order": 0
     }
   },
@@ -15966,10 +16439,10 @@
     "pk": 6547,
     "fields": {
       "question": 1909,
-      "text": "Tüm önemli devlet yardımları (hibe, sübvansiyon, vergi teşviki) açıklanacak taahhüdü",
-      "text_tr": "Tüm önemli devlet yardımları (hibe, sübvansiyon, vergi teşviki) açıklanacak taahhüdü",
-      "text_en": "Commitment to disclose all significant public support (grants, subsidies, tax incentives)",
-      "score": 2,
+      "text": "Daha geniş bir etik kodun içinde yayımlanmış",
+      "text_tr": "Daha geniş bir etik kodun içinde yayımlanmış",
+      "text_en": "Published within a broader code of ethics",
+      "score": 3,
       "order": 1
     }
   },
@@ -15978,9 +16451,9 @@
     "pk": 6551,
     "fields": {
       "question": 1912,
-      "text": "Sürdürülebilirlik Ar-Ge yüzdesi, bu yatırımlardan elde edilen patent sayısı, gelir payı ve kamu yardımı detayı kamuya açık",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yüzdesi, bu yatırımlardan elde edilen patent sayısı, gelir payı ve kamu yardımı detayı kamuya açık",
-      "text_en": "Sustainability R&D percentage, patents from these investments, revenue share and public funding details publicly available",
+      "text": "İhlaller, soruşturma sonuçları ve para cezaları 3 yıllık trend ile açıklanıyor",
+      "text_tr": "İhlaller, soruşturma sonuçları ve para cezaları 3 yıllık trend ile açıklanıyor",
+      "text_en": "Violations, investigation outcomes and fines are disclosed with a 3-year trend",
       "score": 6,
       "order": 0
     }
@@ -15990,9 +16463,9 @@
     "pk": 6552,
     "fields": {
       "question": 1912,
-      "text": "Sürdürülebilirlik Ar-Ge yüzdesi ve kamu yardımı tutarı",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yüzdesi ve kamu yardımı tutarı",
-      "text_en": "Sustainability R&D percentage and public funding amount disclosed",
+      "text": "İhlaller ve para cezaları yıllık raporda yer alıyor",
+      "text_tr": "İhlaller ve para cezaları yıllık raporda yer alıyor",
+      "text_en": "Violations and fines are included in the annual report",
       "score": 4,
       "order": 1
     }
@@ -16002,9 +16475,9 @@
     "pk": 6553,
     "fields": {
       "question": 1912,
-      "text": "İkisinden biri açıklanıyor",
-      "text_tr": "İkisinden biri açıklanıyor",
-      "text_en": "One of the two disclosed",
+      "text": "Yalnızca önemli davalar açıklanıyor",
+      "text_tr": "Yalnızca önemli davalar açıklanıyor",
+      "text_en": "Only significant cases are disclosed",
       "score": 2,
       "order": 2
     }
@@ -16014,9 +16487,9 @@
     "pk": 6554,
     "fields": {
       "question": 1912,
-      "text": "Raporlanmıyor",
-      "text_tr": "Raporlanmıyor",
-      "text_en": "Not reported",
+      "text": "Açıklanmıyor",
+      "text_tr": "Açıklanmıyor",
+      "text_en": "Not disclosed",
       "score": 0,
       "order": 3
     }
@@ -16026,10 +16499,10 @@
     "pk": 6555,
     "fields": {
       "question": 1913,
-      "text": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
-      "text_tr": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
-      "text_en": "Full supply chain; verified by satellite monitoring; third-party approved",
-      "score": 12,
+      "text": "Onaylanmış ihlal yok; sistematik uyum programı aktif",
+      "text_tr": "Onaylanmış ihlal yok; sistematik uyum programı aktif",
+      "text_en": "No confirmed violations; a systematic compliance programme is active",
+      "score": 4,
       "order": 0
     }
   },
@@ -16038,10 +16511,10 @@
     "pk": 6556,
     "fields": {
       "question": 1913,
-      "text": "Yazılı taahhüt; öz izleme",
-      "text_tr": "Yazılı taahhüt; öz izleme",
-      "text_en": "Written commitment; self-monitoring",
-      "score": 7,
+      "text": "Onaylanmış ihlal yok; sistematik program da yok",
+      "text_tr": "Onaylanmış ihlal yok; sistematik program da yok",
+      "text_en": "No confirmed violations; but no systematic programme either",
+      "score": 3,
       "order": 1
     }
   },
@@ -16050,10 +16523,10 @@
     "pk": 6557,
     "fields": {
       "question": 1913,
-      "text": "Politika geliştirilme aşamasında",
-      "text_tr": "Politika geliştirilme aşamasında",
-      "text_en": "Policy under development",
-      "score": 2,
+      "text": "Kapanmış / uzlaşıya varılmış dava mevcut",
+      "text_tr": "Kapanmış / uzlaşıya varılmış dava mevcut",
+      "text_en": "A closed / settled case exists",
+      "score": 1,
       "order": 2
     }
   },
@@ -16062,9 +16535,9 @@
     "pk": 6558,
     "fields": {
       "question": 1913,
-      "text": "Taahhüt yok",
-      "text_tr": "Taahhüt yok",
-      "text_en": "No commitment",
+      "text": "Devam eden dava veya soruşturma var",
+      "text_tr": "Devam eden dava veya soruşturma var",
+      "text_en": "An ongoing case or investigation exists",
       "score": 0,
       "order": 3
     }
@@ -16218,9 +16691,9 @@
     "pk": 6575,
     "fields": {
       "question": 1920,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet / Planlıyoruz",
+      "text_tr": "Evet / Planlıyoruz",
+      "text_en": "Yes / We plan to",
       "score": 1,
       "order": 0
     }
@@ -16230,9 +16703,9 @@
     "pk": 6576,
     "fields": {
       "question": 1920,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — ölçüm gündemde değil",
+      "text_tr": "Hayır — ölçüm gündemde değil",
+      "text_en": "No — measurement is not on the agenda",
       "score": 0,
       "order": 1
     }
@@ -16434,9 +16907,9 @@
     "pk": 6593,
     "fields": {
       "question": 1926,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — hedef yok",
+      "text_tr": "Hayır — hedef yok",
+      "text_en": "No — no target",
       "score": 0,
       "order": 1
     }
@@ -16878,9 +17351,9 @@
     "pk": 6630,
     "fields": {
       "question": 1936,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet / Planlanıyor",
+      "text_tr": "Evet / Planlanıyor",
+      "text_en": "Yes / Planned",
       "score": 1,
       "order": 0
     }
@@ -17466,9 +17939,9 @@
     "pk": 6679,
     "fields": {
       "question": 1957,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet veya belirsiz",
+      "text_tr": "Evet veya belirsiz",
+      "text_en": "Yes or uncertain",
       "score": 1,
       "order": 0
     }
@@ -17478,9 +17951,9 @@
     "pk": 6680,
     "fields": {
       "question": 1957,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — kesinlikle değil",
+      "text_tr": "Hayır — kesinlikle değil",
+      "text_en": "No — definitely not",
       "score": 0,
       "order": 1
     }
@@ -17730,9 +18203,9 @@
     "pk": 6701,
     "fields": {
       "question": 1963,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — sadece ofis operasyonları",
+      "text_tr": "Hayır — sadece ofis operasyonları",
+      "text_en": "No — office operations only",
       "score": 0,
       "order": 1
     }
@@ -18114,9 +18587,9 @@
     "pk": 6733,
     "fields": {
       "question": 1973,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — bu emtialar yok",
+      "text_tr": "Hayır — bu emtialar yok",
+      "text_en": "No — none of these commodities",
       "score": 0,
       "order": 1
     }
@@ -18498,9 +18971,9 @@
     "pk": 6765,
     "fields": {
       "question": 1984,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet / Taahhüt edildi",
+      "text_tr": "Evet / Taahhüt edildi",
+      "text_en": "Yes / Committed",
       "score": 1,
       "order": 0
     }
@@ -18522,10 +18995,10 @@
     "pk": 6767,
     "fields": {
       "question": 1985,
-      "text": "Ar-Ge harcamasının sürdürülebilirliğe yönlendirilen payı için hedef belirlenmiş",
-      "text_tr": "Ar-Ge harcamasının sürdürülebilirliğe yönlendirilen payı için hedef belirlenmiş",
+      "text": "TNFD benimsendi; SBTN uyumlu doğa stratejisi; net kayıp yok taahhüdü; YK onaylı",
+      "text_tr": "TNFD benimsendi; SBTN uyumlu doğa stratejisi; net kayıp yok taahhüdü; YK onaylı",
       "text_en": "",
-      "score": 2,
+      "score": 4,
       "order": 0
     }
   },
@@ -18534,10 +19007,10 @@
     "pk": 6768,
     "fields": {
       "question": 1985,
-      "text": "Tüm önemli devlet yardımları (hibe, sübvansiyon, vergi teşviki) açıklanacak taahhüdü",
-      "text_tr": "Tüm önemli devlet yardımları (hibe, sübvansiyon, vergi teşviki) açıklanacak taahhüdü",
+      "text": "Doğa stratejisi ve net kayıp yok taahhüdü; TNFD uyumu devam ediyor",
+      "text_tr": "Doğa stratejisi ve net kayıp yok taahhüdü; TNFD uyumu devam ediyor",
       "text_en": "",
-      "score": 2,
+      "score": 3,
       "order": 1
     }
   },
@@ -18582,8 +19055,8 @@
     "pk": 6772,
     "fields": {
       "question": 1988,
-      "text": "Sürdürülebilirlik Ar-Ge yüzdesi, bu yatırımlardan elde edilen patent sayısı, gelir payı ve kamu yardımı detayı kamuya açık",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yüzdesi, bu yatırımlardan elde edilen patent sayısı, gelir payı ve kamu yardımı detayı kamuya açık",
+      "text": "Tesis bazında tür/habitat metrikleri; ekosistem hizmetleri bağımlılıkları; doğayla ilgili finansal maruz kalım sayısallaştırılmış; kamuya açık",
+      "text_tr": "Tesis bazında tür/habitat metrikleri; ekosistem hizmetleri bağımlılıkları; doğayla ilgili finansal maruz kalım sayısallaştırılmış; kamuya açık",
       "text_en": "",
       "score": 6,
       "order": 0
@@ -18594,8 +19067,8 @@
     "pk": 6773,
     "fields": {
       "question": 1988,
-      "text": "Sürdürülebilirlik Ar-Ge yüzdesi ve kamu yardımı tutarı",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yüzdesi ve kamu yardımı tutarı",
+      "text": "Habitat ve tür metrikleri; TNFD açıklaması kısmi",
+      "text_tr": "Habitat ve tür metrikleri; TNFD açıklaması kısmi",
       "text_en": "",
       "score": 4,
       "order": 1
@@ -18606,8 +19079,8 @@
     "pk": 6774,
     "fields": {
       "question": 1988,
-      "text": "İkisinden biri açıklanıyor",
-      "text_tr": "İkisinden biri açıklanıyor",
+      "text": "Nitel değerlendirme",
+      "text_tr": "Nitel değerlendirme",
       "text_en": "",
       "score": 2,
       "order": 2
@@ -18618,8 +19091,8 @@
     "pk": 6775,
     "fields": {
       "question": 1988,
-      "text": "Raporlanmıyor",
-      "text_tr": "Raporlanmıyor",
+      "text": "TNFD açıklaması yok",
+      "text_tr": "TNFD açıklaması yok",
       "text_en": "",
       "score": 0,
       "order": 3
@@ -18630,10 +19103,10 @@
     "pk": 6776,
     "fields": {
       "question": 1989,
-      "text": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
-      "text_tr": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
+      "text": "≥%80 operasyonda bağımsız doğrulanmış BNG; doğa-pozitif traj. teyit edildi",
+      "text_tr": "≥%80 operasyonda bağımsız doğrulanmış BNG; doğa-pozitif traj. teyit edildi",
       "text_en": "",
-      "score": 12,
+      "score": 4,
       "order": 0
     }
   },
@@ -18642,10 +19115,10 @@
     "pk": 6777,
     "fields": {
       "question": 1989,
-      "text": "Yazılı taahhüt; öz izleme",
-      "text_tr": "Yazılı taahhüt; öz izleme",
+      "text": "Çoğunlukta net kazanım; doğrulama devam ediyor",
+      "text_tr": "Çoğunlukta net kazanım; doğrulama devam ediyor",
       "text_en": "",
-      "score": 7,
+      "score": 3,
       "order": 1
     }
   },
@@ -18654,10 +19127,10 @@
     "pk": 6778,
     "fields": {
       "question": 1989,
-      "text": "Politika geliştirilme aşamasında",
-      "text_tr": "Politika geliştirilme aşamasında",
+      "text": "Net kayıp engellendi; nötr sonuç",
+      "text_tr": "Net kayıp engellendi; nötr sonuç",
       "text_en": "",
-      "score": 2,
+      "score": 1,
       "order": 2
     }
   },
@@ -18666,8 +19139,8 @@
     "pk": 6779,
     "fields": {
       "question": 1989,
-      "text": "Taahhüt yok",
-      "text_tr": "Taahhüt yok",
+      "text": "Net biyoçeşitlilik kaybı devam ediyor",
+      "text_tr": "Net biyoçeşitlilik kaybı devam ediyor",
       "text_en": "",
       "score": 0,
       "order": 3
@@ -19662,9 +20135,9 @@
     "pk": 6866,
     "fields": {
       "question": 2020,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — yalnızca yasal asgari",
+      "text_tr": "Hayır — yalnızca yasal asgari",
+      "text_en": "No — statutory minimum only",
       "score": 0,
       "order": 1
     }
@@ -19782,9 +20255,9 @@
     "pk": 6876,
     "fields": {
       "question": 2025,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — böyle bir değişiklik olmadı",
+      "text_tr": "Hayır — böyle bir değişiklik olmadı",
+      "text_en": "No — no such change occurred",
       "score": 0,
       "order": 1
     }
@@ -19845,7 +20318,7 @@
       "text": "Gönüllü ayrılma / erken emeklilik teşviki",
       "text_tr": "Gönüllü ayrılma / erken emeklilik teşviki",
       "text_en": "",
-      "score": 0,
+      "score": 1,
       "order": 0
     }
   },
@@ -19857,7 +20330,7 @@
       "text": "Yeniden yerleştirme / transfer imkânı",
       "text_tr": "Yeniden yerleştirme / transfer imkânı",
       "text_en": "",
-      "score": 0,
+      "score": 1,
       "order": 1
     }
   },
@@ -19869,7 +20342,7 @@
       "text": "Mesleki eğitim ve yeniden beceri kazandırma",
       "text_tr": "Mesleki eğitim ve yeniden beceri kazandırma",
       "text_en": "",
-      "score": 0,
+      "score": 1,
       "order": 2
     }
   },
@@ -19881,7 +20354,7 @@
       "text": "Dış iş bulma desteği (outplacement)",
       "text_tr": "Dış iş bulma desteği (outplacement)",
       "text_en": "",
-      "score": 0,
+      "score": 1,
       "order": 3
     }
   },
@@ -20982,9 +21455,9 @@
     "pk": 6976,
     "fields": {
       "question": 2059,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet / belirsiz",
+      "text_tr": "Evet / belirsiz",
+      "text_en": "Yes / uncertain",
       "score": 1,
       "order": 0
     }
@@ -20994,9 +21467,9 @@
     "pk": 6977,
     "fields": {
       "question": 2059,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — yalnızca tam zamanlı yerel işgücü",
+      "text_tr": "Hayır — yalnızca tam zamanlı yerel işgücü",
+      "text_en": "No — full-time local workforce only",
       "score": 0,
       "order": 1
     }
@@ -21342,9 +21815,9 @@
     "pk": 7006,
     "fields": {
       "question": 2068,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet veya belirsiz",
+      "text_tr": "Evet veya belirsiz",
+      "text_en": "Yes or uncertain",
       "score": 1,
       "order": 0
     }
@@ -21354,9 +21827,9 @@
     "pk": 7007,
     "fields": {
       "question": 2068,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — etki alanı yok",
+      "text_tr": "Hayır — etki alanı yok",
+      "text_en": "No — no area of impact",
       "score": 0,
       "order": 1
     }
@@ -21570,9 +22043,9 @@
     "pk": 7025,
     "fields": {
       "question": 2073,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — doğrudan üretici/hizmet sağlayıcı",
+      "text_tr": "Hayır — doğrudan üretici/hizmet sağlayıcı",
+      "text_en": "No — direct producer / service provider",
       "score": 0,
       "order": 1
     }
@@ -21774,9 +22247,9 @@
     "pk": 7042,
     "fields": {
       "question": 2078,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet / Politikamız var",
+      "text_tr": "Evet / Politikamız var",
+      "text_en": "Yes / We have a policy",
       "score": 1,
       "order": 0
     }
@@ -21786,9 +22259,9 @@
     "pk": 7043,
     "fields": {
       "question": 2078,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — tedarikçi ücretleri izlenmiyor",
+      "text_tr": "Hayır — tedarikçi ücretleri izlenmiyor",
+      "text_en": "No — supplier wages are not monitored",
       "score": 0,
       "order": 1
     }
@@ -22746,9 +23219,9 @@
     "pk": 7123,
     "fields": {
       "question": 2105,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — B2B veya altyapı",
+      "text_tr": "Hayır — B2B veya altyapı",
+      "text_en": "No — B2B or infrastructure only",
       "score": 0,
       "order": 1
     }
@@ -22758,10 +23231,10 @@
     "pk": 7124,
     "fields": {
       "question": 2106,
-      "text": "Ar-Ge harcamasının sürdürülebilirliğe yönlendirilen payı için hedef belirlenmiş",
-      "text_tr": "Ar-Ge harcamasının sürdürülebilirliğe yönlendirilen payı için hedef belirlenmiş",
+      "text": "Ürün güvenliği politikası + temel hatlar için LCA zorunluluğu + sorumlu pazarlama; yayımlanmış",
+      "text_tr": "Ürün güvenliği politikası + temel hatlar için LCA zorunluluğu + sorumlu pazarlama; yayımlanmış",
       "text_en": "",
-      "score": 2,
+      "score": 4,
       "order": 0
     }
   },
@@ -22770,10 +23243,10 @@
     "pk": 7125,
     "fields": {
       "question": 2106,
-      "text": "Tüm önemli devlet yardımları (hibe, sübvansiyon, vergi teşviki) açıklanacak taahhüdü",
-      "text_tr": "Tüm önemli devlet yardımları (hibe, sübvansiyon, vergi teşviki) açıklanacak taahhüdü",
+      "text": "Ürün güvenliği politikası; LCA taahhüdü",
+      "text_tr": "Ürün güvenliği politikası; LCA taahhüdü",
       "text_en": "",
-      "score": 2,
+      "score": 3,
       "order": 1
     }
   },
@@ -22782,8 +23255,8 @@
     "pk": 7126,
     "fields": {
       "question": 2108,
-      "text": "Program adı, tutar ve ülke bazında tam açıklama; yıllık raporlanıyor",
-      "text_tr": "Program adı, tutar ve ülke bazında tam açıklama; yıllık raporlanıyor",
+      "text": "Evet",
+      "text_tr": "Evet",
       "text_en": "",
       "score": 1,
       "order": 0
@@ -22794,71 +23267,11 @@
     "pk": 7127,
     "fields": {
       "question": 2108,
-      "text": "Toplam yardım tutarı açıklanıyor",
-      "text_tr": "Toplam yardım tutarı açıklanıyor",
+      "text": "Hayır",
+      "text_tr": "Hayır",
       "text_en": "",
       "score": 0,
       "order": 1
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7128,
-    "fields": {
-      "question": 2108,
-      "text": "Yalnızca yasal raporlamada",
-      "text_tr": "Yalnızca yasal raporlamada",
-      "text_en": "",
-      "score": 0,
-      "order": 2
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7129,
-    "fields": {
-      "question": 2109,
-      "text": "Sürdürülebilirlik Ar-Ge yüzdesi, bu yatırımlardan elde edilen patent sayısı, gelir payı ve kamu yardımı detayı kamuya açık",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yüzdesi, bu yatırımlardan elde edilen patent sayısı, gelir payı ve kamu yardımı detayı kamuya açık",
-      "text_en": "",
-      "score": 6,
-      "order": 0
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7130,
-    "fields": {
-      "question": 2109,
-      "text": "Sürdürülebilirlik Ar-Ge yüzdesi ve kamu yardımı tutarı",
-      "text_tr": "Sürdürülebilirlik Ar-Ge yüzdesi ve kamu yardımı tutarı",
-      "text_en": "",
-      "score": 4,
-      "order": 1
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7131,
-    "fields": {
-      "question": 2109,
-      "text": "İkisinden biri açıklanıyor",
-      "text_tr": "İkisinden biri açıklanıyor",
-      "text_en": "",
-      "score": 2,
-      "order": 2
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7132,
-    "fields": {
-      "question": 2109,
-      "text": "Raporlanmıyor",
-      "text_tr": "Raporlanmıyor",
-      "text_en": "",
-      "score": 0,
-      "order": 3
     }
   },
   {
@@ -22866,10 +23279,10 @@
     "pk": 7133,
     "fields": {
       "question": 2110,
-      "text": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
-      "text_tr": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
+      "text": "Sıfır büyük geri çağırma; müşteri memnuniyeti ≥%80; olaylar azalıyor",
+      "text_tr": "Sıfır büyük geri çağırma; müşteri memnuniyeti ≥%80; olaylar azalıyor",
       "text_en": "",
-      "score": 12,
+      "score": 4,
       "order": 0
     }
   },
@@ -22878,10 +23291,10 @@
     "pk": 7134,
     "fields": {
       "question": 2110,
-      "text": "Yazılı taahhüt; öz izleme",
-      "text_tr": "Yazılı taahhüt; öz izleme",
+      "text": "Azalan olaylar; memnuniyet iyileşiyor",
+      "text_tr": "Azalan olaylar; memnuniyet iyileşiyor",
       "text_en": "",
-      "score": 7,
+      "score": 3,
       "order": 1
     }
   },
@@ -22890,10 +23303,10 @@
     "pk": 7135,
     "fields": {
       "question": 2110,
-      "text": "Politika geliştirilme aşamasında",
-      "text_tr": "Politika geliştirilme aşamasında",
+      "text": "Stabil",
+      "text_tr": "Stabil",
       "text_en": "",
-      "score": 2,
+      "score": 1,
       "order": 2
     }
   },
@@ -22902,8 +23315,8 @@
     "pk": 7136,
     "fields": {
       "question": 2110,
-      "text": "Taahhüt yok",
-      "text_tr": "Taahhüt yok",
+      "text": "Artış veya çözümsüz olay",
+      "text_tr": "Artış veya çözümsüz olay",
       "text_en": "",
       "score": 0,
       "order": 3
@@ -23898,9 +24311,9 @@
     "pk": 7219,
     "fields": {
       "question": 2136,
-      "text": "Hayır",
-      "text_tr": "Hayır",
-      "text_en": "No",
+      "text": "Hayır — bu tür yatırım yapılmıyor",
+      "text_tr": "Hayır — bu tür yatırım yapılmıyor",
+      "text_en": "No — no such investment is made",
       "score": 0,
       "order": 1
     }
@@ -24102,9 +24515,9 @@
     "pk": 7236,
     "fields": {
       "question": 2141,
-      "text": "Evet",
-      "text_tr": "Evet",
-      "text_en": "Yes",
+      "text": "Evet / Planlıyoruz",
+      "text_tr": "Evet / Planlıyoruz",
+      "text_en": "Yes / We plan to",
       "score": 1,
       "order": 0
     }
@@ -24582,10 +24995,10 @@
     "pk": 7276,
     "fields": {
       "question": 2156,
-      "text": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
-      "text_tr": "Tüm tedarik zinciri; uydu izleme ile doğrulanmış; üçüncü taraf onaylı",
+      "text": "Sürdürülebilirlik Ar-Ge'den kaynaklanan patent ve ürün geliri artıyor; yeşil ürün satış payı büyüyor",
+      "text_tr": "Sürdürülebilirlik Ar-Ge'den kaynaklanan patent ve ürün geliri artıyor; yeşil ürün satış payı büyüyor",
       "text_en": "",
-      "score": 12,
+      "score": 4,
       "order": 0
     }
   },
@@ -24594,10 +25007,10 @@
     "pk": 7277,
     "fields": {
       "question": 2156,
-      "text": "Yazılı taahhüt; öz izleme",
-      "text_tr": "Yazılı taahhüt; öz izleme",
+      "text": "Patent sayısı artıyor; gelir dönüşümü başlamadı",
+      "text_tr": "Patent sayısı artıyor; gelir dönüşümü başlamadı",
       "text_en": "",
-      "score": 7,
+      "score": 3,
       "order": 1
     }
   },
@@ -24606,10 +25019,10 @@
     "pk": 7278,
     "fields": {
       "question": 2156,
-      "text": "Politika geliştirilme aşamasında",
-      "text_tr": "Politika geliştirilme aşamasında",
+      "text": "Ar-Ge yatırımı artıyor; somut çıktı izlenmiyor",
+      "text_tr": "Ar-Ge yatırımı artıyor; somut çıktı izlenmiyor",
       "text_en": "",
-      "score": 2,
+      "score": 1,
       "order": 2
     }
   },
@@ -24618,8 +25031,8 @@
     "pk": 7279,
     "fields": {
       "question": 2156,
-      "text": "Taahhüt yok",
-      "text_tr": "Taahhüt yok",
+      "text": "Azalan yatırım veya çıktısız",
+      "text_tr": "Azalan yatırım veya çıktısız",
       "text_en": "",
       "score": 0,
       "order": 3
@@ -25353,8 +25766,8 @@
       "text": "Risk modellendi; sınırlı senaryo kapsamı",
       "text_tr": "Risk modellendi; sınırlı senaryo kapsamı",
       "text_en": "",
-      "score": 10,
-      "order": 0
+      "score": 6,
+      "order": 1
     }
   },
   {
@@ -25365,8 +25778,8 @@
       "text": "Nitel risk tanımlaması",
       "text_tr": "Nitel risk tanımlaması",
       "text_en": "",
-      "score": 6,
-      "order": 1
+      "score": 2,
+      "order": 2
     }
   },
   {
@@ -25377,8 +25790,8 @@
       "text": "Analiz yok",
       "text_tr": "Analiz yok",
       "text_en": "",
-      "score": 2,
-      "order": 2
+      "score": 0,
+      "order": 3
     }
   },
   {
@@ -25386,8 +25799,8 @@
     "pk": 7343,
     "fields": {
       "question": 2181,
-      "text": "WANO akran + IAEA OSART tamamlandı; güvenlik göstergeleri kamuya açık; son 3 yıl Level 2+ INES olayı sıfır",
-      "text_tr": "WANO akran + IAEA OSART tamamlandı; güvenlik göstergeleri kamuya açık; son 3 yıl Level 2+ INES olayı sıfır",
+      "text": "Evet — WANO akran + IAEA OSART tamamlandı; güvenlik göstergeleri kamuya açık; son 3 yıl Level 2+ INES olayı sıfır",
+      "text_tr": "Evet — WANO akran + IAEA OSART tamamlandı; güvenlik göstergeleri kamuya açık; son 3 yıl Level 2+ INES olayı sıfır",
       "text_en": "",
       "score": 10,
       "order": 0
@@ -25398,8 +25811,8 @@
     "pk": 7344,
     "fields": {
       "question": 2181,
-      "text": "WANO üyesi; güvenlik göstergeleri izleniyor; OSART yapılmadı",
-      "text_tr": "WANO üyesi; güvenlik göstergeleri izleniyor; OSART yapılmadı",
+      "text": "Evet — WANO üyesi; güvenlik göstergeleri izleniyor; OSART yapılmadı",
+      "text_tr": "Evet — WANO üyesi; güvenlik göstergeleri izleniyor; OSART yapılmadı",
       "text_en": "",
       "score": 6,
       "order": 1
@@ -25410,8 +25823,8 @@
     "pk": 7345,
     "fields": {
       "question": 2181,
-      "text": "Yalnızca ulusal düzenleyici denetim",
-      "text_tr": "Yalnızca ulusal düzenleyici denetim",
+      "text": "Evet — yalnızca ulusal düzenleyici denetim",
+      "text_tr": "Evet — yalnızca ulusal düzenleyici denetim",
       "text_en": "",
       "score": 2,
       "order": 2
@@ -25425,8 +25838,8 @@
       "text": "Plan geliştirme aşamasında",
       "text_tr": "Plan geliştirme aşamasında",
       "text_en": "",
-      "score": 6,
-      "order": 0
+      "score": 3,
+      "order": 1
     }
   },
   {
@@ -25437,8 +25850,8 @@
       "text": "Dayanıklılık genel olarak kabul ediliyor; plan yok",
       "text_tr": "Dayanıklılık genel olarak kabul ediliyor; plan yok",
       "text_en": "",
-      "score": 3,
-      "order": 1
+      "score": 1,
+      "order": 2
     }
   },
   {
@@ -25449,8 +25862,8 @@
       "text": "Değerlendirilmedi",
       "text_tr": "Değerlendirilmedi",
       "text_en": "",
-      "score": 1,
-      "order": 2
+      "score": 0,
+      "order": 3
     }
   },
   {
@@ -25746,8 +26159,8 @@
     "pk": 7373,
     "fields": {
       "question": 2195,
-      "text": "PSI ilkeleri benimsendi; kömür ve tartışmalı silahlar dışlandı; ESG tüm ticari hatlar için zorunlu",
-      "text_tr": "PSI ilkeleri benimsendi; kömür ve tartışmalı silahlar dışlandı; ESG tüm ticari hatlar için zorunlu",
+      "text": "Evet — PSI ilkeleri benimsendi; kömür ve tartışmalı silahlar dışlandı; ESG tüm ticari hatlar için zorunlu",
+      "text_tr": "Evet — PSI ilkeleri benimsendi; kömür ve tartışmalı silahlar dışlandı; ESG tüm ticari hatlar için zorunlu",
       "text_en": "",
       "score": 10,
       "order": 0
@@ -25758,8 +26171,8 @@
     "pk": 7374,
     "fields": {
       "question": 2195,
-      "text": "ESG yüksek riskli sektörlere uygulanıyor; kısmi dışlamalar",
-      "text_tr": "ESG yüksek riskli sektörlere uygulanıyor; kısmi dışlamalar",
+      "text": "Evet — ESG yüksek riskli sektörlere uygulanıyor; kısmi dışlamalar",
+      "text_tr": "Evet — ESG yüksek riskli sektörlere uygulanıyor; kısmi dışlamalar",
       "text_en": "",
       "score": 6,
       "order": 1
@@ -25770,8 +26183,8 @@
     "pk": 7375,
     "fields": {
       "question": 2195,
-      "text": "ESG rehberde belirtiliyor; sistematik değil",
-      "text_tr": "ESG rehberde belirtiliyor; sistematik değil",
+      "text": "Evet — ESG rehberde belirtiliyor; sistematik değil",
+      "text_tr": "Evet — ESG rehberde belirtiliyor; sistematik değil",
       "text_en": "",
       "score": 2,
       "order": 2
@@ -26646,8 +27059,8 @@
     "pk": 7448,
     "fields": {
       "question": 2221,
-      "text": "Etki değerlendirmesi yapıldı; tedbirler belgelendi; koruma taahhütleri yayımlandı",
-      "text_tr": "Etki değerlendirmesi yapıldı; tedbirler belgelendi; koruma taahhütleri yayımlandı",
+      "text": "Evet — etki değerlendirmesi yapıldı; tedbirler belgelendi; koruma taahhütleri yayımlandı",
+      "text_tr": "Evet — etki değerlendirmesi yapıldı; tedbirler belgelendi; koruma taahhütleri yayımlandı",
       "text_en": "",
       "score": 8,
       "order": 0
@@ -26658,8 +27071,8 @@
     "pk": 7449,
     "fields": {
       "question": 2221,
-      "text": "Değerlendirme yapıldı; tam tedbirler alınmadı",
-      "text_tr": "Değerlendirme yapıldı; tam tedbirler alınmadı",
+      "text": "Evet — değerlendirme yapıldı; tam tedbirler alınmadı",
+      "text_tr": "Evet — değerlendirme yapıldı; tam tedbirler alınmadı",
       "text_en": "",
       "score": 4,
       "order": 1
@@ -26670,8 +27083,8 @@
     "pk": 7450,
     "fields": {
       "question": 2221,
-      "text": "Yalnızca yasal danışma",
-      "text_tr": "Yalnızca yasal danışma",
+      "text": "Evet — yalnızca yasal danışma",
+      "text_tr": "Evet — yalnızca yasal danışma",
       "text_en": "",
       "score": 2,
       "order": 2
@@ -27069,8 +27482,8 @@
       "text": "Yalnızca kullanım aşaması ölçüldü",
       "text_tr": "Yalnızca kullanım aşaması ölçüldü",
       "text_en": "",
-      "score": 12,
-      "order": 0
+      "score": 7,
+      "order": 1
     }
   },
   {
@@ -27081,8 +27494,8 @@
       "text": "Kapsam 3 kabul edildi; sayısallaştırılmadı",
       "text_tr": "Kapsam 3 kabul edildi; sayısallaştırılmadı",
       "text_en": "",
-      "score": 7,
-      "order": 1
+      "score": 2,
+      "order": 2
     }
   },
   {
@@ -27093,8 +27506,8 @@
       "text": "Ölçülmüyor",
       "text_tr": "Ölçülmüyor",
       "text_en": "",
-      "score": 2,
-      "order": 2
+      "score": 0,
+      "order": 3
     }
   },
   {
@@ -27609,8 +28022,8 @@
       "text": "Yüksek riskli fabrikalar denetlendi; boşluk belirlendi; plan devrede",
       "text_tr": "Yüksek riskli fabrikalar denetlendi; boşluk belirlendi; plan devrede",
       "text_en": "",
-      "score": 12,
-      "order": 0
+      "score": 7,
+      "order": 1
     }
   },
   {
@@ -27621,8 +28034,8 @@
       "text": "Fabrika denetimleri yasal ücret uyumunu kapsıyor; yaşam ücreti analizi yok",
       "text_tr": "Fabrika denetimleri yasal ücret uyumunu kapsıyor; yaşam ücreti analizi yok",
       "text_en": "",
-      "score": 7,
-      "order": 1
+      "score": 3,
+      "order": 2
     }
   },
   {
@@ -27633,8 +28046,8 @@
       "text": "Ücret denetimi yok",
       "text_tr": "Ücret denetimi yok",
       "text_en": "",
-      "score": 3,
-      "order": 2
+      "score": 0,
+      "order": 3
     }
   },
   {
@@ -27642,11 +28055,11 @@
     "pk": 7533,
     "fields": {
       "question": 2161,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Çok Tehlikeli Pestisit (HHP) aşamalı elimine ediliyor — program ve takvim belgelenmiş",
+      "text_tr": "Çok Tehlikeli Pestisit (HHP) aşamalı elimine ediliyor — program ve takvim belgelenmiş",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27654,11 +28067,11 @@
     "pk": 7534,
     "fields": {
       "question": 2161,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Entegre Zararlı Yönetimi (IPM) tam uygulamada",
+      "text_tr": "Entegre Zararlı Yönetimi (IPM) tam uygulamada",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27666,11 +28079,11 @@
     "pk": 7535,
     "fields": {
       "question": 2161,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Pestisit kullanım verisi kamuya açık",
+      "text_tr": "Pestisit kullanım verisi kamuya açık",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -27678,11 +28091,11 @@
     "pk": 7536,
     "fields": {
       "question": 2161,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -27690,11 +28103,11 @@
     "pk": 7537,
     "fields": {
       "question": 2163,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Gelir desteği / yaşam geliri kıyaslaması",
+      "text_tr": "Gelir desteği / yaşam geliri kıyaslaması",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27702,11 +28115,11 @@
     "pk": 7538,
     "fields": {
       "question": 2163,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Teknik eğitim programı",
+      "text_tr": "Teknik eğitim programı",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27714,11 +28127,11 @@
     "pk": 7539,
     "fields": {
       "question": 2163,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Finansmana erişim",
+      "text_tr": "Finansmana erişim",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -27726,11 +28139,11 @@
     "pk": 7540,
     "fields": {
       "question": 2163,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -27738,11 +28151,11 @@
     "pk": 7541,
     "fields": {
       "question": 2167,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Yazılı sözleşme; işçinin dilinde",
+      "text_tr": "Yazılı sözleşme; işçinin dilinde",
+      "text_en": "",
       "score": 3,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27750,11 +28163,11 @@
     "pk": 7542,
     "fields": {
       "question": 2167,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Güvenli ve insana yakışır konaklama",
+      "text_tr": "Güvenli ve insana yakışır konaklama",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27762,11 +28175,11 @@
     "pk": 7543,
     "fields": {
       "question": 2167,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "İşe alım ücreti hiçbir koşulda işçiye yansıtılmıyor",
+      "text_tr": "İşe alım ücreti hiçbir koşulda işçiye yansıtılmıyor",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -27774,11 +28187,11 @@
     "pk": 7544,
     "fields": {
       "question": 2167,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Pasaport / kimlik belgesi alıkonulmuyor",
+      "text_tr": "Pasaport / kimlik belgesi alıkonulmuyor",
+      "text_en": "",
       "score": 3,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -27786,11 +28199,11 @@
     "pk": 7545,
     "fields": {
       "question": 2167,
-      "text": "Option 5",
-      "text_tr": "Option 5",
-      "text_en": "Option 5",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 5
+      "order": 4
     }
   },
   {
@@ -27798,11 +28211,11 @@
     "pk": 7546,
     "fields": {
       "question": 2173,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Sürekli izleme; üçüncü taraf doğrulaması",
+      "text_tr": "Sürekli izleme; üçüncü taraf doğrulaması",
+      "text_en": "",
       "score": 5,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27810,11 +28223,11 @@
     "pk": 7547,
     "fields": {
       "question": 2173,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Sıfır rutin yakma (zero routine flaring) taahhüdü",
+      "text_tr": "Sıfır rutin yakma (zero routine flaring) taahhüdü",
+      "text_en": "",
       "score": 4,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27822,11 +28235,11 @@
     "pk": 7548,
     "fields": {
       "question": 2173,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Metan yoğunluğu azaltma hedefi",
+      "text_tr": "Metan yoğunluğu azaltma hedefi",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -27834,35 +28247,11 @@
     "pk": 7549,
     "fields": {
       "question": 2173,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7550,
-    "fields": {
-      "question": 2180,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
-      "score": 0,
-      "order": 4
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7551,
-    "fields": {
-      "question": 2182,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
-      "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -27870,11 +28259,11 @@
     "pk": 7552,
     "fields": {
       "question": 2188,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Termik kömür üretimi / elektrik üretimi (zaman çizelgesiyle)",
+      "text_tr": "Termik kömür üretimi / elektrik üretimi (zaman çizelgesiyle)",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27882,11 +28271,11 @@
     "pk": 7553,
     "fields": {
       "question": 2188,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Tartışmalı silahlar",
+      "text_tr": "Tartışmalı silahlar",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27894,11 +28283,11 @@
     "pk": 7554,
     "fields": {
       "question": 2188,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Yüksek ormansızlaşma riskli emtialar",
+      "text_tr": "Yüksek ormansızlaşma riskli emtialar",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -27906,11 +28295,11 @@
     "pk": 7555,
     "fields": {
       "question": 2188,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Politika yok",
+      "text_tr": "Politika yok",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -27918,11 +28307,11 @@
     "pk": 7556,
     "fields": {
       "question": 2226,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "IFPMA AMR taahhüdü imzalandı",
+      "text_tr": "IFPMA AMR taahhüdü imzalandı",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27930,11 +28319,11 @@
     "pk": 7557,
     "fields": {
       "question": 2226,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Üretim deşarj standartları WHO kılavuzunu aşıyor",
+      "text_tr": "Üretim deşarj standartları WHO kılavuzunu aşıyor",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27942,11 +28331,11 @@
     "pk": 7558,
     "fields": {
       "question": 2226,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Akılcı antibiyotik kullanımı programı aktif (stewardship)",
+      "text_tr": "Akılcı antibiyotik kullanımı programı aktif (stewardship)",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -27954,11 +28343,11 @@
     "pk": 7559,
     "fields": {
       "question": 2226,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -27966,11 +28355,11 @@
     "pk": 7560,
     "fields": {
       "question": 2232,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Tüm ürünlerde seri numaralama ve takip-izleme",
+      "text_tr": "Tüm ürünlerde seri numaralama ve takip-izleme",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -27978,11 +28367,11 @@
     "pk": 7561,
     "fields": {
       "question": 2232,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "WHO IMPACT katılımı ve kolluk işbirliği",
+      "text_tr": "WHO IMPACT katılımı ve kolluk işbirliği",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -27990,11 +28379,11 @@
     "pk": 7562,
     "fields": {
       "question": 2232,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Kamuya yönelik sahte ilaç farkındalık programı",
+      "text_tr": "Kamuya yönelik sahte ilaç farkındalık programı",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28002,11 +28391,11 @@
     "pk": 7563,
     "fields": {
       "question": 2232,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28014,11 +28403,11 @@
     "pk": 7564,
     "fields": {
       "question": 2235,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "PUE ≤1.3; tüm veri merkezleri için hedeflenmiş",
+      "text_tr": "PUE ≤1.3; tüm veri merkezleri için hedeflenmiş",
+      "text_en": "",
       "score": 5,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28026,11 +28415,11 @@
     "pk": 7565,
     "fields": {
       "question": 2235,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "%100 yenilenebilir enerji ile çalışan veri merkezleri",
+      "text_tr": "%100 yenilenebilir enerji ile çalışan veri merkezleri",
+      "text_en": "",
       "score": 5,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28038,11 +28427,11 @@
     "pk": 7566,
     "fields": {
       "question": 2235,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "PUE ve yenilenebilir enerji hedeflerinin ikisi de mevcut ve kamuya açıklanıyor",
+      "text_tr": "PUE ve yenilenebilir enerji hedeflerinin ikisi de mevcut ve kamuya açıklanıyor",
+      "text_en": "",
       "score": 5,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28050,23 +28439,11 @@
     "pk": 7567,
     "fields": {
       "question": 2235,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
-    }
-  },
-  {
-    "model": "questionnaire.choice",
-    "pk": 7568,
-    "fields": {
-      "question": 2236,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
-      "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28074,11 +28451,11 @@
     "pk": 7569,
     "fields": {
       "question": 2238,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "ISO 27001 sertifikalı",
+      "text_tr": "ISO 27001 sertifikalı",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28086,11 +28463,11 @@
     "pk": 7570,
     "fields": {
       "question": 2238,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Yıllık sızma testi",
+      "text_tr": "Yıllık sızma testi",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28098,11 +28475,11 @@
     "pk": 7571,
     "fields": {
       "question": 2238,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Son 3 yıl sıfır bildirilebilir ihlal",
+      "text_tr": "Son 3 yıl sıfır bildirilebilir ihlal",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28110,11 +28487,11 @@
     "pk": 7572,
     "fields": {
       "question": 2238,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28122,11 +28499,11 @@
     "pk": 7573,
     "fields": {
       "question": 2240,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "WCAG 2.1 AA erişilebilirlik standartları tüm ürünlere uygulandı",
+      "text_tr": "WCAG 2.1 AA erişilebilirlik standartları tüm ürünlere uygulandı",
+      "text_en": "",
       "score": 3,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28134,11 +28511,11 @@
     "pk": 7574,
     "fields": {
       "question": 2240,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Hizmet dışı topluluklar için uygun fiyat programı",
+      "text_tr": "Hizmet dışı topluluklar için uygun fiyat programı",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28146,11 +28523,11 @@
     "pk": 7575,
     "fields": {
       "question": 2240,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Dijital okuryazarlık programı",
+      "text_tr": "Dijital okuryazarlık programı",
+      "text_en": "",
       "score": 2,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28158,11 +28535,11 @@
     "pk": 7576,
     "fields": {
       "question": 2240,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28170,11 +28547,11 @@
     "pk": 7577,
     "fields": {
       "question": 2244,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Kritik ürünler için Yazılım Malzeme Listesi (SBOM) yayımlandı",
+      "text_tr": "Kritik ürünler için Yazılım Malzeme Listesi (SBOM) yayımlandı",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28182,11 +28559,11 @@
     "pk": 7578,
     "fields": {
       "question": 2244,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "NIST SSDF veya eşdeğer çerçeve benimsendi",
+      "text_tr": "NIST SSDF veya eşdeğer çerçeve benimsendi",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28194,11 +28571,11 @@
     "pk": 7579,
     "fields": {
       "question": 2244,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Açık kaynak güvenlik açığı açıklama politikası mevcut",
+      "text_tr": "Açık kaynak güvenlik açığı açıklama politikası mevcut",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28206,11 +28583,11 @@
     "pk": 7580,
     "fields": {
       "question": 2244,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28218,11 +28595,11 @@
     "pk": 7581,
     "fields": {
       "question": 2251,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Tüm aşamalarda ölçülüyor; SDG 12.3 uyumlu ≥%50 azaltma hedefi",
+      "text_tr": "Tüm aşamalarda ölçülüyor; SDG 12.3 uyumlu ≥%50 azaltma hedefi",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28230,11 +28607,11 @@
     "pk": 7582,
     "fields": {
       "question": 2251,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Artık gıda bağış programı aktif",
+      "text_tr": "Artık gıda bağış programı aktif",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28242,11 +28619,11 @@
     "pk": 7583,
     "fields": {
       "question": 2251,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Tedarikçi gıda israfı azaltma programı",
+      "text_tr": "Tedarikçi gıda israfı azaltma programı",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28254,11 +28631,11 @@
     "pk": 7584,
     "fields": {
       "question": 2251,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28266,11 +28643,11 @@
     "pk": 7585,
     "fields": {
       "question": 2252,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "<16 yaş çocuklara yönelik reklam kısıtlaması uygulanıyor",
+      "text_tr": "<16 yaş çocuklara yönelik reklam kısıtlaması uygulanıyor",
+      "text_en": "",
       "score": 3,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28278,11 +28655,11 @@
     "pk": 7586,
     "fields": {
       "question": 2252,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Ön yüz besin etiketi (NutriScore veya eşdeğeri) var",
+      "text_tr": "Ön yüz besin etiketi (NutriScore veya eşdeğeri) var",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28290,11 +28667,11 @@
     "pk": 7587,
     "fields": {
       "question": 2252,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Reformülasyon programı; yıllık ilerleme raporlanıyor",
+      "text_tr": "Reformülasyon programı; yıllık ilerleme raporlanıyor",
+      "text_en": "",
       "score": 2,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28302,11 +28679,11 @@
     "pk": 7588,
     "fields": {
       "question": 2252,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28314,11 +28691,11 @@
     "pk": 7589,
     "fields": {
       "question": 2257,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "Çevrimiçi ve fiziksel pazar izleme programı",
+      "text_tr": "Çevrimiçi ve fiziksel pazar izleme programı",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28326,11 +28703,11 @@
     "pk": 7590,
     "fields": {
       "question": 2257,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "Tedarikçi sahte ürün önleme denetimleri",
+      "text_tr": "Tedarikçi sahte ürün önleme denetimleri",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28338,11 +28715,11 @@
     "pk": 7591,
     "fields": {
       "question": 2257,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Kolluk işbirliği ve müsadere verileri kamuya açık",
+      "text_tr": "Kolluk işbirliği ve müsadere verileri kamuya açık",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28350,11 +28727,11 @@
     "pk": 7592,
     "fields": {
       "question": 2257,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
@@ -28362,11 +28739,11 @@
     "pk": 7593,
     "fields": {
       "question": 2258,
-      "text": "Option 1",
-      "text_tr": "Option 1",
-      "text_en": "Option 1",
+      "text": "F-gaz envanteri tüm tesisler için güncel",
+      "text_tr": "F-gaz envanteri tüm tesisler için güncel",
+      "text_en": "",
       "score": 4,
-      "order": 1
+      "order": 0
     }
   },
   {
@@ -28374,11 +28751,11 @@
     "pk": 7594,
     "fields": {
       "question": 2258,
-      "text": "Option 2",
-      "text_tr": "Option 2",
-      "text_en": "Option 2",
+      "text": "HFC'siz soğutucu geçiş hedefi belirlendi",
+      "text_tr": "HFC'siz soğutucu geçiş hedefi belirlendi",
+      "text_en": "",
       "score": 3,
-      "order": 2
+      "order": 1
     }
   },
   {
@@ -28386,11 +28763,11 @@
     "pk": 7595,
     "fields": {
       "question": 2258,
-      "text": "Option 3",
-      "text_tr": "Option 3",
-      "text_en": "Option 3",
+      "text": "Tüm soğutma ünitelerinde kaçak algılama sistemi",
+      "text_tr": "Tüm soğutma ünitelerinde kaçak algılama sistemi",
+      "text_en": "",
       "score": 3,
-      "order": 3
+      "order": 2
     }
   },
   {
@@ -28398,23 +28775,239 @@
     "pk": 7596,
     "fields": {
       "question": 2258,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
+      "text": "Hiçbiri",
+      "text_tr": "Hiçbiri",
+      "text_en": "",
       "score": 0,
-      "order": 4
+      "order": 3
     }
   },
   {
     "model": "questionnaire.choice",
-    "pk": 7597,
+    "pk": 90001,
+    "fields": {
+      "question": 1876,
+      "text": "Hayır — anonim ihbar hattı işletilmiyor",
+      "text_tr": "Hayır — anonim ihbar hattı işletilmiyor",
+      "text_en": "No — no anonymous whistleblowing hotline is operated",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90002,
+    "fields": {
+      "question": 1877,
+      "text": "Hayır — son 3 yılda onaylanmış yolsuzluk vakası yaşanmadı",
+      "text_tr": "Hayır — son 3 yılda onaylanmış yolsuzluk vakası yaşanmadı",
+      "text_en": "No — there were no confirmed corruption cases in the past 3 years",
+      "score": 4,
+      "order": 0
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90003,
+    "fields": {
+      "question": 1909,
+      "text": "İç politika var; yayımlanmamış",
+      "text_tr": "İç politika var; yayımlanmamış",
+      "text_en": "Internal policy exists; not published",
+      "score": 1,
+      "order": 2
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90004,
+    "fields": {
+      "question": 1909,
+      "text": "Rekabet uyum politikası yok",
+      "text_tr": "Rekabet uyum politikası yok",
+      "text_en": "No competition-compliance policy",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90005,
+    "fields": {
+      "question": 1985,
+      "text": "TNFD pilot aşamasında; bağımsız strateji yok",
+      "text_tr": "TNFD pilot aşamasında; bağımsız strateji yok",
+      "text_en": "",
+      "score": 1,
+      "order": 2
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90006,
+    "fields": {
+      "question": 1985,
+      "text": "TNFD benimsenmedi",
+      "text_tr": "TNFD benimsenmedi",
+      "text_en": "",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90007,
+    "fields": {
+      "question": 1986,
+      "text": "Tüm varlıklar için tam LEAP; yüksek etki alanlarında BNG ≥%10; aktif restorasyon programı; doğrulanmış",
+      "text_tr": "Tüm varlıklar için tam LEAP; yüksek etki alanlarında BNG ≥%10; aktif restorasyon programı; doğrulanmış",
+      "text_en": "",
+      "score": 6,
+      "order": 0
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90008,
+    "fields": {
+      "question": 1986,
+      "text": "Yüksek etki alanlarında LEAP; BNG hedefleri belirlendi",
+      "text_tr": "Yüksek etki alanlarında LEAP; BNG hedefleri belirlendi",
+      "text_en": "",
+      "score": 4,
+      "order": 1
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90009,
+    "fields": {
+      "question": 1986,
+      "text": "LEAP kısmen uygulandı; değerlendirme tamamlanmadı",
+      "text_tr": "LEAP kısmen uygulandı; değerlendirme tamamlanmadı",
+      "text_en": "",
+      "score": 2,
+      "order": 2
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90010,
+    "fields": {
+      "question": 1986,
+      "text": "LEAP uygulanmadı",
+      "text_tr": "LEAP uygulanmadı",
+      "text_en": "",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90011,
+    "fields": {
+      "question": 2106,
+      "text": "Temel prosedürler",
+      "text_tr": "Temel prosedürler",
+      "text_en": "",
+      "score": 1,
+      "order": 2
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90012,
+    "fields": {
+      "question": 2106,
+      "text": "Yazılı politika yok",
+      "text_tr": "Yazılı politika yok",
+      "text_en": "",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90013,
+    "fields": {
+      "question": 2236,
+      "text": "Kullanım aşaması ve ömür sonu sayısallaştırıldı; kullanıcı enerji verimliliği programı aktif",
+      "text_tr": "Kullanım aşaması ve ömür sonu sayısallaştırıldı; kullanıcı enerji verimliliği programı aktif",
+      "text_en": "",
+      "score": 12,
+      "order": 0
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90014,
+    "fields": {
+      "question": 2195,
+      "text": "Hayır / Uygulanamaz — şirket sigorta taahhüdü (underwriting) yapmıyor",
+      "text_tr": "Hayır / Uygulanamaz — şirket sigorta taahhüdü (underwriting) yapmıyor",
+      "text_en": "",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90015,
+    "fields": {
+      "question": 2180,
+      "text": "Her iki senaryoda sayısallaştırılmış finansal maruz kalım; erken emeklilik karşılıkları açıklandı",
+      "text_tr": "Her iki senaryoda sayısallaştırılmış finansal maruz kalım; erken emeklilik karşılıkları açıklandı",
+      "text_en": "",
+      "score": 10,
+      "order": 0
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90016,
+    "fields": {
+      "question": 2181,
+      "text": "Hayır / Uygulanamaz — nükleer güç operasyonu yürütülmüyor",
+      "text_tr": "Hayır / Uygulanamaz — nükleer güç operasyonu yürütülmüyor",
+      "text_en": "",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90017,
+    "fields": {
+      "question": 2182,
+      "text": "Dayanıklılık yatırım planı; sayısallaştırılmış risk azaltım hedefleri; kamuya açık",
+      "text_tr": "Dayanıklılık yatırım planı; sayısallaştırılmış risk azaltım hedefleri; kamuya açık",
+      "text_en": "",
+      "score": 6,
+      "order": 0
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90018,
+    "fields": {
+      "question": 2221,
+      "text": "Hayır / Uygulanamaz — miras alanlarına yakın geliştirme yok",
+      "text_tr": "Hayır / Uygulanamaz — miras alanlarına yakın geliştirme yok",
+      "text_en": "",
+      "score": 0,
+      "order": 3
+    }
+  },
+  {
+    "model": "questionnaire.choice",
+    "pk": 90019,
     "fields": {
       "question": 2259,
-      "text": "Option 4",
-      "text_tr": "Option 4",
-      "text_en": "Option 4",
-      "score": 0,
-      "order": 4
+      "text": "Tüm Tier 1 tekstil fabrikaları bağımsız ücret denetimine tabi; yaşam ücreti boşluğu sayısallaştırıldı; giderim fonu aktif; kamuya açık",
+      "text_tr": "Tüm Tier 1 tekstil fabrikaları bağımsız ücret denetimine tabi; yaşam ücreti boşluğu sayısallaştırıldı; giderim fonu aktif; kamuya açık",
+      "text_en": "",
+      "score": 12,
+      "order": 0
     }
   }
 ]

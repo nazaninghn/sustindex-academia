@@ -6,6 +6,13 @@ from ckeditor.fields import RichTextField
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
+from .thresholds import max_numerical_score, score_numerical
+
+# Most points a core PDCA layer question can give (P 4 + I 6 + M 6 + R 4 = 20
+# per criterion).  Multi-select options can add up to more than that (G11 P
+# lists six frameworks worth 8), so their sum is capped at the layer maximum.
+LAYER_MAX_POINTS = {'P': 4, 'I': 6, 'M': 6, 'R': 4}
+
 
 class Survey(models.Model):
     """
@@ -345,16 +352,28 @@ class Question(models.Model):
         issuing .exists() + extra queryset evaluation (N+1 in scoring hot path).
         """
         if self.question_type == 'numerical':
-            thresholds = self.numerical_thresholds or []
-            return max((int(t.get('score', 0)) for t in thresholds), default=0)
+            return max_numerical_score(self.numerical_thresholds)
         if self.conditional_on_question_id and self.bonus_points > 0:
             return self.bonus_points
         choices = list(self.choices.all())  # hits prefetch cache, not DB
         if not choices:
             return 0
-        if self.allow_multiple or self.question_type == 'multi':
-            return sum(c.score for c in choices if c.score > 0)
+        if self.is_multi_select:
+            total = sum(c.score for c in choices if c.score > 0)
+            cap = self.multi_select_cap()
+            return min(total, cap) if cap is not None else total
         return max((c.score for c in choices), default=0)
+
+    @property
+    def is_multi_select(self):
+        """True when the user may pick several options."""
+        return bool(self.allow_multiple) or self.question_type == 'multi'
+
+    def multi_select_cap(self):
+        """Upper bound for the summed score of a multi-select answer, or None."""
+        if self.conditional_on_question_id and self.bonus_points > 0:
+            return self.bonus_points
+        return LAYER_MAX_POINTS.get(self.layer)
 
 
 class Choice(models.Model):
@@ -756,26 +775,24 @@ class Answer(models.Model):
         qt = q.question_type
         if qt == 'numerical':
             return self._score_numerical()
-        if q.allow_multiple or qt == 'multi':
-            return sum(c.score for c in list(self.choices.all()))
+        if q.is_multi_select:
+            selected = list(self.choices.all())
+            if not selected and self.choice_id:
+                # saved before the question became multi-select
+                selected = [self.choice]
+            total = sum(c.score for c in selected)
+            cap = q.multi_select_cap()
+            return min(total, cap) if cap is not None else total
         # binary / single / choice / mixed / text
         return self.choice.score if self.choice else 0
 
     def _score_numerical(self):
-        """Apply threshold table to self.numerical_value. First match wins."""
-        val = self.numerical_value
-        if val is None:
-            return 0
-        thresholds = self.question.numerical_thresholds or []
-        fval = float(val)
-        for t in thresholds:
-            mn = t.get('min')
-            mx = t.get('max')
-            lower_ok = (mn is None) or (fval >= float(mn))
-            upper_ok = (mx is None) or (fval <= float(mx))
-            if lower_ok and upper_ok:
-                return int(t.get('score', 0))
-        return 0
+        """Apply the threshold table to self.numerical_value (first match wins).
+
+        Bands may carry explicit ``min``/``max`` bounds or only a ``range``
+        label such as "≥90%" / "60–89%" / "<30%"; see questionnaire.thresholds.
+        """
+        return score_numerical(self.question.numerical_thresholds, self.numerical_value)
     
     def is_cannot_answer(self):
         """Check if user selected 'cannot answer'.
