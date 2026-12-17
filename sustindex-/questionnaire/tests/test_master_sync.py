@@ -75,6 +75,8 @@ class FixtureIntegrityTest(SimpleTestCase):
             data = json.load(fh)
         cls.questions = {o['pk']: o['fields'] for o in data if o['model'] == 'questionnaire.question'}
         cls.choices = [o for o in data if o['model'] == 'questionnaire.choice']
+        cls.categories = [o for o in data if o['model'] == 'questionnaire.category']
+        cls.surveys = {o['pk']: o['fields'] for o in data if o['model'] == 'questionnaire.survey'}
 
     def active(self):
         return {pk: f for pk, f in self.questions.items() if f['is_active']}
@@ -124,6 +126,15 @@ class FixtureIntegrityTest(SimpleTestCase):
         for label, f in rows:
             self.assertTrue(f['text_en'].strip(), f'{label} has no English: {f["text_tr"]!r}')
             self.assertIsNone(turkish_letters.search(f['text_en']), f'{label} English looks Turkish: {f["text_en"]!r}')
+
+    def test_categories_have_turkish_and_english_names(self):
+        for c in self.categories:
+            f = c['fields']
+            self.assertTrue(f['name_tr'].strip(), f'category {c["pk"]} ({f["name"]}) has no Turkish name')
+            self.assertTrue(f['name_en'].strip(), f'category {c["pk"]} ({f["name"]}) has no English name')
+            # The questionnaire finds the sector phase by "Sector" in the English name.
+            if self.surveys[f['survey']]['name'].startswith('GRI Sector:'):
+                self.assertIn('Sector', f['name_en'], f'category {c["pk"]}')
 
 
 def _q(survey, cat, **fields):

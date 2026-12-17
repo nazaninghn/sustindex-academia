@@ -1,10 +1,11 @@
 // Answer handling on the question screen: multi-select, typed numbers,
-// localised texts and Yes/No polarity. Inputs are test fixtures only.
+// localised texts, Yes/No polarity and GRI phases. Inputs are test fixtures only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isMultiSelect, isExclusiveChoice, toggleSelection, parseNumberInput,
   normaliseNumberInput, splitBilingual, localText, isYesChoice,
+  phaseMatchName, griPhaseOf,
 } from '../lib/questionnaire-answers.ts';
 
 test('a question typed multi is multi-select even when allow_multiple is false', () => {
@@ -86,4 +87,22 @@ test('Yes/No polarity comes from the label, then the score', () => {
   assert.equal(isYesChoice('Yes / We plan to', 1), true);
   assert.equal(isYesChoice('Kısmen', 1), true);
   assert.equal(isYesChoice('Kısmen', 0), false);
+});
+
+test('a sector question keeps its phase when the category name is Turkish', () => {
+  const tr = { category_name: 'GRI Sektörü: Tarım & Gıda', category_name_en: 'GRI Sector: Agriculture & Food' };
+  const en = { category_name: 'GRI Sector: Agriculture & Food', category_name_en: 'GRI Sector: Agriculture & Food' };
+  assert.equal(phaseMatchName(tr), 'GRI Sector: Agriculture & Food');
+  assert.equal(griPhaseOf(tr)?.num, 4);
+  assert.equal(griPhaseOf(en)?.num, 4);
+});
+
+test('a core criterion is in no GRI phase in either language', () => {
+  assert.equal(griPhaseOf({ category_name: 'Yönetim Kurulu Gözetimi ve Yönetişim', category_name_en: 'Board Oversight & Governance' }), undefined);
+  assert.equal(griPhaseOf({ category_name: 'G1' }), undefined);
+});
+
+test('without an English name the localised name is matched', () => {
+  assert.equal(griPhaseOf({ category_name: 'GRI 2: General Disclosures' })?.num, 2);
+  assert.equal(phaseMatchName(null), '');
 });

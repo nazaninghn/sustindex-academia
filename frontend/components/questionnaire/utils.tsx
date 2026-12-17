@@ -6,17 +6,6 @@ import { localText } from '@/lib/questionnaire-answers';
 /** Letter labels for choice options A–J */
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
-/**
- * Stable phase-matching definitions — no lang dependency, safe as module constant.
- * Display labels are lang-dependent and are generated in useQuestionnaire.
- */
-export const GRI_PHASE_DEFS = [
-  { match: 'Foundation',          num: 1 as const },
-  { match: 'General Disclosures', num: 2 as const },
-  { match: 'Material Topics',     num: 3 as const },
-  { match: 'Sector',              num: 4 as const },
-] as const;
-
 /** Resolve the localised text field of a translatable object.
  *
  * Priority:

@@ -209,7 +209,7 @@
     "fields": {
       "survey": 18,
       "name": "G1",
-      "name_tr": "",
+      "name_tr": "Yönetim Kurulu Gözetimi ve Yönetişim",
       "name_en": "Board Oversight & Governance",
       "description": "",
       "description_tr": "",
@@ -227,7 +227,7 @@
     "fields": {
       "survey": 18,
       "name": "G2",
-      "name_tr": "",
+      "name_tr": "Üst Yönetimin ESG Hesap Verebilirliği",
       "name_en": "Executive ESG Accountability",
       "description": "",
       "description_tr": "",
@@ -245,7 +245,7 @@
     "fields": {
       "survey": 18,
       "name": "G3",
-      "name_tr": "",
+      "name_tr": "Üst Yönetim Ücretlendirmesi ve ESG",
       "name_en": "Executive Remuneration & ESG",
       "description": "",
       "description_tr": "",
@@ -263,7 +263,7 @@
     "fields": {
       "survey": 18,
       "name": "G4",
-      "name_tr": "",
+      "name_tr": "Önemlilik Değerlendirmesi",
       "name_en": "Materiality Assessment",
       "description": "",
       "description_tr": "",
@@ -281,7 +281,7 @@
     "fields": {
       "survey": 18,
       "name": "G5",
-      "name_tr": "",
+      "name_tr": "Sürdürülebilirlik Stratejisi",
       "name_en": "Sustainability Strategy",
       "description": "",
       "description_tr": "",
@@ -299,7 +299,7 @@
     "fields": {
       "survey": 18,
       "name": "G6",
-      "name_tr": "",
+      "name_tr": "Paydaş Katılımı",
       "name_en": "Stakeholder Engagement",
       "description": "",
       "description_tr": "",
@@ -317,7 +317,7 @@
     "fields": {
       "survey": 18,
       "name": "G7",
-      "name_tr": "",
+      "name_tr": "Toplu Pazarlık",
       "name_en": "Collective Bargaining",
       "description": "",
       "description_tr": "",
@@ -335,7 +335,7 @@
     "fields": {
       "survey": 18,
       "name": "G8",
-      "name_tr": "",
+      "name_tr": "Yolsuzlukla Mücadele Programı",
       "name_en": "Anti-Corruption Programme",
       "description": "",
       "description_tr": "",
@@ -353,7 +353,7 @@
     "fields": {
       "survey": 18,
       "name": "G9",
-      "name_tr": "",
+      "name_tr": "Şikâyet Mekanizmaları",
       "name_en": "Grievance Mechanisms",
       "description": "",
       "description_tr": "",
@@ -371,7 +371,7 @@
     "fields": {
       "survey": 18,
       "name": "G10",
-      "name_tr": "",
+      "name_tr": "Dış Güvence",
       "name_en": "External Assurance",
       "description": "",
       "description_tr": "",
@@ -389,7 +389,7 @@
     "fields": {
       "survey": 18,
       "name": "G11",
-      "name_tr": "",
+      "name_tr": "Raporlama Çerçeveleri",
       "name_en": "Reporting Frameworks",
       "description": "",
       "description_tr": "",
@@ -407,7 +407,7 @@
     "fields": {
       "survey": 18,
       "name": "G12",
-      "name_tr": "",
+      "name_tr": "Tedarikçi Davranış Kuralları",
       "name_en": "Supplier Code of Conduct",
       "description": "",
       "description_tr": "",
@@ -425,7 +425,7 @@
     "fields": {
       "survey": 18,
       "name": "G13",
-      "name_tr": "",
+      "name_tr": "Vergi Şeffaflığı",
       "name_en": "Tax Transparency",
       "description": "",
       "description_tr": "",
@@ -443,7 +443,7 @@
     "fields": {
       "survey": 18,
       "name": "G14",
-      "name_tr": "",
+      "name_tr": "Ekonomik Değer Dağılımı",
       "name_en": "Economic Value Distribution",
       "description": "",
       "description_tr": "",
@@ -461,7 +461,7 @@
     "fields": {
       "survey": 18,
       "name": "G15",
-      "name_tr": "",
+      "name_tr": "Sorumlu Lobicilik ve Siyasi Katılım",
       "name_en": "Responsible Lobbying & Political Engagement",
       "description": "",
       "description_tr": "",
@@ -479,7 +479,7 @@
     "fields": {
       "survey": 18,
       "name": "G16",
-      "name_tr": "",
+      "name_tr": "Rekabete Aykırı Uygulamalar ve Piyasa Davranışı",
       "name_en": "Anti-Competitive Practices & Market Conduct",
       "description": "",
       "description_tr": "",
@@ -497,7 +497,7 @@
     "fields": {
       "survey": 19,
       "name": "E1",
-      "name_tr": "",
+      "name_tr": "Sera Gazı Emisyonları: Kapsam 1 ve 2",
       "name_en": "GHG Scope 1 & 2 Emissions",
       "description": "",
       "description_tr": "",
@@ -515,7 +515,7 @@
     "fields": {
       "survey": 19,
       "name": "E2",
-      "name_tr": "",
+      "name_tr": "Sera Gazı Emisyonları: Kapsam 3",
       "name_en": "GHG Scope 3 Emissions",
       "description": "",
       "description_tr": "",
@@ -533,7 +533,7 @@
     "fields": {
       "survey": 19,
       "name": "E3",
-      "name_tr": "",
+      "name_tr": "Bilim Temelli İklim Hedefleri",
       "name_en": "Science-Based Climate Targets",
       "description": "",
       "description_tr": "",
@@ -551,7 +551,7 @@
     "fields": {
       "survey": 19,
       "name": "E4",
-      "name_tr": "",
+      "name_tr": "İklimle İlgili Finansal Risk — TCFD",
       "name_en": "Climate Financial Risk — TCFD",
       "description": "",
       "description_tr": "",
@@ -569,7 +569,7 @@
     "fields": {
       "survey": 19,
       "name": "E5",
-      "name_tr": "",
+      "name_tr": "İçsel Karbon Fiyatlandırması",
       "name_en": "Internal Carbon Pricing",
       "description": "",
       "description_tr": "",
@@ -587,7 +587,7 @@
     "fields": {
       "survey": 19,
       "name": "E6",
-      "name_tr": "",
+      "name_tr": "Enerji Yönetimi",
       "name_en": "Energy Management",
       "description": "",
       "description_tr": "",
@@ -605,7 +605,7 @@
     "fields": {
       "survey": 19,
       "name": "E7",
-      "name_tr": "",
+      "name_tr": "Su Yönetimi",
       "name_en": "Water Management",
       "description": "",
       "description_tr": "",
@@ -623,7 +623,7 @@
     "fields": {
       "survey": 19,
       "name": "E8",
-      "name_tr": "",
+      "name_tr": "Atık ve Döngüsel Ekonomi",
       "name_en": "Waste & Circular Economy",
       "description": "",
       "description_tr": "",
@@ -641,7 +641,7 @@
     "fields": {
       "survey": 19,
       "name": "E9",
-      "name_tr": "",
+      "name_tr": "Biyoçeşitlilik ve Ekosistemler",
       "name_en": "Biodiversity & Ecosystems",
       "description": "",
       "description_tr": "",
@@ -659,7 +659,7 @@
     "fields": {
       "survey": 19,
       "name": "E10",
-      "name_tr": "",
+      "name_tr": "Hava Kalitesi ve Kirleticiler",
       "name_en": "Air Quality & Pollutants",
       "description": "",
       "description_tr": "",
@@ -677,7 +677,7 @@
     "fields": {
       "survey": 19,
       "name": "E11",
-      "name_tr": "",
+      "name_tr": "Tedarikçi Çevre Standartları",
       "name_en": "Supplier Environmental Standards",
       "description": "",
       "description_tr": "",
@@ -695,7 +695,7 @@
     "fields": {
       "survey": 19,
       "name": "E12",
-      "name_tr": "",
+      "name_tr": "Ormansızlaşma ve Arazi Kullanımı",
       "name_en": "Deforestation & Land Use",
       "description": "",
       "description_tr": "",
@@ -713,7 +713,7 @@
     "fields": {
       "survey": 19,
       "name": "E13",
-      "name_tr": "",
+      "name_tr": "Operasyonların İklime Uyumu",
       "name_en": "Climate Operational Adaptation",
       "description": "",
       "description_tr": "",
@@ -731,7 +731,7 @@
     "fields": {
       "survey": 19,
       "name": "E14",
-      "name_tr": "",
+      "name_tr": "Biyoçeşitlilik ve Doğa — TNFD Uyumlu",
       "name_en": "Biodiversity & Nature — TNFD Aligned",
       "description": "",
       "description_tr": "",
@@ -749,7 +749,7 @@
     "fields": {
       "survey": 20,
       "name": "S1",
-      "name_tr": "",
+      "name_tr": "İSG Yönetim Sistemi",
       "name_en": "OHS Management System",
       "description": "",
       "description_tr": "",
@@ -767,7 +767,7 @@
     "fields": {
       "survey": 20,
       "name": "S2",
-      "name_tr": "",
+      "name_tr": "İSG Eğitimi ve Güvenlik Kültürü",
       "name_en": "OHS Training & Safety Culture",
       "description": "",
       "description_tr": "",
@@ -785,7 +785,7 @@
     "fields": {
       "survey": 20,
       "name": "S3",
-      "name_tr": "",
+      "name_tr": "Psikososyal Sağlık ve Ruh Sağlığı",
       "name_en": "Psychosocial Health & Mental Wellbeing",
       "description": "",
       "description_tr": "",
@@ -803,7 +803,7 @@
     "fields": {
       "survey": 20,
       "name": "S4",
-      "name_tr": "",
+      "name_tr": "Çalışan Devir Hızı ve Elde Tutma",
       "name_en": "Employee Turnover & Retention",
       "description": "",
       "description_tr": "",
@@ -821,7 +821,7 @@
     "fields": {
       "survey": 20,
       "name": "S5",
-      "name_tr": "",
+      "name_tr": "Yaşam Ücreti ve Ücret Eşitliği",
       "name_en": "Living Wage & Pay Equity",
       "description": "",
       "description_tr": "",
@@ -839,7 +839,7 @@
     "fields": {
       "survey": 20,
       "name": "S6",
-      "name_tr": "",
+      "name_tr": "CEO / Çalışan Ücret Oranı Şeffaflığı",
       "name_en": "CEO-to-Worker Pay Ratio Transparency",
       "description": "",
       "description_tr": "",
@@ -857,7 +857,7 @@
     "fields": {
       "survey": 20,
       "name": "S7",
-      "name_tr": "",
+      "name_tr": "Ebeveyn ve Aile İzni",
       "name_en": "Parental & Family Leave",
       "description": "",
       "description_tr": "",
@@ -875,7 +875,7 @@
     "fields": {
       "survey": 20,
       "name": "S8",
-      "name_tr": "",
+      "name_tr": "Operasyonel Değişiklik Bildirimi",
       "name_en": "Operational Change Notification",
       "description": "",
       "description_tr": "",
@@ -893,7 +893,7 @@
     "fields": {
       "survey": 20,
       "name": "S9",
-      "name_tr": "",
+      "name_tr": "Eğitim ve Gelişim",
       "name_en": "Training & Development",
       "description": "",
       "description_tr": "",
@@ -911,7 +911,7 @@
     "fields": {
       "survey": 20,
       "name": "S10",
-      "name_tr": "",
+      "name_tr": "Yönetim Kurulu ve Liderlik Çeşitliliği",
       "name_en": "Board & Leadership Diversity",
       "description": "",
       "description_tr": "",
@@ -929,7 +929,7 @@
     "fields": {
       "survey": 20,
       "name": "S11",
-      "name_tr": "",
+      "name_tr": "Çeşitlilik, Eşitlik ve Kapsayıcılık (DEI) Programı",
       "name_en": "Workforce DEI Programme",
       "description": "",
       "description_tr": "",
@@ -947,7 +947,7 @@
     "fields": {
       "survey": 20,
       "name": "S12",
-      "name_tr": "",
+      "name_tr": "Engelli Bireylerin Kapsayıcılığı ve İstihdamı",
       "name_en": "Disability Inclusion & Employment",
       "description": "",
       "description_tr": "",
@@ -965,7 +965,7 @@
     "fields": {
       "survey": 20,
       "name": "S13",
-      "name_tr": "",
+      "name_tr": "İnsan Hakları Durum Tespiti",
       "name_en": "Human Rights Due Diligence",
       "description": "",
       "description_tr": "",
@@ -983,7 +983,7 @@
     "fields": {
       "survey": 20,
       "name": "S14",
-      "name_tr": "",
+      "name_tr": "Çocuk İşçiliği ve Zorla Çalıştırmanın Önlenmesi",
       "name_en": "Child & Forced Labour Prevention",
       "description": "",
       "description_tr": "",
@@ -1001,7 +1001,7 @@
     "fields": {
       "survey": 20,
       "name": "S15",
-      "name_tr": "",
+      "name_tr": "Göçmen ve Mevsimlik İşçi Hakları",
       "name_en": "Migrant & Seasonal Worker Rights",
       "description": "",
       "description_tr": "",
@@ -1019,7 +1019,7 @@
     "fields": {
       "survey": 20,
       "name": "S16",
-      "name_tr": "",
+      "name_tr": "Örgütlenme Özgürlüğü ve Toplu Pazarlık",
       "name_en": "Freedom of Association & Collective Bargaining",
       "description": "",
       "description_tr": "",
@@ -1037,7 +1037,7 @@
     "fields": {
       "survey": 20,
       "name": "S17",
-      "name_tr": "",
+      "name_tr": "Yerli Halkların Hakları",
       "name_en": "Indigenous Peoples' Rights",
       "description": "",
       "description_tr": "",
@@ -1055,7 +1055,7 @@
     "fields": {
       "survey": 20,
       "name": "S18",
-      "name_tr": "",
+      "name_tr": "Tier 2 Tedarik Zincirinde Sosyal Standartlar",
       "name_en": "Tier 2 Supply Chain Social Standards",
       "description": "",
       "description_tr": "",
@@ -1073,7 +1073,7 @@
     "fields": {
       "survey": 20,
       "name": "S19",
-      "name_tr": "",
+      "name_tr": "Tedarik Zincirinde Yaşam Ücreti",
       "name_en": "Living Wage in Supply Chain",
       "description": "",
       "description_tr": "",
@@ -1091,7 +1091,7 @@
     "fields": {
       "survey": 20,
       "name": "S20",
-      "name_tr": "",
+      "name_tr": "Tedarikçi Ücret Denetimi Programı",
       "name_en": "Supplier Wage Audit Programme",
       "description": "",
       "description_tr": "",
@@ -1109,7 +1109,7 @@
     "fields": {
       "survey": 20,
       "name": "S21",
-      "name_tr": "",
+      "name_tr": "Toplumsal Etki ve Sosyal Yatırım",
       "name_en": "Community Impact & Social Investment",
       "description": "",
       "description_tr": "",
@@ -1127,7 +1127,7 @@
     "fields": {
       "survey": 20,
       "name": "S22",
-      "name_tr": "",
+      "name_tr": "Müşteri Gizliliği ve Veri Güvenliği",
       "name_en": "Customer Privacy & Data Security",
       "description": "",
       "description_tr": "",
@@ -1145,7 +1145,7 @@
     "fields": {
       "survey": 20,
       "name": "S23",
-      "name_tr": "",
+      "name_tr": "Müşteri Sağlığı ve Sorumlu Pazarlama",
       "name_en": "Customer Health & Responsible Marketing",
       "description": "",
       "description_tr": "",
@@ -1163,7 +1163,7 @@
     "fields": {
       "survey": 20,
       "name": "S24",
-      "name_tr": "",
+      "name_tr": "Ürün Güvenliği ve Kalitesi",
       "name_en": "Product Safety & Quality",
       "description": "",
       "description_tr": "",
@@ -1181,7 +1181,7 @@
     "fields": {
       "survey": 21,
       "name": "EC1",
-      "name_tr": "",
+      "name_tr": "İklimle İlgili Finansal Risk — TCFD / IFRS S2",
       "name_en": "Climate Financial Risk — TCFD / IFRS S2",
       "description": "",
       "description_tr": "",
@@ -1199,7 +1199,7 @@
     "fields": {
       "survey": 21,
       "name": "EC2",
-      "name_tr": "",
+      "name_tr": "Yolsuzlukla Mücadelede Ölçüm ve Yaptırım",
       "name_en": "Anti-Corruption Measurement & Enforcement",
       "description": "",
       "description_tr": "",
@@ -1217,7 +1217,7 @@
     "fields": {
       "survey": 21,
       "name": "EC3",
-      "name_tr": "",
+      "name_tr": "Üretilen ve Dağıtılan Ekonomik Değer",
       "name_en": "Economic Value Generated & Distributed",
       "description": "",
       "description_tr": "",
@@ -1235,7 +1235,7 @@
     "fields": {
       "survey": 21,
       "name": "EC4",
-      "name_tr": "",
+      "name_tr": "Vergi Şeffaflığı",
       "name_en": "Tax Transparency",
       "description": "",
       "description_tr": "",
@@ -1253,7 +1253,7 @@
     "fields": {
       "survey": 21,
       "name": "EC5",
-      "name_tr": "",
+      "name_tr": "Yerel Satın Alma ve İstihdam",
       "name_en": "Local Procurement & Employment",
       "description": "",
       "description_tr": "",
@@ -1271,7 +1271,7 @@
     "fields": {
       "survey": 21,
       "name": "EC6",
-      "name_tr": "",
+      "name_tr": "Sosyal Değer ve Altyapı Yatırımı",
       "name_en": "Social Value & Infrastructure Investment",
       "description": "",
       "description_tr": "",
@@ -1289,7 +1289,7 @@
     "fields": {
       "survey": 21,
       "name": "EC7",
-      "name_tr": "",
+      "name_tr": "Sürdürülebilir Finans ve Yeşil Sermaye Tahsisi",
       "name_en": "Sustainable Finance & Green Capital Allocation",
       "description": "",
       "description_tr": "",
@@ -1307,7 +1307,7 @@
     "fields": {
       "survey": 21,
       "name": "EC8",
-      "name_tr": "",
+      "name_tr": "Sermaye Tahsisi ve Yatırım Kararlarında ESG",
       "name_en": "ESG in Capital Allocation & Investment Decisions",
       "description": "",
       "description_tr": "",
@@ -1325,7 +1325,7 @@
     "fields": {
       "survey": 21,
       "name": "EC9",
-      "name_tr": "",
+      "name_tr": "Sürdürülebilirlik Ar-Ge Yatırımı ve Devlet Destekleri",
       "name_en": "R&D Sustainability Investment & Government Subsidies",
       "description": "",
       "description_tr": "",
@@ -1343,7 +1343,7 @@
     "fields": {
       "survey": 27,
       "name": "GRI Sector: Agriculture & Food",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: Tarım & Gıda",
       "name_en": "GRI Sector: Agriculture & Food",
       "description": "",
       "description_tr": "",
@@ -1361,7 +1361,7 @@
     "fields": {
       "survey": 26,
       "name": "GRI Sector: Energy & Utilities",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: Enerji & Kamu Hizmetleri",
       "name_en": "GRI Sector: Energy & Utilities",
       "description": "",
       "description_tr": "",
@@ -1379,7 +1379,7 @@
     "fields": {
       "survey": 24,
       "name": "GRI Sector: Financial Services",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: Finansal Hizmetler",
       "name_en": "GRI Sector: Financial Services",
       "description": "",
       "description_tr": "",
@@ -1397,7 +1397,7 @@
     "fields": {
       "survey": 23,
       "name": "GRI Sector: Manufacturing & Industry",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: İmalat & Sanayi",
       "name_en": "GRI Sector: Manufacturing & Industry",
       "description": "",
       "description_tr": "",
@@ -1415,7 +1415,7 @@
     "fields": {
       "survey": 28,
       "name": "GRI Sector: Construction & Real Estate",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: İnşaat & Gayrimenkul",
       "name_en": "GRI Sector: Construction & Real Estate",
       "description": "",
       "description_tr": "",
@@ -1433,7 +1433,7 @@
     "fields": {
       "survey": 25,
       "name": "GRI Sector: Healthcare & Pharma",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: Sağlık & İlaç",
       "name_en": "GRI Sector: Healthcare & Pharma",
       "description": "",
       "description_tr": "",
@@ -1451,7 +1451,7 @@
     "fields": {
       "survey": 22,
       "name": "GRI Sector: Technology & IT",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: Teknoloji & BT",
       "name_en": "GRI Sector: Technology & IT",
       "description": "",
       "description_tr": "",
@@ -1469,7 +1469,7 @@
     "fields": {
       "survey": 29,
       "name": "GRI Sector: Retail & Trade",
-      "name_tr": "",
+      "name_tr": "GRI Sektörü: Perakende & Ticaret",
       "name_en": "GRI Sector: Retail & Trade",
       "description": "",
       "description_tr": "",

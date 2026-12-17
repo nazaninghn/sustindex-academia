@@ -2,8 +2,8 @@
  *
  * Pure functions (no React, no I/O) behind the question screen: how a
  * selection changes when an option is clicked, how a typed number is read,
- * which text of a translatable row is shown, and whether a Yes/No option is
- * the "yes" one. Covered by tests/questionnaire-answers.test.mjs.
+ * which text of a translatable row is shown, whether a Yes/No option is
+ * the "yes" one, and which GRI phase a question belongs to. Covered by tests/questionnaire-answers.test.mjs.
  */
 
 export interface SelectableQuestion {
@@ -15,6 +15,35 @@ export interface TranslatableText {
   text?: string;
   text_tr?: string;
   text_en?: string;
+}
+
+export interface CategoryNames {
+  category_name?: string | null;
+  category_name_en?: string | null;
+}
+
+/**
+ * GRI phases, found by a pattern in the question's category name.
+ * Display labels depend on the language and are built in useQuestionnaire.
+ */
+export const GRI_PHASE_DEFS = [
+  { match: 'Foundation',          num: 1 as const },
+  { match: 'General Disclosures', num: 2 as const },
+  { match: 'Material Topics',     num: 3 as const },
+  { match: 'Sector',              num: 4 as const },
+] as const;
+
+/** Category name to match phases and GRI references against.  The API
+ *  returns `category_name` in the UI language ("GRI Sektörü: …" in Turkish),
+ *  so the English name, which is the same in both languages, comes first. */
+export function phaseMatchName(q: CategoryNames | null | undefined): string {
+  return (q && (q.category_name_en || q.category_name)) || '';
+}
+
+/** The GRI phase a question belongs to, or undefined when it is in none. */
+export function griPhaseOf(q: CategoryNames | null | undefined) {
+  const name = phaseMatchName(q);
+  return GRI_PHASE_DEFS.find(({ match }) => name.includes(match));
 }
 
 /** A question accepts several options when it is flagged `allow_multiple`

@@ -9,7 +9,7 @@ import { sanitizeHtml } from '@/lib/utils';
 import { API_URL } from '@/lib/api';
 import { getGriRef } from '@/lib/gri-references';
 import { Ic } from '@/components/dashboard/icons';
-import { isMultiSelect, isYesChoice, parseNumberInput } from '@/lib/questionnaire-answers';
+import { isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
 import { LETTERS, loc, PaperclipIcon } from './utils';
 import type { Question, GriPhase } from './types';
 import './questionnaire.css';
@@ -83,7 +83,7 @@ export function QuestionView({
   /* A typed value that is not a number ("abc", "12..5") gets an inline hint. */
   const numberInvalid = isNumerical && numericalValue.trim() !== '' && parseNumberInput(numericalValue) === null;
   const layerInfo   = q.layer ? LAYER_LABEL[q.layer] : null;
-  const griRef      = getGriRef(q.category_name, q.criterion_code);
+  const griRef      = getGriRef(phaseMatchName(q), q.criterion_code);
   const chapterName = (lang === 'tr' ? q.category_name_tr : q.category_name_en) || q.category_name || catLabel;
   const off         = isNA ? ' is-off' : '';
 

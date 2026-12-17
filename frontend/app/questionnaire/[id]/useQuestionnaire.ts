@@ -10,9 +10,9 @@ import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
 import { emitDataChange } from '@/lib/events';
 import logger from '@/lib/logger';
-import { GRI_PHASE_DEFS, loc, cleanQuestionText } from '@/components/questionnaire/utils';
+import { loc, cleanQuestionText } from '@/components/questionnaire/utils';
 import {
-  isExclusiveChoice, isMultiSelect, normaliseNumberInput, toggleSelection,
+  griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, phaseMatchName, toggleSelection,
 } from '@/lib/questionnaire-answers';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
 
@@ -422,15 +422,14 @@ export function useQuestionnaire() {
   ], [lang]);
 
   const currentPhase = q
-    ? GRI_PHASES.find(({ match }) => q.category_name?.includes(match)) ?? null
+    ? GRI_PHASES.find(({ match }) => phaseMatchName(q).includes(match)) ?? null
     : null;
 
   /** Map phase number → { first index, last index, question IDs } — recomputed only when questions list changes */
   const phaseBoundaries = useMemo(() => {
     const map: Record<number, PhaseBoundary> = {};
     questions.forEach((qItem, i) => {
-      const phase = GRI_PHASE_DEFS.find(({ match }) => qItem.category_name?.includes(match));
-      const num = phase?.num ?? 1;
+      const num = griPhaseOf(qItem)?.num ?? 1;
       if (!map[num]) map[num] = { start: i, end: i, qIds: [qItem.id] };
       else { map[num].end = i; map[num].qIds.push(qItem.id); }
     });
@@ -654,7 +653,7 @@ export function useQuestionnaire() {
 
         // Sequential phase gate: show the interstitial when the user just completed
         // an entire phase for the first time (unlockedUpToPhase advances to phaseNum+1).
-        const qPhaseNum = GRI_PHASE_DEFS.find(({ match }) => q.category_name?.includes(match))?.num ?? 1;
+        const qPhaseNum = griPhaseOf(q)?.num ?? 1;
         const boundary  = phaseBoundaries[qPhaseNum];
         const isLastOfPhase = boundary != null && currentIdx === boundary.end;
         if (
@@ -686,7 +685,7 @@ export function useQuestionnaire() {
     // Sequential phase gate — silently block navigation to questions in locked phases
     const targetQItem = questions[targetIdx];
     if (targetQItem) {
-      const targetPhaseNum = GRI_PHASE_DEFS.find(({ match }) => targetQItem.category_name?.includes(match))?.num ?? 1;
+      const targetPhaseNum = griPhaseOf(targetQItem)?.num ?? 1;
       if (targetPhaseNum > unlockedUpToPhase) return;
       // Gate / conditional gate — block navigation to questions that are currently hidden
       if (!isQuestionVisible(targetQItem, answers, questions)) return;
@@ -799,7 +798,7 @@ export function useQuestionnaire() {
       const key = qItem.category_name;
       let ch = byName.get(key);
       if (!ch) {
-        const phase = GRI_PHASE_DEFS.find(({ match }) => key?.includes(match));
+        const phase = griPhaseOf(qItem);
         ch = {
           key,
           label: (lang === 'tr' ? qItem.category_name_tr : qItem.category_name_en) || key,
