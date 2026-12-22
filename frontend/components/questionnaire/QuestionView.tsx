@@ -119,9 +119,11 @@ export function QuestionView({
           {q.is_gate && (
             <span style={{ color: '#c0392b' }}>
               <Ic name="info" size={13} />
-              {lang === 'tr'
-                ? 'Kapı sorusu — Hayır cevabı bu kriteri atlar'
-                : 'Gate question — No answer skips this criterion'}
+              {allowsNotApplicable(q)
+                ? (lang === 'tr' ? 'Kapı sorusu — Hayır cevabı bu kriteri atlar'
+                                 : 'Gate question — No answer skips this criterion')
+                : (lang === 'tr' ? 'Kapı sorusu — Hayır cevabında bu kriter 0 puan alır'
+                                 : 'Gate question — answering No gives this criterion 0 points')}
             </span>
           )}
           {q.layer === 'CONDITIONAL' && (q.bonus_points ?? 0) > 0 && (
