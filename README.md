@@ -87,12 +87,13 @@ npm run dev
 
 Frontend will be available at: http://localhost:3000
 
-## 🔑 Default Credentials
+## 🔑 Admin Account
 
-- **Username**: admin
-- **Password**: admin123
+There is no default password.
 
-⚠️ Change these credentials in production!
+- **Local**: create an admin with `python manage.py createsuperuser`.
+- **Deploy**: `build.sh` creates the user `admin` once, with the password from the
+  `DJANGO_SUPERUSER_PASSWORD` environment variable.
 
 ## 📚 API Documentation
 

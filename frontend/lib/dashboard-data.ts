@@ -114,7 +114,8 @@ export interface DashModel {
 
 const ts = (iso: string | null) => (iso ? new Date(iso).getTime() : NaN);
 
-export function isInProgress(a: DashAttempt): boolean {
+/** Neither completed nor replaced by a later completion in the same cycle. */
+export function isInProgress(a: Pick<DashAttempt, 'is_completed' | 'completed_at'>): boolean {
   return !a.is_completed && !a.completed_at;
 }
 
@@ -131,8 +132,8 @@ export function cyclesOf(attempts: DashAttempt[]): string[] {
 /**
  * @param cycle optional cycle to evaluate the progress figures in (the dashboard's cycle selector).
  *              Unknown / omitted => the cycle of the most recent attempt, exactly as before.
- *              Scores are NOT cycle-scoped: the API keeps a single scored result per survey, so
- *              `results`, `latest`, `previous` and `overall` are the same for every cycle.
+ *              Scores are NOT cycle-scoped: `results`, `latest`, `previous` and `overall` look at
+ *              every cycle, so they are the same whichever cycle is selected.
  */
 export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], cycle?: string | null): DashModel {
   const byIdDesc = attempts.slice().sort((a, b) => b.id - a.id);
@@ -144,7 +145,7 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
 
   // Scored results = completed attempts only.
   // DATA LIMITATION: the API reports total_score = 0 for any attempt that is not currently completed
-  // (an earlier completion is flagged is_completed=false once the same survey is completed again), so
+  // (a completion is flagged is_completed=false once the same survey is completed again in its cycle), so
   // superseded attempts are NOT scored results and are never plotted.
   const results: ResultPoint[] = attempts
     .filter((a) => a.is_completed && a.completed_at && typeof a.total_score === 'number' && phaseOfAttempt(a) > 0 && !Number.isNaN(ts(a.completed_at)))

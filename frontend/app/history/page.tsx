@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
-import { categoryAvailable } from '@/lib/dashboard-data';
+import { categoryAvailable, isInProgress } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
 import { gradeColor } from '@/lib/utils';
 import AppNav from '@/components/AppNav';
@@ -114,7 +114,7 @@ export default function HistoryPage() {
   }
 
   const completed  = attempts.filter((a) => a.is_completed);
-  const inProgress = attempts.filter((a) => !a.is_completed);
+  const inProgress = attempts.filter(isInProgress);
   const griCompleted = completed.filter((a) => !a.is_custom);
   const avgScore   = griCompleted.length > 0
     ? Math.round(griCompleted.reduce((s, a) => s + a.total_score, 0) / griCompleted.length)
@@ -130,7 +130,7 @@ export default function HistoryPage() {
 
   const visible = attempts.filter((a) => {
     if (filter === 'completed')   { if (!a.is_completed)  return false; }
-    if (filter === 'in-progress') { if (a.is_completed)   return false; }
+    if (filter === 'in-progress') { if (!isInProgress(a)) return false; }
     if (surveyFilter !== 'all' && a.survey_name !== surveyFilter) return false;
     // Cycle name search: substring match, case-insensitive
     if (cycleSearch.trim()) {
@@ -486,16 +486,16 @@ export default function HistoryPage() {
                                 fontFamily: "'IBM Plex Mono', monospace",
                                 fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase',
                                 padding: '2px 8px',
-                                border: `1px solid ${attempt.is_completed ? 'var(--olive)' : 'var(--amber)'}`,
-                                color: attempt.is_completed ? 'var(--olive-deep)' : 'var(--amber)',
-                                background: attempt.is_completed ? 'var(--olive-pale)' : 'rgba(217,148,68,0.08)',
+                                border: `1px solid ${attempt.is_completed ? 'var(--olive)' : isInProgress(attempt) ? 'var(--amber)' : 'var(--line)'}`,
+                                color: attempt.is_completed ? 'var(--olive-deep)' : isInProgress(attempt) ? 'var(--amber)' : 'var(--ink-3)',
+                                background: attempt.is_completed ? 'var(--olive-pale)' : isInProgress(attempt) ? 'rgba(217,148,68,0.08)' : 'transparent',
                               }}>
-                                {attempt.is_completed ? t('hist_status_done') : t('hist_status_ongoing')}
+                                {attempt.is_completed ? t('hist_status_done') : isInProgress(attempt) ? t('hist_status_ongoing') : t('hist_status_replaced')}
                               </span>
                             </div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, fontSize: 11.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace", alignItems: 'center' }}>
                               <span>{t('hist_started')} {new Date(attempt.started_at).toLocaleDateString()}</span>
-                              {attempt.is_completed && attempt.completed_at && (
+                              {attempt.completed_at && (
                                 <span>{t('hist_finished')} {new Date(attempt.completed_at).toLocaleDateString()}</span>
                               )}
                               {/* Bookmark toggle button */}
@@ -632,7 +632,7 @@ export default function HistoryPage() {
                           ) : (
                             <Link href={`/questionnaire/${attempt.id}`} style={{ textDecoration: 'none', flexShrink: 0 }}>
                               <button className="btn btn-outline btn-sm">
-                                {t('courses_resume')} <Icon.arrow />
+                                {isInProgress(attempt) ? t('courses_resume') : t('hist_open')} <Icon.arrow />
                               </button>
                             </Link>
                           )}

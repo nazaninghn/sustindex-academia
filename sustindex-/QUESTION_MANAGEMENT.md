@@ -9,7 +9,7 @@
 ساده‌ترین روش برای اضافه کردن سوال:
 
 1. به Admin Panel بروید: http://localhost:8000/admin/
-2. Login کنید (admin/admin123)
+2. با حساب ادمین خود Login کنید
 3. به بخش "Questions" بروید
 4. روی "Add Question" کلیک کنید
 5. فرم را پر کنید:
