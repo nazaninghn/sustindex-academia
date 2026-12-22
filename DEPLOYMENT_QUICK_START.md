@@ -15,7 +15,8 @@ Start Command: gunicorn sustindex.wsgi:application --bind 0.0.0.0:$PORT --worker
 **Environment Variables:**
 - `DATABASE_URL`: از PostgreSQL که ساختید
 - `SECRET_KEY`: یک کلید 50 کاراکتری تصادفی
-- `DEBUG`: False
+- `DEBUG`: False (روی Render حتی اگر True باشد نادیده گرفته می‌شود)
+- `DJANGO_SUPERUSER_PASSWORD`: رمز کاربر `admin` که در اولین deploy ساخته می‌شود
 - `ALLOWED_HOSTS`: sustindex-backend.onrender.com
 
 ### 2. Frontend (Next.js)
@@ -40,7 +41,7 @@ Plan: Starter ($7/month) یا Free
 
 ### 4. بعد از Deploy
 1. به admin panel بروید: `https://your-backend.onrender.com/en/admin/`
-2. با `admin/admin123` لاگین کنید
+2. با کاربر `admin` و رمزی که در `DJANGO_SUPERUSER_PASSWORD` گذاشته‌اید لاگین کنید
 3. سوالات را از طریق admin panel اضافه کنید
 
 ---
