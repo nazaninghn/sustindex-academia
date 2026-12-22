@@ -118,14 +118,9 @@ if settings.DEBUG:
 #
 #     • User documents  →  /api/v1/documents/{id}/download/
 #     • Question files  →  /api/v1/questions/{id}/attachment/
+#     • Lesson files    →  /api/v1/lesson-attachments/{id}/download/
 #
-# PRODUCTION TODO: migrate file storage to Cloudinary / AWS S3 and replace
-# both download views with signed URL redirects.  This removes the need for
-# Django to stream files at all and eliminates the security exposure entirely.
-#
-# Render note: Render does NOT put nginx in front of gunicorn, so we cannot
-# delegate /media/ to a reverse-proxy in the current stack — the authenticated
-# API views above are the secure alternative until object storage is wired up.
+#   On Render the files are kept in the database (see filestore/storage.py).
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

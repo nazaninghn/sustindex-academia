@@ -103,7 +103,8 @@ sustindex/
 ├── templates/         # HTML templates
 ├── static/           # CSS, JS, images
 ├── locale/           # Internationalization files
-├── media/            # User uploaded files
+├── filestore/        # Uploaded files kept in the database (used on Render)
+├── media/            # User uploaded files (local development)
 └── sustindex/        # Django project settings
 ```
 
@@ -129,6 +130,14 @@ SECRET_KEY=your-secret-key
 DATABASE_URL=postgresql://user:password@localhost/sustindex
 ALLOWED_HOSTS=yourdomain.com
 ```
+
+### Uploaded files
+Render empties the service's own disk on every deploy, so uploaded documents are
+kept in the database there. Optional settings:
+
+- `UPLOADS_LIMIT_MB` (default `500`): room for all files together. Keep it below the storage of the database plan.
+- `UPLOADS_IN_DATABASE=false`: use the disk instead, for a service with a persistent disk mounted at `media/`.
+
 
 ### Membership Tiers
 - **Free**: Basic access, limited assessments

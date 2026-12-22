@@ -12,13 +12,14 @@ RENDER = {'RENDER': 'true', 'RENDER_EXTERNAL_HOSTNAME': HOST}
 CODE = """
 import json
 from sustindex import settings as s
-print(json.dumps({k: getattr(s, k, None) for k in ('DEBUG', 'ALLOWED_HOSTS', 'SECRET_KEY', 'SECURE_SSL_REDIRECT')}))
+print(json.dumps({k: getattr(s, k, None) for k in ('DEBUG', 'ALLOWED_HOSTS', 'SECRET_KEY', 'SECURE_SSL_REDIRECT',
+                                                     'DEFAULT_FILE_STORAGE')}))
 """
 
 
 class SettingsForEnvironmentTest(SimpleTestCase):
     def load(self, **env):
-        ours = ('DEBUG', 'SECRET_KEY', 'ALLOWED_HOSTS', 'RENDER', 'RENDER_EXTERNAL_HOSTNAME')
+        ours = ('DEBUG', 'SECRET_KEY', 'ALLOWED_HOSTS', 'RENDER', 'RENDER_EXTERNAL_HOSTNAME', 'UPLOADS_IN_DATABASE')
         base = {k: v for k, v in os.environ.items() if k not in ours}
         return subprocess.run([sys.executable, '-W', 'ignore', '-c', CODE], cwd=settings.BASE_DIR,
                               env={**base, **env}, capture_output=True, text=True)
@@ -51,3 +52,10 @@ class SettingsForEnvironmentTest(SimpleTestCase):
         self.assertTrue(got['SECRET_KEY'])
         self.assertIn('.onrender.com', got['ALLOWED_HOSTS'])
         self.assertIs(self.values()['DEBUG'], False)
+
+    def test_render_keeps_uploaded_files_in_the_database(self):
+        """Render's own filesystem is emptied on every deploy."""
+        in_database = 'filestore.storage.DatabaseStorage'
+        self.assertEqual(self.values(**RENDER, SECRET_KEY='k')['DEFAULT_FILE_STORAGE'], in_database)
+        self.assertIsNone(self.values(**RENDER, SECRET_KEY='k', UPLOADS_IN_DATABASE='false')['DEFAULT_FILE_STORAGE'])
+        self.assertIsNone(self.values(DEBUG='True')['DEFAULT_FILE_STORAGE'])

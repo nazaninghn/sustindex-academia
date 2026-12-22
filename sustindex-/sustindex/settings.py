@@ -112,6 +112,7 @@ INSTALLED_APPS = [
     'elearning',
     'reports',
     'adminpanel',
+    'filestore',
 ]
 
 MIDDLEWARE = [
@@ -140,6 +141,7 @@ MIDDLEWARE.extend([
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
+    'filestore.middleware.StorageFullMiddleware',
 ])
 
 ROOT_URLCONF = 'sustindex.urls'
@@ -257,6 +259,16 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Render empties the service's own filesystem on every deploy and restart, so
+# uploaded files are kept in the database there. With a persistent disk mounted
+# at MEDIA_ROOT, set UPLOADS_IN_DATABASE=false to use the disk instead.
+UPLOADS_IN_DATABASE = os.environ.get('UPLOADS_IN_DATABASE', str(ON_RENDER)).lower() == 'true'
+if UPLOADS_IN_DATABASE:
+    DEFAULT_FILE_STORAGE = 'filestore.storage.DatabaseStorage'
+# All files together, and one file. Keeps uploads from filling up the database.
+UPLOADS_LIMIT_MB = int(os.environ.get('UPLOADS_LIMIT_MB', '500'))
+UPLOADS_FILE_LIMIT_MB = 50
 
 # Custom user model
 AUTH_USER_MODEL = 'accounts.User'

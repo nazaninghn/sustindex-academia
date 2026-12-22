@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from filestore.downloads import file_download
 
 logger = logging.getLogger(__name__)
 from .models import (
@@ -219,26 +220,7 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
         Fix R6-11: serve question attachments through an authenticated endpoint
         instead of exposing raw /media/ URLs that anyone with the link can access.
         """
-        import os as _os
-        from django.http import FileResponse as _FileResponse, Http404 as _Http404
-        question = self.get_object()
-        if not question.attachment:
-            raise _Http404
-        try:
-            file_path = question.attachment.path
-        except (ValueError, NotImplementedError):
-            return Response({'url': question.attachment.url})
-        if not _os.path.exists(file_path):
-            raise _Http404
-        try:
-            fh = open(file_path, 'rb')
-        except OSError:
-            raise _Http404
-        return _FileResponse(
-            fh,
-            as_attachment=True,
-            filename=_os.path.basename(question.attachment.name),
-        )
+        return file_download(self.get_object().attachment)
 
 
 class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
@@ -862,30 +844,7 @@ class UserDocumentViewSet(viewsets.ModelViewSet):
         exposing raw /media/ URLs that anyone with the URL can access.
         get_object() already verifies ownership via get_queryset().
         """
-        import os
-        from django.http import FileResponse, Http404 as DjangoHttp404
-        doc = self.get_object()
-        if not doc.file:
-            raise DjangoHttp404
-        try:
-            file_path = doc.file.path
-        except (ValueError, NotImplementedError):
-            # Cloud storage (e.g. S3) doesn't have a .path — return the URL directly.
-            return Response({'url': doc.file.url})
-        if not os.path.exists(file_path):
-            raise DjangoHttp404
-        # Fix R6-14: open() first and assign to a variable so that if
-        # FileResponse.__init__ raises, the file descriptor is not leaked.
-        # Django closes the file automatically when the streaming response ends.
-        try:
-            fh = open(file_path, 'rb')
-        except OSError:
-            raise DjangoHttp404
-        return FileResponse(
-            fh,
-            as_attachment=True,
-            filename=os.path.basename(doc.file.name),
-        )
+        return file_download(self.get_object().file)
 
     def perform_create(self, serializer):
         file = self.request.FILES.get('file')
