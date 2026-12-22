@@ -6,6 +6,7 @@
 * integrity of data/fixtures/questionnaire_v5.json
 * the reconcile_questionnaire_fixture deploy command
 """
+import io
 import json
 import os
 import re
@@ -16,7 +17,10 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
 
+from questionnaire.api_views import SurveyViewSet
+from questionnaire.management.commands.reconcile_questionnaire_fixture import FIRST_ADMIN_PK, LEGACY_SURVEY_PKS
 from questionnaire.models import Answer, Category, Choice, Question, QuestionnaireAttempt, Survey
 from questionnaire.thresholds import (
     bands_from_labels, normalise_thresholds, parse_band_label, score_numerical,
@@ -289,6 +293,68 @@ class ReconcileCommandTest(TestCase):
         self.assertIsNone(self.ans_multi.choice_id)
         self.assertEqual(list(self.ans_multi.choices.values_list('pk', flat=True)), [self.m1.pk])
         self.assertEqual(self.ans_multi.get_total_score(), 2)
+
+
+class DeployKeepsAdminSurveysTest(TestCase):
+    """Surveys made in the admin (copies included) survive a deploy as they are."""
+
+    def setUp(self):
+        self.legacy = Survey.objects.create(pk=5, name='Old project survey')
+        self.shipped = Survey.objects.create(pk=18, name='Shipped')
+        self.copy = Survey.objects.create(pk=30, name='Shipped (Copy)')
+        self.hidden = Survey.objects.create(pk=31, name='Draft', is_active=False)
+        fd, self.path = tempfile.mkstemp(suffix='.json')
+        with os.fdopen(fd, 'w') as fh:
+            json.dump([{'model': 'questionnaire.survey', 'pk': 18, 'fields': {}}], fh)
+        self.addCleanup(os.remove, self.path)
+
+    def deploy(self, *options):
+        out = io.StringIO()
+        call_command('reconcile_questionnaire_fixture', self.path, *options, stdout=out)
+        return out.getvalue()
+
+    def active(self):
+        return set(Survey.objects.filter(is_active=True).values_list('pk', flat=True))
+
+    def test_only_the_projects_old_surveys_are_switched_off(self):
+        self.deploy()
+        self.assertEqual(self.active(), {18, 30})
+
+    def test_dry_run_reports_only(self):
+        out = self.deploy('--dry-run')
+        self.assertIn('would switch off 1', out)
+        self.assertEqual(self.active(), {5, 18, 30})
+        self.assertEqual(Survey.objects.create(name='New').pk, 32)
+
+    def test_new_rows_get_ids_clear_of_the_fixture(self):
+        cat = Category.objects.create(survey=self.shipped, name='C')
+        question = _q(self.shipped, cat, question_type='single')
+        Choice.objects.create(question=question, text='A')
+        self.deploy()
+        survey = Survey.objects.create(name='Mine')
+        cat = Category.objects.create(survey=survey, name='C')
+        question = _q(survey, cat, question_type='single')
+        choice = Choice.objects.create(question=question, text='A')
+        self.assertEqual([o.pk for o in (survey, cat, question, choice)], [FIRST_ADMIN_PK] * 4)
+        self.deploy()   # the next deploy continues after the rows that exist
+        self.assertEqual(Survey.objects.create(name='Mine too').pk, FIRST_ADMIN_PK + 1)
+
+    def test_shipped_survey_is_listed_before_its_copy(self):
+        """The site opens the first survey that matches a phase name."""
+        Survey.objects.filter(pk=18).update(created_at=timezone.now())   # newer than the copy
+        self.client.force_login(get_user_model().objects.create_user(username='u', password='pw'))
+        rows = self.client.get('/api/v1/surveys/', secure=True).json()
+        self.assertEqual([r['id'] for r in (rows if isinstance(rows, list) else rows['results']) if 'Shipped' in r['name']], [18, 30])
+        view = SurveyViewSet()
+        view.action = 'list'
+        self.assertTrue(view.get_queryset().ordered)
+
+    def test_fixture_ids_stay_below_the_admin_range(self):
+        with open(FIXTURE, encoding='utf-8') as fh:
+            data = json.load(fh)
+        self.assertLess(max(o['pk'] for o in data), FIRST_ADMIN_PK)
+        surveys = {o['pk'] for o in data if o['model'] == 'questionnaire.survey'}
+        self.assertFalse(surveys & set(LEGACY_SURVEY_PKS))
 
 
 class TypedNumberTest(SimpleTestCase):
