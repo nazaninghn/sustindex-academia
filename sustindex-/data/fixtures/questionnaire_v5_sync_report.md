@@ -43,7 +43,8 @@ fixture match the master document; review it before deploying.
 - **Gates**: the gate question gives no points of its own; the 20 pt of a criterion are
   those of P/I/M/R. "Hayır" follows the line beside each gate: "tüm layer'lar 0 puan"
   scores 0 of 20, "N/A, 0 puan" leaves the criterion out of the score, and S8 ("tam puan
-  verilir") gets the full 20. G10's gate decides for G11 too.
+  verilir") gets the full 20. G10's gate decides for G11 too. A gate that scores 0
+  cannot be marked N/A.
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
   active question and answer option.
 - **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start

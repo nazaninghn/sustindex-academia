@@ -39,6 +39,8 @@ export interface Question {
   criterion_code?: string;
   layer?: string;          // 'GATE' | 'P' | 'I' | 'M' | 'R' | 'CONDITIONAL'
   is_gate?: boolean;
+  /** false: the question has to be answered, N/A is not offered */
+  allow_not_applicable?: boolean;
   numerical_thresholds?: NumericalThreshold[] | null;
   conditional_on_question?: number | null;
   conditional_on_min_score?: number;

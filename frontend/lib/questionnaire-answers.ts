@@ -52,6 +52,11 @@ export function isMultiSelect(q: SelectableQuestion | null | undefined): boolean
   return !!q && (q.allow_multiple === true || q.question_type === 'multi');
 }
 
+/** Whether N/A is offered: not at a gate whose "No" scores 0. An older backend does not say. */
+export function allowsNotApplicable(q: { allow_not_applicable?: boolean } | null | undefined): boolean {
+  return q?.allow_not_applicable !== false;
+}
+
 /* "Hiçbiri" / "None" / "Politika yok" in a multi-select list means "none of
  * the above": it cannot be combined with the other options. */
 const EXCLUSIVE_RE = /^\s*(hiçbiri|hicbiri|none|politika yok|no policy)(?![\p{L}\p{N}])/iu;

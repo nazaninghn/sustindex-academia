@@ -12,7 +12,7 @@ import { emitDataChange } from '@/lib/events';
 import logger from '@/lib/logger';
 import { loc, cleanQuestionText } from '@/components/questionnaire/utils';
 import {
-  griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, phaseMatchName, toggleSelection,
+  allowsNotApplicable, griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, phaseMatchName, toggleSelection,
 } from '@/lib/questionnaire-answers';
 import { isQuestionVisible, nextVisibleIdx, prevVisibleIdx, type GivenAnswers } from '@/lib/questionnaire-visibility';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
@@ -171,6 +171,7 @@ export function useQuestionnaire() {
       // as "answered" for resume purposes — if a record exists, the user has
       // already visited and progressed past that question.
       const answeredQIds = new Set<number>();
+      const needsAnswer  = new Set(qs.filter((question) => !allowsNotApplicable(question)).map((question) => question.id));
 
       for (const ans of attempt.answers || []) {
         if (Array.isArray(ans.choices) && ans.choices.length > 0) preAnswers[ans.question] = ans.choices;
@@ -179,6 +180,8 @@ export function useQuestionnaire() {
         if (ans.text_answer)      preText[ans.question]      = ans.text_answer;
         if (ans.numerical_value != null && ans.numerical_value !== '')
           preNumerical[ans.question] = String(ans.numerical_value);
+        // Marked N/A before that was no longer possible here: ask the question again.
+        if (ans.not_applicable && needsAnswer.has(ans.question)) continue;
         if (ans.not_applicable)   preNA[ans.question]        = true;
         answeredQIds.add(ans.question);
       }
@@ -297,6 +300,9 @@ export function useQuestionnaire() {
   /** Why "Next" cannot save yet — shown instead of silently ignoring the click. */
   const submitBlockedReason = (): string => {
     const tr = lang === 'tr';
+    if (!allowsNotApplicable(q)) {   // a Yes/No gate without the N/A button
+      return tr ? 'Lütfen "Evet" veya "Hayır" seçeneğini işaretleyin.' : 'Please select "Yes" or "No".';
+    }
     if (isNumericalType) {
       return numericalValue.trim()
         ? (tr ? `"${numericalValue.trim()}" geçerli bir sayı değil. Örnek: 45 veya 12,5. Bilmiyorsanız "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.`
