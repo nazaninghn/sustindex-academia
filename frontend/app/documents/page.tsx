@@ -9,9 +9,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
-import { attemptAPI, documentDownloadUrl } from '@/lib/api';
+import { attemptAPI, documentDownloadPath } from '@/lib/api';
 import { surveyLabel } from '@/lib/survey-names';
 import AppNav from '@/components/AppNav';
+import DownloadButton from '@/components/DownloadButton';
 import { useLang } from '@/lib/i18n';
 
 interface Doc {
@@ -383,20 +384,19 @@ export default function DocumentLibraryPage() {
 
                         {/* Actions */}
                         <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-                          <a
-                            href={documentDownloadUrl(doc.id)}
-                            target="_blank"
-                            rel="noreferrer"
+                          <DownloadButton
+                            path={documentDownloadPath(doc.id)}
+                            name={doc.title}
                             style={{
                               padding: '5px 12px',
                               background: 'var(--olive-deep)', color: '#fff',
                               fontFamily: "'IBM Plex Mono', monospace", fontSize: 10,
-                              letterSpacing: '0.06em', textDecoration: 'none',
+                              letterSpacing: '0.06em',
                               display: 'inline-flex', alignItems: 'center', gap: 5,
                             }}
                           >
                             ↓ {tr('Download', 'İndir')}
-                          </a>
+                          </DownloadButton>
                           {doc.attempt_id && (
                             <Link href={`/results/${doc.attempt_id}`} style={{ textDecoration: 'none' }}>
                               <button style={{

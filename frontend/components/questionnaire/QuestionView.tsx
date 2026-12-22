@@ -6,7 +6,8 @@
    The GRI phase stepper now lives in <ChapterRail /> (phase + chapter navigation). */
 
 import { sanitizeHtml } from '@/lib/utils';
-import { API_URL } from '@/lib/api';
+import DownloadButton from '@/components/DownloadButton';
+import { questionAttachmentPath } from '@/lib/api';
 import { getGriRef } from '@/lib/gri-references';
 import { Ic } from '@/components/dashboard/icons';
 import { isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
@@ -145,17 +146,10 @@ export function QuestionView({
             {lang === 'tr' ? 'Birden fazla seçeneği işaretleyebilirsiniz' : 'Multiple answers allowed — select all that apply'}
           </p>
         )}
-        {/* Fix R7-04: use authenticated DRF attachment endpoint — raw q.attachment
-            is a /media/ URL that bypasses Django auth and exposes the file to anyone
-            with the link.  The /attachment/ action enforces IsAuthenticated. */}
         {q.attachment && (
-          <a
-            href={`${API_URL}/api/v1/questions/${q.id}/attachment/`}
-            target="_blank" rel="noreferrer"
-            className="qx-attach"
-          >
-            <PaperclipIcon /> {lang === 'tr' ? 'Ek dosyayı görüntüle' : 'View attachment'}
-          </a>
+          <DownloadButton path={questionAttachmentPath(q.id)} name={q.criterion_code || 'attachment'} className="qx-attach">
+            <PaperclipIcon /> {lang === 'tr' ? 'Ek dosyayı indir' : 'Download attachment'}
+          </DownloadButton>
         )}
 
         <div className="qx-answer">

@@ -7,7 +7,8 @@ import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
-import { attemptAPI, documentDownloadUrl } from '@/lib/api';
+import DocumentCard from '@/components/DocumentCard';
+import { attemptAPI } from '@/lib/api';
 import { indexStatus, mergeRecommendations } from '@/lib/combined-report';
 import { PHASES, phaseOf } from '@/lib/dashboard-data';
 import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
@@ -959,30 +960,7 @@ export default function CombinedReportPage() {
                         }}>
                           {lang === 'tr' ? 'Belgeler' : 'Documents'} ({ans.documents!.length})
                         </span>
-                        {ans.documents?.map((doc) => (
-                          <a key={doc.id} href={documentDownloadUrl(doc.id)} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-                            <div style={{
-                              display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px',
-                              background: 'var(--cream)', border: '1px solid var(--line)', transition: 'border-color 0.15s',
-                            }}
-                              onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--ink-3)')}
-                              onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--line)')}
-                            >
-                              <span style={{ fontSize: 16 }}>📎</span>
-                              <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)' }}>{doc.title}</div>
-                                {doc.file_size_display && (
-                                  <div style={{ fontSize: 10, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                                    {doc.file_size_display}
-                                  </div>
-                                )}
-                              </div>
-                              <span style={{ fontSize: 10, color: 'var(--olive-deep)' }}>
-                                {lang === 'tr' ? 'İndir ↓' : 'Download ↓'}
-                              </span>
-                            </div>
-                          </a>
-                        ))}
+                        {ans.documents?.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
                       </div>
                     )}
                   </div>

@@ -7,17 +7,15 @@ import { sanitizeHtml } from '@/lib/utils';
 import Logo from '@/components/Logo';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
-import { elearningAPI } from '@/lib/api';
+import { elearningAPI, lessonAttachmentPath } from '@/lib/api';
 import { Icon } from '@/components/shared';
+import DownloadButton from '@/components/DownloadButton';
 import { emitDataChange } from '@/lib/events';
 
 /* ── Types ──────────────────────────────────────────────────────────────────── */
 interface Attachment {
   id:           number;
   title:        string;
-  file:         string;
-  // Fix R6-03: authenticated download URL added by LessonAttachmentSerializer
-  download_url: string;
   uploaded_at:  string;
 }
 
@@ -383,16 +381,15 @@ export default function CourseDetailPage() {
                             </p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               {lesson.attachments.map((att) => (
-                                <a
+                                <DownloadButton
                                   key={att.id}
-                                  href={att.download_url || att.file}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  style={{ fontSize: 12, color: 'var(--olive-deep)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}
+                                  path={lessonAttachmentPath(att.id)}
+                                  name={att.title}
+                                  style={{ fontSize: 12, color: 'var(--olive-deep)', display: 'flex', alignItems: 'center', gap: 6 }}
                                 >
                                   <span style={{ fontSize: 11, color: 'var(--ink-4)' }}>↓</span>
                                   {att.title}
-                                </a>
+                                </DownloadButton>
                               ))}
                             </div>
                           </div>
