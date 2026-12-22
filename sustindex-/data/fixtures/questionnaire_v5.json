@@ -1506,7 +1506,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -1838,7 +1839,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -2878,7 +2880,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -4012,7 +4015,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -4206,7 +4210,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -4486,7 +4491,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -7171,7 +7177,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -7361,7 +7368,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "full"
     }
   },
   {
@@ -9024,7 +9032,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -9383,7 +9392,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -10867,7 +10877,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {
@@ -11007,7 +11018,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "gate_no_effect": "zero"
     }
   },
   {

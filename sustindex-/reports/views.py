@@ -225,8 +225,9 @@ def create_report_sections(report, attempt, esg_scores):
     # Fix N+1: build a {category_id: percentage} lookup from the already-computed
     # category breakdown that was passed in via esg_scores['categories'], so we
     # never call category.get_category_score(attempt) (3 DB queries per category).
+    # None: nothing in the category applied, so it is not part of the score.
     score_by_cat_id = {
-        c['id']: c['percentage']
+        c['id']: c['percentage'] if c['max_score'] > 0 else None
         for c in (esg_scores.get('categories') or [])
     }
 
@@ -253,7 +254,7 @@ def create_report_sections(report, attempt, esg_scores):
 
         content = f"""
         Category: {category.name}
-        Score: {category_score:.1f}/100
+        Score: {'Not applicable' if category_score is None else f'{category_score:.1f}/100'}
         Supporting Documents: {documents_count} files
 
         {category.description}
@@ -261,7 +262,9 @@ def create_report_sections(report, attempt, esg_scores):
         Performance Analysis:
         """
 
-        if category_score >= 70:
+        if category_score is None:
+            content += "This category does not apply to the organisation and is not part of the score."
+        elif category_score >= 70:
             content += "Excellent performance in this category. Continue current practices and look for opportunities to share best practices."
         elif category_score >= 50:
             content += "Good performance with room for improvement. Focus on addressing gaps identified in the assessment."

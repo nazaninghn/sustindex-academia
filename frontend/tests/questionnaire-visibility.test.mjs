@@ -47,6 +47,7 @@ test('a gate answered "No" hides the rest of its criterion only', () => {
   assert.deepEqual(visible(), [1, 2, 3]);
   assert.deepEqual(visible({ choices: { 1: [10] } }), [1, 3]);
   assert.deepEqual(visible({ choices: { 1: [11] } }), [1, 2, 3]);
+  assert.deepEqual(visible({ na: { 1: true } }), [1, 3], 'not applicable');
 });
 
 test('a minimum value looks at the number itself, also when a higher number scores less', () => {

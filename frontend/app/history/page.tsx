@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
+import { categoryAvailable } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
 import { gradeColor } from '@/lib/utils';
 import AppNav from '@/components/AppNav';
@@ -592,7 +593,7 @@ export default function HistoryPage() {
                                         {cat.name}
                                       </span>
                                       <span style={{ fontSize: 10.5, fontFamily: "'IBM Plex Mono', monospace", color: 'var(--ink-2)' }}>
-                                        {Math.round(cat.percentage)}%
+                                        {categoryAvailable(cat) ? `${Math.round(cat.percentage)}%` : '—'}
                                       </span>
                                     </div>
                                     <div className="bar bar-olive">

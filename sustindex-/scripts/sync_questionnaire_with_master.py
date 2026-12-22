@@ -340,6 +340,21 @@ def follow_up_condition(sq, parent_sq):
     return rule
 
 
+# Beside each gate: "Hayır → Hayır → G1 tüm layer'lar 0 puan, G2'ye geç"
+GATE_NO_RE = re.compile(r"^Hayır → (?:Hayır → )?(?P<codes>[A-Z]+\d+(?: ve [A-Z]+\d+)*) "
+                        r"(?:(?P<zero>tüm layer'lar 0 puan)|(?P<skip>N/A, 0 puan)|(?P<full>tam puan \(\d+ pt\) verilir))")
+
+
+def gate_no_effect(sq):
+    """(effect, criteria, line) of the answer "Hayır" to a gate question; see Question.gate_no_effect."""
+    line = sq.get('routing') or ''
+    m = GATE_NO_RE.match(line)
+    if not m:
+        raise ValueError(f'No rule for "Hayır" beside the gate "{sq["text"]}": {line!r}')
+    effect = next(k for k in ('zero', 'skip', 'full') if m.group(k))
+    return effect, m.group('codes').split(' ve '), line
+
+
 def source_options(sq):
     """Return [(text, score or None)] for a source question."""
     if sq['options']:
@@ -666,6 +681,24 @@ def main():
         if changed:
             report['Follow-up conditions'].append(f'- **{f["criterion_code"]} {slot}** (q{pk}): {sq["condition"]}')
 
+    # ── what "Hayır" at a gate means for the points of its criterion ──
+    for pk, qo in questions.items():
+        f = qo['fields']
+        if not f['is_gate']:
+            continue
+        code = f['criterion_code']
+        effect, codes, line = gate_no_effect(src[(code, 'GATE')])
+        behind = {code} | {q['fields']['criterion_code'] for q in questions.values()
+                           if q['fields']['conditional_on_question'] == pk and q['fields']['is_active']}
+        if set(codes) != behind:
+            raise ValueError(f'The gate of {code} closes {sorted(behind)}, in the source {codes}')
+        if effect != f.get('gate_no_effect', 'skip'):
+            report['Effect of "Hayır" at a gate'].append(f'- **{code} GATE** (q{pk}): {effect}. Source: "{line}"')
+        # Written only when used; absent = the model default ("skip").
+        f.pop('gate_no_effect', None)
+        if effect != 'skip':
+            f['gate_no_effect'] = effect
+
     # ── order follow-ups right after their parent ──
     for pk, qo in questions.items():
         f = qo['fields']
@@ -728,7 +761,7 @@ def write_report(report, original, data):
     (c0, a0), (c1, a1) = counts(original), counts(data)
     order = ['Question text', 'Answer options', 'Answer options added', 'Answer options removed', 'Scores',
              'Question type', 'Multi-select flag', 'Numerical thresholds', 'Numerical thresholds (bounds added)',
-             'Selection count bands', 'Follow-up conditions', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
+             'Selection count bands', 'Follow-up conditions', 'Effect of "Hayır" at a gate', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
              'Document bonus', 'Unused bonus_points cleared',
              'In the master bank but not in the fixture']
     lines = [
@@ -774,6 +807,10 @@ def write_report(report, original, data):
         '- **Follow-up points** go on top of the maximum, like the document bonus: a criterion is',
         '  worth 20 pt (P 4 + I 6 + M 6 + R 4) and its follow-up "+1 bonus". A category never goes',
         '  past 100%.',
+        '- **Gates**: the gate question gives no points of its own; the 20 pt of a criterion are',
+        '  those of P/I/M/R. "Hayır" follows the line beside each gate: "tüm layer\'lar 0 puan"',
+        '  scores 0 of 20, "N/A, 0 puan" leaves the criterion out of the score, and S8 ("tam puan',
+        '  verilir") gets the full 20. G10\'s gate decides for G11 too.',
         '- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every',
         '  active question and answer option.',
         '- **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start',

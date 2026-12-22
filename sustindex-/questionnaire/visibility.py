@@ -7,6 +7,13 @@ Keep it in step with frontend/lib/questionnaire-visibility.ts.
 """
 
 
+# What a "No" at the gate question means for the points of its criterion
+# (Question.gate_no_effect), in the words of the GRI master bank:
+GATE_NO_SKIP = 'skip'   # "N/A, 0 puan": the criterion is left out of the score
+GATE_NO_ZERO = 'zero'   # "tüm layer'lar 0 puan": it scores 0 of its maximum
+GATE_NO_FULL = 'full'   # "tam puan verilir": it gets its maximum
+
+
 def shown_question_ids(questions, answers):
     """Ids of the ``questions`` shown to someone who gave ``answers``.
 
@@ -14,29 +21,59 @@ def shown_question_ids(questions, answers):
 
     * it depends on another question (a follow-up, or G11 on its gate) whose
       answer does not call for it, see ``_applies``, or
-    * the gate question of its criterion was answered with a 0-point option.
+    * the gate question of its criterion was answered "No" or "not applicable".
     """
-    asked = {q.pk for q in questions}
+    return questions_and_gates(questions, answers)[0]
+
+
+def questions_and_gates(questions, answers):
+    """``(shown ids, {question id: GATE_NO_…})``.
+
+    The second part has the questions whose points a gate decides, whatever was
+    answered to them. Like any other question, an unanswered gate is not better
+    than a "No": its criterion counts with the answers given, unless "No" would
+    leave it out too.
+    """
+    by_id = {q.pk: q for q in questions}
     answer_of = {a.question_id: a for a in answers}
     gate_of = {}
     for q in questions:
-        if q.criterion_code and _is_gate(q):
-            gate_of.setdefault(q.criterion_code, q.pk)
+        if q.criterion_code and is_gate(q):
+            gate_of.setdefault(q.criterion_code, q)
 
-    def gate_closed(question_id):
-        answer = answer_of.get(question_id)
-        return bool(answer and answer.choice_id and not answer.not_applicable and answer.choice.score == 0)
-
-    shown = set()
+    shown, decided = set(), {}
     for q in questions:
-        parent = q.conditional_on_question_id
-        if parent in asked and not _applies(q, answer_of.get(parent)):
-            continue
-        gate = gate_of.get(q.criterion_code) if q.criterion_code and not _is_gate(q) else None
-        if gate and gate_closed(gate):
-            continue
-        shown.add(q.pk)
-    return shown
+        parent = by_id.get(q.conditional_on_question_id)
+        hidden = parent is not None and not _applies(q, answer_of.get(parent.pk))
+        gates = [parent] if parent is not None and is_gate(parent) else []
+        if q.criterion_code in gate_of and not is_gate(q):
+            gates.append(gate_of[q.criterion_code])
+        for gate in gates:
+            state = _gate_state(answer_of.get(gate.pk))
+            if state == 'open':
+                continue
+            if state == 'unanswered':
+                if gate.gate_no_effect == GATE_NO_SKIP:
+                    decided[q.pk] = GATE_NO_SKIP
+                elif gate is parent:
+                    decided[q.pk] = GATE_NO_ZERO   # not shown before the gate is answered
+                continue
+            hidden = True
+            decided[q.pk] = GATE_NO_SKIP if state == 'not applicable' else gate.gate_no_effect
+            break
+        if not hidden:
+            shown.add(q.pk)
+    return shown, decided
+
+
+def _gate_state(answer):
+    if answer is None:
+        return 'unanswered'
+    if answer.not_applicable:
+        return 'not applicable'
+    if answer.choice_id and answer.choice.score == 0:
+        return 'no'
+    return 'open' if answer.get_total_score() > 0 else 'unanswered'
 
 
 def _applies(question, answer):
@@ -60,5 +97,5 @@ def _applies(question, answer):
     return score >= question.conditional_on_min_score
 
 
-def _is_gate(question):
+def is_gate(question):
     return question.is_gate or question.layer == 'GATE'

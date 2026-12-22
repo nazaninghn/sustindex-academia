@@ -10,6 +10,7 @@ import AppNav from '@/components/AppNav';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { attemptAPI } from '@/lib/api';
+import { categoryAvailable } from '@/lib/dashboard-data';
 import { gradeColor } from '@/lib/utils';
 import type { CategoryScore } from '@/lib/types';
 
@@ -138,12 +139,15 @@ export default function ComparePage() {
     return keys.map(key => {
       const a = snapA?.categories.find(c => c.key === key);
       const b = snapB?.categories.find(c => c.key === key);
+      // A category that did not apply in a cycle has no percentage there.
+      const pctA = a && categoryAvailable(a) ? a.percentage : null;
+      const pctB = b && categoryAvailable(b) ? b.percentage : null;
       return {
         key,
         name:   b?.name ?? a?.name ?? key,
-        pctA:   a?.percentage ?? null,
-        pctB:   b?.percentage ?? null,
-        diff:   a != null && b != null ? b.percentage - a.percentage : null,
+        pctA,
+        pctB,
+        diff:   pctA != null && pctB != null ? pctB - pctA : null,
       };
     });
   }, [snapA, snapB]);

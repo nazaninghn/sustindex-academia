@@ -673,9 +673,10 @@ class QuestionnaireAttemptAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
                 '<div style="margin-bottom:10px; padding:10px; background:#f8f9fa; border-radius:8px;">'
                 '<div style="font-weight:600;">{}</div>'
                 '<div>Raw score: <strong>{}</strong> / {}</div>'
-                '<div>Percentage: <strong>{}%</strong></div>'
+                '<div>Percentage: <strong>{}</strong></div>'
                 '</div>',
-                data['name'], data['score'], data['max_score'], data['percentage']
+                data['name'], data['score'], data['max_score'],
+                f"{data['percentage']}%" if data['max_score'] else _('not applicable')
             ))
 
         # format_html() returns SafeString — joining them is safe to mark_safe().
