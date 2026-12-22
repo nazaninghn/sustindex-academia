@@ -387,7 +387,7 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
                 exc_info=True,
             )
             return Response(
-                {'error': 'complete_failed', 'detail': str(exc), 'type': type(exc).__name__},
+                {'error': 'complete_failed', 'detail': 'The assessment could not be completed. Please try again.'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 

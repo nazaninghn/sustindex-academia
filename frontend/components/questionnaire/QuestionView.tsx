@@ -10,7 +10,7 @@ import DownloadButton from '@/components/DownloadButton';
 import { questionAttachmentPath } from '@/lib/api';
 import { getGriRef } from '@/lib/gri-references';
 import { Ic } from '@/components/dashboard/icons';
-import { allowsNotApplicable, isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
+import { allowsNotApplicable, gateNote, isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
 import { LETTERS, loc, PaperclipIcon } from './utils';
 import type { Question, GriPhase } from './types';
 import './questionnaire.css';
@@ -27,6 +27,8 @@ const LAYER_LABEL: Record<string, { en: string; tr: string; color: string }> = {
 
 interface Props {
   q: Question;
+  /** All questions of the questionnaire */
+  questions: Question[];
   currentIdx: number;
   total: number;
   lang: string;
@@ -57,6 +59,7 @@ interface Props {
 
 export function QuestionView({
   q,
+  questions,
   currentIdx,
   total,
   lang,
@@ -119,11 +122,7 @@ export function QuestionView({
           {q.is_gate && (
             <span style={{ color: '#c0392b' }}>
               <Ic name="info" size={13} />
-              {allowsNotApplicable(q)
-                ? (lang === 'tr' ? 'Kapı sorusu — Hayır cevabı bu kriteri atlar'
-                                 : 'Gate question — No answer skips this criterion')
-                : (lang === 'tr' ? 'Kapı sorusu — Hayır cevabında bu kriter 0 puan alır'
-                                 : 'Gate question — answering No gives this criterion 0 points')}
+              {gateNote(q, questions, lang)}
             </span>
           )}
           {q.layer === 'CONDITIONAL' && (q.bonus_points ?? 0) > 0 && (

@@ -57,6 +57,33 @@ export function allowsNotApplicable(q: { allow_not_applicable?: boolean } | null
   return q?.allow_not_applicable !== false;
 }
 
+interface GateQuestion {
+  id?: number;
+  criterion_code?: string;
+  allow_not_applicable?: boolean;
+  gate_no_effect?: string;
+  conditional_on_question?: number | null;
+}
+
+/** The line above a gate question: what "No" does to the points, and in which criteria
+ *  (G11 has no gate of its own, its questions hang on the gate of G10). */
+export function gateNote(q: GateQuestion, questions: GateQuestion[], lang: string): string {
+  const tr = lang === 'tr';
+  const others = questions
+    .filter((x) => x.conditional_on_question === q.id && x.criterion_code && x.criterion_code !== q.criterion_code)
+    .map((x) => x.criterion_code as string);
+  const codes = q.criterion_code ? Array.from(new Set([q.criterion_code, ...others])) : [];
+  const several = codes.length > 1;
+  const names = `${codes.slice(0, -1).join(', ')} ${tr ? 've' : 'and'} ${codes[codes.length - 1]}`;
+  const effect = q.gate_no_effect ?? (allowsNotApplicable(q) ? 'skip' : 'zero');   // an older backend does not say
+  if (effect === 'skip') {
+    return tr ? `Kapı sorusu — Hayır cevabı ${several ? `${names} kriterlerini` : 'bu kriteri'} atlar`
+              : `Gate question — No answer skips ${several ? `criteria ${names}` : 'this criterion'}`;
+  }
+  return tr ? `Kapı sorusu — Hayır cevabında ${several ? `${names} kriterleri` : 'bu kriter'} ${effect === 'full' ? 'tam' : '0'} puan alır`
+            : `Gate question — answering No gives ${several ? `criteria ${names}` : 'this criterion'} ${effect === 'full' ? 'full' : '0'} points`;
+}
+
 /* "Hiçbiri" / "None" / "Politika yok" in a multi-select list means "none of
  * the above": it cannot be combined with the other options. */
 const EXCLUSIVE_RE = /^\s*(hiçbiri|hicbiri|none|politika yok|no policy)(?![\p{L}\p{N}])/iu;

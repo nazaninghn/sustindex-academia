@@ -147,7 +147,7 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'text', 'text_tr', 'text_en',
                   'question_type', 'order', 'is_active', 'allow_multiple', 'attachment',
                   'sector', 'choices',
-                  'is_gate', 'allow_not_applicable', 'criterion_code', 'layer',
+                  'is_gate', 'gate_no_effect', 'allow_not_applicable', 'criterion_code', 'layer',
                   'numerical_thresholds',
                   'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
                   'condition_note', 'bonus_points',

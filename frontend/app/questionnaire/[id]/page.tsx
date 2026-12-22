@@ -154,6 +154,7 @@ export default function QuestionnairePage() {
         <main className="qx-main">
           <QuestionView
             q={qs.q}
+            questions={qs.questions}
             currentIdx={qs.visibleIdx}
             total={qs.total}
             lang={qs.lang}
