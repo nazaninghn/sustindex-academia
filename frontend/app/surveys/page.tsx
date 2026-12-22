@@ -12,7 +12,7 @@ import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { surveyAPI, attemptAPI } from '@/lib/api';
-import { PHASES, buildModel, customSurveyStates, isInProgress, localised, phaseOfAttempt } from '@/lib/dashboard-data';
+import { PHASES, buildModel, customSurveyStates, isInProgress, localised, phaseOfAttempt, questionsShown } from '@/lib/dashboard-data';
 import type { CustomSurvey, CustomSurveyState, DashAttempt, PhaseState, PhaseStatus } from '@/lib/dashboard-data';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
 import { surveyLabel } from '@/lib/survey-names';
@@ -269,7 +269,7 @@ export default function SurveysPage() {
   const rows: Row[] = griAttempts.slice().sort((x, y) => y.id - x.id).map((a) => ({
     a, phase: phaseOfAttempt(a),
     status: a.is_completed ? 'completed' : isInProgress(a) ? 'in_progress' : 'replaced',
-    pct: a.total_questions > 0 ? Math.min(100, Math.round(((a.answered_count ?? 0) / a.total_questions) * 100)) : 0,
+    pct: questionsShown(a) > 0 ? Math.min(100, Math.round(((a.answered_count ?? 0) / questionsShown(a)) * 100)) : 0,
   }));
   const counts = { all: rows.length, completed: rows.filter((r) => r.status === 'completed').length, in_progress: rows.filter((r) => r.status === 'in_progress').length };
   const filtered = rows.filter((r) => filter === 'all' || r.status === filter);
@@ -290,7 +290,7 @@ export default function SurveysPage() {
       : griAttempts.filter((x) => x.is_completed && phaseOfAttempt(x) === num && (x.cycle_name ?? '') === activeCycleName).length;
     const pct = st.status === 'completed' ? 100 : st.pct;
     // Question count: the attempt's own count once one exists, otherwise the survey's count from the API
-    const questions = att ? `${att.total_questions}`
+    const questions = att ? `${questionsShown(att)}`
       : isSector ? (qCount(survey) !== null ? `${qCount(survey)}` : sectorRange ? (sectorRange.min === sectorRange.max ? `${sectorRange.min}` : `${sectorRange.min}–${sectorRange.max}`) : null)
       : (st.total !== null ? `${st.total}` : null);
     const canStartCore = !locked && !isSector && !!coreSurvey(num);
@@ -321,8 +321,8 @@ export default function SurveysPage() {
           <span className="ac-step-title">{phaseTitle(num, lang)}</span>
           <StatusChip status={st.status} lang={lang} />
           <span className="ac-step-prog">
-            {done ? <><b>{(done.total_score ?? 0).toFixed(1)}%</b>{done.overall_grade ? <> · <b>{done.overall_grade}</b></> : null} · {att!.total_questions} {T(lang, 'questions', 'soru')}</>
-              : live ? <><b>{st.answered} / {live.total_questions}</b> {T(lang, 'answered', 'cevaplandı')} · <b>{pct}%</b></>
+            {done ? <><b>{(done.total_score ?? 0).toFixed(1)}%</b>{done.overall_grade ? <> · <b>{done.overall_grade}</b></> : null} · {questionsShown(att!)} {T(lang, 'questions', 'soru')}</>
+              : live ? <><b>{st.answered} / {questionsShown(live)}</b> {T(lang, 'answered', 'cevaplandı')} · <b>{pct}%</b></>
               : <>{questions ?? '—'} {T(lang, 'questions', 'soru')}</>}
           </span>
           {live && <span className="ac-bar" role="img" aria-label={`${pct}%`}><span style={{ width: `${pct}%` }} /></span>}
@@ -355,7 +355,7 @@ export default function SurveysPage() {
   /* ── Detail panel of the selected phase ──────────────────── */
   const detailPanel = (st: PhaseState) => {
     const { num, att, isSector, locked, done, live, prevDone, pct, questions, canStartCore } = phaseInfo(st);
-    const remaining = att ? Math.max(att.total_questions - (st.status === 'completed' ? att.total_questions : st.answered), 0) : null;
+    const remaining = att ? Math.max(questionsShown(att) - (st.status === 'completed' ? questionsShown(att) : st.answered), 0) : null;
     return (
       <section ref={detailRef} className={`ac-card ac-detail is-${st.status}`} aria-labelledby="ac-detail-h" aria-live="polite">
         <div className="ac-detail-head">
@@ -370,7 +370,7 @@ export default function SurveysPage() {
 
         <dl className="ac-detail-facts">
           <div><dt>{T(lang, 'Questions', 'Soru')}</dt><dd>{questions ?? '—'}</dd></div>
-          <div><dt>{T(lang, 'Answered', 'Cevaplanan')}</dt><dd>{att ? (st.status === 'completed' ? att.total_questions : st.answered) : 0}</dd></div>
+          <div><dt>{T(lang, 'Answered', 'Cevaplanan')}</dt><dd>{att ? (st.status === 'completed' ? questionsShown(att) : st.answered) : 0}</dd></div>
           <div><dt>{T(lang, 'Remaining', 'Kalan')}</dt><dd>{remaining ?? questions ?? '—'}</dd></div>
           <div><dt>{T(lang, 'Completion', 'Tamamlanma')}</dt><dd>{pct}%</dd></div>
           {/* Score, grade and date only when a real result exists */}
@@ -651,7 +651,7 @@ export default function SurveysPage() {
             <div className="ac-kpi-val">{ongoing}</div>
             <p className="ac-kpi-note">
               {livePhase && livePhase.attempt
-                ? T(lang, `${phaseTitle(livePhase.num, lang)} · ${livePhase.answered} of ${livePhase.attempt.total_questions} answered`, `${phaseTitle(livePhase.num, lang)} · ${livePhase.attempt.total_questions} sorudan ${livePhase.answered}`)
+                ? T(lang, `${phaseTitle(livePhase.num, lang)} · ${livePhase.answered} of ${questionsShown(livePhase.attempt)} answered`, `${phaseTitle(livePhase.num, lang)} · ${questionsShown(livePhase.attempt)} sorudan ${livePhase.answered}`)
                 : ongoing > 0 ? T(lang, 'In another cycle', 'Başka bir dönemde') : T(lang, 'Nothing in progress', 'Devam eden yok')}
             </p>
           </article>
@@ -720,7 +720,7 @@ export default function SurveysPage() {
                       <b>{pct}%</b>
                     </span>
                     <small>
-                      {a.answered_count ?? 0}/{a.total_questions}
+                      {a.answered_count ?? 0}/{questionsShown(a)}
                       {status === 'completed' && typeof a.total_score === 'number' && <span title={T(lang, 'Score and grade', 'Skor ve not')}> · {a.total_score.toFixed(1)}%{a.overall_grade ? ` · ${a.overall_grade}` : ''}</span>}
                     </small>
                   </span>

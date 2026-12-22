@@ -21,11 +21,18 @@ export interface DashAttempt {
   overall_grade: string | null;
   category_scores?: CategoryScore[];
   answered_count: number;
+  /** Questions this user was shown; follow-ups that did not apply are left out. Missing from an older backend. */
+  shown_questions?: number;
+  /** All questions of the survey. Weighs the phases in the overall score; for progress use questionsShown(). */
   total_questions: number;
   started_at: string;
   cycle_name: string;
   bookmarked_count?: number;
 }
+
+/** What "answered" is measured against: the questions this user was shown. */
+export const questionsShown = (a: Pick<DashAttempt, 'shown_questions' | 'total_questions'>): number =>
+  a.shown_questions ?? a.total_questions;
 
 export interface SurveyLite { id: number; name: string; name_en?: string; question_count?: number; is_custom?: boolean }
 
@@ -176,7 +183,7 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
     }
     const attempt = live ?? done;
     let total: number | null = null;
-    if (attempt) total = attempt.total_questions;
+    if (attempt) total = questionsShown(attempt);
     else if (p.num < 5) {
       const sv = surveys.find((s) => !s.is_custom && phaseOf(s.name) === p.num);
       total = sv && typeof sv.question_count === 'number' ? sv.question_count : null;
@@ -304,7 +311,7 @@ export function customSurveyStates(surveys: CustomSurvey[], attempts: DashAttemp
     // An unfinished attempt older than the result was left behind; it stays in the history only.
     const live = mine.find((a) => isInProgress(a) && (!result || a.id > result.id)) ?? null;
     const shown = live ?? result;
-    const total = shown?.total_questions ?? survey.question_count ?? 0;
+    const total = shown ? questionsShown(shown) : survey.question_count ?? 0;
     const answered = shown?.answered_count ?? 0;
     return {
       survey, live, result, answered, total,

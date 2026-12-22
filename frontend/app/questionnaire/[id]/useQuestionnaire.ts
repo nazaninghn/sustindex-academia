@@ -14,104 +14,21 @@ import { loc, cleanQuestionText } from '@/components/questionnaire/utils';
 import {
   griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, phaseMatchName, toggleSelection,
 } from '@/lib/questionnaire-answers';
+import { isQuestionVisible, nextVisibleIdx, prevVisibleIdx, type GivenAnswers } from '@/lib/questionnaire-visibility';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
 
-// ─── Gate / Conditional navigation helpers ─────────────────────────────────
-
-/**
- * Returns true when a question should be displayed to the user given current answers.
- * A question is hidden when:
- *  1. It is a CONDITIONAL question and its parent hasn't scored ≥ conditional_on_min_score.
- *  2. It belongs to a criterion whose GATE question was answered "No" (score 0).
- */
-function isQuestionVisible(
-  q: Question,
-  answers: Record<number, number[]>,
-  allQuestions: Question[],
-): boolean {
-  // Conditional parent check — applies to CONDITIONAL layer questions AND any
-  // question linked via conditional_on_question (e.g. G11 linked to G10-GATE:
-  // when G10-GATE = No, all four G11 P/I/M/R questions are hidden).
-  if (q.conditional_on_question != null) {
-    const parentQ = allQuestions.find(pq => pq.id === q.conditional_on_question);
-    const minScore = q.conditional_on_min_score ?? 1;
-    if (parentQ) {
-      const parentSel = answers[parentQ.id] || [];
-      const parentScore = parentQ.choices
-        .filter(c => parentSel.includes(c.id))
-        .reduce((max, c) => Math.max(max, c.score), 0);
-      if (parentScore < minScore) return false;
-    }
+/** Everything entered so far, in the form the visibility rule reads. */
+function givenAnswers(
+  choices: Record<number, number[]>,
+  numerical: Record<number, string>,
+  na: Record<number, boolean>,
+): GivenAnswers {
+  const numbers: GivenAnswers['numbers'] = {};
+  for (const [qid, raw] of Object.entries(numerical)) {
+    const value = normaliseNumberInput(raw);
+    numbers[Number(qid)] = value === null ? null : Number(value);
   }
-
-  // Gate-protected: non-GATE questions in a criterion whose gate was answered 0
-  if (q.criterion_code && q.layer !== 'GATE' && !q.is_gate) {
-    const gateQ = allQuestions.find(
-      pq => pq.criterion_code === q.criterion_code && (pq.is_gate || pq.layer === 'GATE'),
-    );
-    if (gateQ) {
-      const gateSel = answers[gateQ.id] || [];
-      const gateChoice = gateQ.choices.find(c => gateSel.includes(c.id));
-      // gateChoice?.score === 0 → "No" was chosen → skip all layers
-      if (gateChoice !== undefined && gateChoice.score === 0) return false;
-    }
-  }
-
-  return true;
-}
-
-/**
- * Find the next index to navigate TO after currentIdx,
- * honouring gate-skip and conditional-skip rules.
- */
-function computeNextIdx(
-  currentIdx: number,
-  questions: Question[],
-  answers: Record<number, number[]>,
-): number {
-  const q = questions[currentIdx];
-  if (!q) return Math.min(currentIdx + 1, questions.length - 1);
-
-  // GATE answered No → jump to the first VISIBLE question after the criterion.
-  // We rely on isQuestionVisible (not just criterion_code matching) so that
-  // cross-linked criteria (e.g. G11 linked to G10-GATE) are also skipped.
-  if ((q.is_gate || q.layer === 'GATE') && q.criterion_code) {
-    const sel = answers[q.id] || [];
-    const chosen = q.choices.find(c => sel.includes(c.id));
-    if (chosen !== undefined && chosen.score === 0) {
-      let skipIdx = currentIdx + 1;
-      while (skipIdx < questions.length) {
-        if (isQuestionVisible(questions[skipIdx], answers, questions)) break;
-        skipIdx++;
-      }
-      return skipIdx; // equals questions.length when nothing remains → complete
-    }
-  }
-
-  // Advance one step at a time, skipping invisible questions.
-  // Returns questions.length (out-of-bounds sentinel) when no visible question remains.
-  let next = currentIdx + 1;
-  while (next < questions.length) {
-    if (isQuestionVisible(questions[next], answers, questions)) break;
-    next++;
-  }
-  return next;  // may equal questions.length → caller treats as "complete"
-}
-
-/**
- * Find the previous index to navigate TO before currentIdx,
- * honouring gate-skip and conditional-skip rules.
- */
-function computePrevIdx(
-  currentIdx: number,
-  questions: Question[],
-  answers: Record<number, number[]>,
-): number {
-  let prev = currentIdx - 1;
-  while (prev > 0 && !isQuestionVisible(questions[prev], answers, questions)) {
-    prev--;
-  }
-  return Math.max(0, prev);
+  return { choices, numbers, na };
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -292,9 +209,10 @@ export function useQuestionnaire() {
       //    continues exactly where they left off, not back at Q1.
       // The "X / Y" counter uses visibleIdx (see below), so it always shows the
       // correct visible position regardless of hidden / gate-skipped questions.
+      const preGiven = givenAnswers(preAnswers, preNumerical, preNA);
       const firstUnanswered = qs.findIndex(
         (question) =>
-          isQuestionVisible(question, preAnswers, qs) &&
+          isQuestionVisible(question, preGiven, qs) &&
           !answeredQIds.has(question.id),
       );
       setCurrentIdx(firstUnanswered >= 0 ? firstUnanswered : 0);
@@ -315,12 +233,9 @@ export function useQuestionnaire() {
   const exitPath    = isCustom ? '/surveys' : '/dashboard';
   const q           = questions[currentIdx];
   const total       = questions.length;          // full list (for index math)
+  const given       = useMemo(() => givenAnswers(answers, numericalAnswers, naAnswers), [answers, numericalAnswers, naAnswers]);
   // isLast = true when there are no more visible questions after the current one
-  const isLast      = useMemo(() => {
-    if (currentIdx >= total - 1) return true;
-    const nextIdx = computeNextIdx(currentIdx, questions, answers);
-    return nextIdx >= total;
-  }, [currentIdx, questions, answers, total]);
+  const isLast      = useMemo(() => nextVisibleIdx(currentIdx, questions, given) >= total, [currentIdx, questions, given, total]);
   const selection   = q ? (answers[q.id]      || []) : [];
   const note        = q ? (notes[q.id]        || '') : '';
   const textAns        = q ? (textAnswers[q.id]      || '') : '';
@@ -334,8 +249,8 @@ export function useQuestionnaire() {
 
   // Only count VISIBLE questions (gate-passed + conditional-triggered) in progress
   const visibleQuestions = useMemo(
-    () => questions.filter(qq => isQuestionVisible(qq, answers, questions)),
-    [questions, answers],
+    () => questions.filter(qq => isQuestionVisible(qq, given, questions)),
+    [questions, given],
   );
   // Fix R5-M-01: count questions with a choice, text answer, numerical value, or N/A flag
   const answeredCount = visibleQuestions.filter((qItem) =>
@@ -643,7 +558,7 @@ export function useQuestionnaire() {
         router.push(`/results/${id}`);
       } else {
         // ── Gate / Conditional aware next-question navigation ──────────
-        const nextIdx = computeNextIdx(currentIdx, questions, answers);
+        const nextIdx = nextVisibleIdx(currentIdx, questions, given);
 
         // If no more visible questions remain, complete the attempt
         if (nextIdx >= questions.length) {
@@ -680,7 +595,7 @@ export function useQuestionnaire() {
   };
 
   const handlePrev = () => {
-    if (!isFirst) setCurrentIdx(computePrevIdx(currentIdx, questions, answers));
+    if (!isFirst) setCurrentIdx(prevVisibleIdx(currentIdx, questions, given));
   };
 
   const handleJumpTo = async (targetIdx: number) => {
@@ -691,7 +606,7 @@ export function useQuestionnaire() {
       const targetPhaseNum = griPhaseOf(targetQItem)?.num ?? 1;
       if (targetPhaseNum > unlockedUpToPhase) return;
       // Gate / conditional gate — block navigation to questions that are currently hidden
-      if (!isQuestionVisible(targetQItem, answers, questions)) return;
+      if (!isQuestionVisible(targetQItem, given, questions)) return;
     }
     if (q && (selection.length > 0 || note.trim() || textAns.trim() || numericalParsed !== null)) {
       try {
@@ -744,7 +659,7 @@ export function useQuestionnaire() {
     const flaggedIdxs: number[] = [];
     for (let i = 0; i < questions.length; i++) {
       const qItem = questions[i];
-      if (bookmarks[qItem.id] && isQuestionVisible(qItem, answers, questions)) {
+      if (bookmarks[qItem.id] && isQuestionVisible(qItem, given, questions)) {
         flaggedIdxs.push(i);
       }
     }
@@ -797,7 +712,7 @@ export function useQuestionnaire() {
     const out: ChapterInfo[] = [];
     const byName = new Map<string, ChapterInfo>();
     questions.forEach((qItem, i) => {
-      if (!isQuestionVisible(qItem, answers, questions)) return;
+      if (!isQuestionVisible(qItem, given, questions)) return;
       const key = qItem.category_name;
       let ch = byName.get(key);
       if (!ch) {
@@ -821,7 +736,7 @@ export function useQuestionnaire() {
       else if (ch.firstOpenIdx < 0) ch.firstOpenIdx = i;
     });
     return out;
-  }, [questions, answers, textAnswers, numericalAnswers, naAnswers, lang, isCustom]);
+  }, [questions, given, answers, textAnswers, numericalAnswers, naAnswers, lang, isCustom]);
 
   /** Leave the questionnaire (used by the "Exit Anyway" button in the error banner) */
   const leave = () => router.push(exitPath);

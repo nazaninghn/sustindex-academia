@@ -7,7 +7,7 @@
 
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { PHASES } from '@/lib/dashboard-data';
+import { PHASES, questionsShown } from '@/lib/dashboard-data';
 import type { ResultPoint } from '@/lib/dashboard-data';
 import { useInView } from './motion';
 import { Ic } from './icons';
@@ -131,7 +131,7 @@ const resultTip = (r: ResultPoint, lang: string) => (
     [lang === 'tr' ? 'Skor' : 'Score', `${r.score.toFixed(1)}%${r.grade ? ' · ' + r.grade : ''}`],
     [lang === 'tr' ? 'Tarih' : 'Completed', fmtFull(r.iso, lang)],
     ...(r.cycle ? [[lang === 'tr' ? 'Dönem' : 'Cycle', r.cycle] as [string, string]] : []),
-    [lang === 'tr' ? 'Cevap' : 'Answered', `${r.attempt.answered_count} / ${r.attempt.total_questions}`],
+    [lang === 'tr' ? 'Cevap' : 'Answered', `${r.attempt.answered_count} / ${questionsShown(r.attempt)}`],
   ]} />
 );
 

@@ -191,3 +191,12 @@ test('a phase completed earlier in a cycle but re-completed later is flagged sup
   assert.equal(q2.phases[0].superseded, false);
   assert.equal(q2.phases[0].status, 'completed');
 });
+
+test('progress counts the questions the user was shown, the overall score weighs all of them', () => {
+  const model = buildModel([
+    done(GOV, 60, ['1', '10'], { answered_count: 7, shown_questions: 7, total_questions: 10 }),
+    done(ENV, 90, ['1', '11'], { answered_count: 20, shown_questions: 20, total_questions: 30 }),
+  ], []);
+  assert.deepEqual(model.phases.slice(0, 2).map((p) => [p.answered, p.total, p.pct]), [[7, 7, 100], [20, 20, 100]]);
+  assert.equal(model.overall.score, (60 * 10 + 90 * 30) / 40);
+});

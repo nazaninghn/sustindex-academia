@@ -8,6 +8,7 @@ from .models import (
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
 )
 from .phases import is_custom_survey
+from .visibility import shown_question_ids
 
 
 # ── Fix M-2: LocalisedRepresentationMixin ──────────────────────────────────
@@ -409,6 +410,41 @@ class AttemptBreakdownMixin:
         setattr(self, cache_attr, result)
         return result
 
+    def _answer_counts(self, obj) -> tuple:
+        """(answered, shown): the questions this respondent was shown, and how many
+        of them have an answer (or are marked N/A)."""
+        counts = self.__dict__.setdefault('_cached_answer_counts', {})
+        if obj.pk not in counts:
+            answers = list(obj.answers.all())   # prefetched by the viewset
+            if obj.survey_id:
+                sector = obj.selected_sector or ''
+                questions = [q for q in self._active_questions(obj.survey_id) if q.sector in ('', sector)]
+                shown = shown_question_ids(questions, answers)
+            else:   # the survey was deleted: only the answers are left
+                shown = {a.question_id for a in answers}
+            counts[obj.pk] = (sum(1 for a in answers if a.question_id in shown), len(shown))
+        return counts[obj.pk]
+
+    def _active_questions(self, survey_id) -> list:
+        """Loaded once per survey: a list holds many attempts of the same few surveys."""
+        surveys = self.__dict__.setdefault('_cached_questions', {})
+        if survey_id not in surveys:
+            surveys[survey_id] = list(
+                Question.objects.filter(survey_id=survey_id, is_active=True).only(
+                    'sector', 'criterion_code', 'layer', 'is_gate',
+                    'conditional_on_question', 'conditional_on_min_score',
+                )
+            )
+        return surveys[survey_id]
+
+    def get_answered_count(self, obj):
+        return self._answer_counts(obj)[0]
+
+    def get_shown_questions(self, obj):
+        """Follow-ups that did not apply and criteria closed by their gate question
+        are left out; `total_questions` counts them too."""
+        return self._answer_counts(obj)[1]
+
     def _category_label(self, cat: dict) -> str:
         """Name of a breakdown category in the request's language (English by
         default).  `key` stays the untranslated name, for matching."""
@@ -552,6 +588,7 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
     pillar_scores = serializers.SerializerMethodField()
     maturity = serializers.SerializerMethodField()
     answered_count = serializers.SerializerMethodField()
+    shown_questions = serializers.SerializerMethodField()
     total_questions = serializers.SerializerMethodField()
 
     class Meta:
@@ -562,7 +599,7 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
             'session', 'session_name', 'started_at', 'completed_at',
             'is_completed', 'total_score', 'overall_grade',
             'selected_sector', 'cycle_name', 'bookmarked_questions',
-            'pillar_scores', 'maturity', 'answered_count', 'total_questions',
+            'pillar_scores', 'maturity', 'answered_count', 'shown_questions', 'total_questions',
             'answers', 'recommendations', 'category_scores',
         ]
 
@@ -650,11 +687,6 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
             'narrative': maturity_narrative(score, language, esg),
         }
 
-    def get_answered_count(self, obj):
-        # Fix #8: use len() so the prefetch_related cache is hit instead of
-        # issuing a separate COUNT query for every attempt.
-        return len(obj.answers.all())
-
     def get_total_questions(self, obj):
         # Fix R4-H-01: use the prefetch cache from survey__categories / questions
         # instead of issuing a fresh .count() query for every attempt in the list.
@@ -708,6 +740,7 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, SurveyNamesMixin
     total_score      = serializers.SerializerMethodField()
     overall_grade    = serializers.SerializerMethodField()
     answered_count   = serializers.SerializerMethodField()
+    shown_questions  = serializers.SerializerMethodField()
     total_questions  = serializers.SerializerMethodField()
     # Count + details of flagged/bookmarked questions for history & dashboard
     bookmarked_count           = serializers.SerializerMethodField()
@@ -721,7 +754,7 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, SurveyNamesMixin
             'session', 'session_name', 'started_at', 'completed_at',
             'is_completed', 'total_score', 'overall_grade',
             'selected_sector', 'cycle_name',
-            'answered_count', 'total_questions',
+            'answered_count', 'shown_questions', 'total_questions',
             'bookmarked_count', 'bookmarked_question_details',
             'category_scores',
         ]
@@ -769,10 +802,6 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, SurveyNamesMixin
 
     def get_category_scores(self, obj):
         return [{**cat, 'name': self._category_label(cat)} for cat in self._breakdown(obj)['categories']]
-
-    def get_answered_count(self, obj):
-        """How many questions have been answered (or marked N/A) in this attempt."""
-        return obj.answers.count()
 
     def get_total_questions(self, obj):
         """Effective question count for this attempt's survey (sector-aware)."""

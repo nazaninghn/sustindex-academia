@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import DocumentCard from '@/components/DocumentCard';
 import { attemptAPI } from '@/lib/api';
-import { indexStatus, mergeRecommendations } from '@/lib/combined-report';
+import { indexStatus, mergeRecommendations, shortList } from '@/lib/combined-report';
 import { PHASES, phaseOf } from '@/lib/dashboard-data';
 import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
 import type { IndexRow } from '@/lib/gri-content-index';
@@ -45,6 +45,7 @@ interface FullAttempt {
   answers: AttemptAnswer[];
   maturity?: Maturity;
   answered_count?: number;
+  shown_questions?: number;   // missing from an older backend
   total_questions?: number;
 }
 
@@ -275,7 +276,7 @@ export default function CombinedReportPage() {
     );
 
   const totalQsAnswered = attempts.reduce((s, p) => s + (p.answered_count ?? 0), 0);
-  const totalQs         = attempts.reduce((s, p) => s + (p.total_questions ?? 0), 0);
+  const totalQs         = attempts.reduce((s, p) => s + (p.shown_questions ?? p.total_questions ?? 0), 0);
 
   /* Pillar label/color helpers */
   const pillarLabel = (k: string) => ({
@@ -445,11 +446,7 @@ export default function CombinedReportPage() {
               : null;
 
             return (
-              <div key={num} style={{
-                display: 'grid',
-                gridTemplateColumns: '40px 1fr 90px 52px 110px',
-                gap: 16, alignItems: 'center',
-                padding: '18px 24px',
+              <div key={num} className="rp-row rp-phase" style={{
                 borderBottom: i < phaseTotal - 1 ? '1px solid var(--line)' : 'none',
                 opacity: attempt ? 1 : 0.42,
               }}>
@@ -491,7 +488,7 @@ export default function CombinedReportPage() {
                   {attempt ? (
                     <>
                       <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--ink-3)' }}>
-                        {attempt.answered_count ?? '?'}/{attempt.total_questions ?? '?'} {lang === 'tr' ? 'soru' : 'qs'}
+                        {attempt.answered_count ?? '?'}/{attempt.shown_questions ?? attempt.total_questions ?? '?'} {lang === 'tr' ? 'soru' : 'qs'}
                       </div>
                       {completedDate && (
                         <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', marginTop: 2 }}>
@@ -578,7 +575,7 @@ export default function CombinedReportPage() {
             TABS
             ══════════════════════════════════════════════════════ */}
         <div role="tablist" aria-label={lang === 'tr' ? 'Rapor sekmeleri' : 'Report tabs'}
-          className="no-print" style={{
+          className="no-print rp-tabs" style={{
             display: 'flex', gap: 0, marginTop: 30, borderBottom: '1px solid var(--line)',
           }}>
           {([
@@ -625,12 +622,8 @@ export default function CombinedReportPage() {
                 const color = scoreColor(pct);
                 const label = scoreLabel(pct, lang);
                 return (
-                  <div key={`${cat.id}-${i}`} style={{
-                    padding: '15px 24px',
+                  <div key={`${cat.id}-${i}`} className="rp-row rp-cat-all" style={{
                     borderBottom: i < allCategories.length - 1 ? '1px solid var(--line)' : 'none',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 130px 90px 56px 80px',
-                    gap: 12, alignItems: 'center',
                   }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: 12.5, marginBottom: 7, color: 'var(--ink)' }}>
@@ -768,7 +761,7 @@ export default function CombinedReportPage() {
                                                          (lang === 'tr' ? 'Düşük'  : 'Low')}
                             </span>
                             <span style={{ fontSize: 10, color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                              {r.categories.length > 3 ? `${r.categories.slice(0, 3).join(' · ')} +${r.categories.length - 3}` : r.categories.join(' · ')}
+                              {shortList(r.categories)}
                             </span>
                             {r.gri_standard && (
                               <span style={{
@@ -851,7 +844,7 @@ export default function CombinedReportPage() {
                   }}>
                     {lang === 'tr' ? 'Uygulama Yol Haritası' : 'Implementation Roadmap'}
                   </span>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+                  <div className="rp-timeline">
                     {[
                       { days: 90,  label: lang === 'tr' ? '0–90 Gün'   : '0–90 Days',  sub: lang === 'tr' ? 'Hızlı kazanımlar' : 'Quick wins'   },
                       { days: 180, label: lang === 'tr' ? '90–180 Gün' : '90–180 Days', sub: lang === 'tr' ? 'Orta vadeli'      : 'Mid-term'     },
@@ -1036,7 +1029,7 @@ export default function CombinedReportPage() {
                   </div>
 
                   {/* Disclosure rows */}
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <table className="rp-index" style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--line)' }}>
                         {[
