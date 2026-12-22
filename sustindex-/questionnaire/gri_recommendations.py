@@ -3,7 +3,8 @@ GRI-specific recommendation engine.
 
 Maps (category_type, score_band) → list of actionable recommendations.
 Each recommendation includes title, description, GRI standard reference,
-effort level, and a quick-win action.
+effort level, and a quick-win action, with the texts in English and Turkish
+(`*_tr`).
 
 Called from QuestionnaireAttempt.get_recommendations().
 """
@@ -93,6 +94,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'High',
                 'quick_win': 'Draft a one-page board sustainability mandate within 30 days and present to the audit committee.',
+                'title_tr': 'Yönetim Kurulu Düzeyinde Sürdürülebilirlik Yönetişimi Kurun',
+                'description_tr': 'Yönetim kurulu düzeyinde resmi bir sürdürülebilirlik gözetimi bulunmuyor. Görev tanımı ve raporlama hatları net olan bir sürdürülebilirlik komitesi kurun veya üst yönetimden bir ESG sponsoru atayın.',
+                'quick_win_tr': '30 gün içinde yönetim kurulu için bir sayfalık sürdürülebilirlik görev tanımı hazırlayıp denetim komitesine sunun.',
             },
             {
                 'title': 'Define Materiality & Stakeholder Engagement Process',
@@ -101,6 +105,9 @@ _RECS = {
                 'timeline_days': 120,
                 'effort': 'Medium',
                 'quick_win': 'Map top 10 stakeholder groups and schedule consultation sessions within 45 days.',
+                'title_tr': 'Önemlilik ve Paydaş Katılımı Sürecini Tanımlayın',
+                'description_tr': 'Resmi bir çift önemlilik değerlendirmesi yapılmamış. Bu değerlendirme olmadan ESG raporlaması güvenilirlikten ve stratejik yönden yoksun kalır.',
+                'quick_win_tr': 'En önemli 10 paydaş grubunu haritalandırın ve 45 gün içinde görüşme oturumları planlayın.',
             },
         ],
         'initial': [
@@ -111,6 +118,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Medium',
                 'quick_win': 'Set 3 headline ESG KPIs this quarter; assign an owner to each.',
+                'title_tr': "ESG Stratejisini Ölçülebilir KPI'larla Resmileştirin",
+                'description_tr': 'Sürdürülebilirlik taahhütleri gayriresmi olarak var, ancak yazılı hedefleri ve sorumluları yok. GRI Evrensel Standartları ile uyumlu SMART hedefler içeren 3 yıllık bir ESG yol haritası geliştirin.',
+                'quick_win_tr': "Bu çeyrekte 3 ana ESG KPI'ı belirleyin ve her birine bir sorumlu atayın.",
             },
             {
                 'title': 'Implement Anti-Corruption & Ethics Framework',
@@ -119,6 +129,9 @@ _RECS = {
                 'timeline_days': 60,
                 'effort': 'Medium',
                 'quick_win': 'Publish a code of conduct on the company website within 30 days.',
+                'title_tr': 'Yolsuzlukla Mücadele ve Etik Çerçevesini Uygulayın',
+                'description_tr': 'Rüşvetle mücadele ve vergi şeffaflığı puanları düşük. Resmi bir davranış kuralları belgesi, üçüncü taraf durum tespiti prosedürü ve ihbar kanalı oluşturun.',
+                'quick_win_tr': 'Davranış kurallarını 30 gün içinde şirketin web sitesinde yayımlayın.',
             },
         ],
         'developing': [
@@ -129,6 +142,9 @@ _RECS = {
                 'timeline_days': 180,
                 'effort': 'High',
                 'quick_win': 'Commission a CSRD gap analysis from an external auditor in 60 days.',
+                'title_tr': 'Sürdürülebilirlik Raporlamasının Uyumunu Güçlendirin (CSRD / TCFD)',
+                'description_tr': "Yönetişim açıklamaları kısmen tamamlanmış. Raporlamayı CSRD'nin çift önemlilik gereklilikleri ve TCFD iklim riski çerçevesiyle uyumlu hale getirin.",
+                'quick_win_tr': '60 gün içinde bir dış denetçiye CSRD boşluk analizi yaptırın.',
             },
             {
                 'title': 'Integrate ESG into Executive Compensation',
@@ -137,6 +153,9 @@ _RECS = {
                 'timeline_days': 120,
                 'effort': 'Medium',
                 'quick_win': 'Include an ESG metric in the next annual performance review cycle.',
+                'title_tr': "ESG'yi Üst Yönetim Ücretlendirmesine Dahil Edin",
+                'description_tr': 'Hesap verebilirliği güçlendirmek için üst yönetimin değişken ücretinin bir bölümünü doğrulanmış ESG performans hedeflerine bağlayın.',
+                'quick_win_tr': 'Bir sonraki yıllık performans değerlendirme döngüsüne bir ESG ölçütü ekleyin.',
             },
         ],
         'good': [
@@ -147,6 +166,9 @@ _RECS = {
                 'timeline_days': 180,
                 'effort': 'High',
                 'quick_win': 'Issue an RFP for ESG assurance services this quarter.',
+                'title_tr': 'ESG Açıklamaları İçin Üçüncü Taraf Güvencesi Alın',
+                'description_tr': 'Güçlü yönetişim temelleri mevcut. Yatırımcı güvenini artırmak için temel ESG metriklerinde akredite bir güvence sağlayıcısından sınırlı veya makul güvence alın.',
+                'quick_win_tr': 'Bu çeyrekte ESG güvence hizmetleri için teklif çağrısı (RFP) yayımlayın.',
             },
         ],
         'excellent': [
@@ -157,6 +179,9 @@ _RECS = {
                 'timeline_days': 365,
                 'effort': 'High',
                 'quick_win': 'Map your existing disclosures to the six capitals of the Integrated Reporting Framework.',
+                'title_tr': 'Entegre Düşünceyi Kurumsallaştırın (Entegre Raporlama Çerçevesi)',
+                'description_tr': 'Yönetişim olgunluğunuz lider düzeyde. Finansal ve finansal olmayan değer yaratımını birbirine bağlayan, IIRC/VRF ilkeleriyle uyumlu bir Entegre Rapor yayımlamayı değerlendirin.',
+                'quick_win_tr': "Mevcut açıklamalarınızı Entegre Raporlama Çerçevesi'ndeki altı sermaye öğesiyle eşleştirin.",
             },
         ],
     },
@@ -170,6 +195,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Medium',
                 'quick_win': 'Collect 12 months of utility bills and fuel purchase data; engage an energy auditor.',
+                'title_tr': 'Sera Gazı Envanteri Oluşturun (Kapsam 1 ve 2)',
+                'description_tr': "Sera gazı emisyonları için bir başlangıç değeri bulunmuyor. Ölçüm olmadan iklim riskini yönetemez ve yeni düzenleyici gereklilikleri karşılayamazsınız. GHG Protocol'ü kullanarak Kapsam 1 ve 2 envanteriyle başlayın.",
+                'quick_win_tr': 'Son 12 ayın elektrik, doğal gaz ve benzeri faturaları ile yakıt alım verilerini toplayın; bir enerji etüdü uzmanıyla çalışın.',
             },
             {
                 'title': 'Develop Energy Management Plan',
@@ -178,6 +206,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Medium',
                 'quick_win': 'Install sub-metering on the 3 highest energy-use assets within 60 days.',
+                'title_tr': 'Enerji Yönetim Planı Geliştirin',
+                'description_tr': 'Enerji verileri izlenmiyor. En büyük 5 tüketim kaynağını belirlemek için ISO 50001 ile uyumlu bir enerji etüdü yapın ve bir azaltım hedefi belirleyin.',
+                'quick_win_tr': '60 gün içinde en çok enerji tüketen 3 varlığa alt sayaç takın.',
             },
         ],
         'initial': [
@@ -188,6 +219,9 @@ _RECS = {
                 'timeline_days': 120,
                 'effort': 'High',
                 'quick_win': 'Complete a Scope 3 screening assessment using the GHG Protocol Scope 3 Evaluator tool.',
+                'title_tr': "Sera Gazı Envanterini Kapsam 3'e Genişletin",
+                'description_tr': 'Kapsam 1 ve 2 kısmen izleniyor. İklim ayak izinin tamamını görmek için önemli Kapsam 3 kategorilerini (özellikle satın alınan mallar, iş seyahatleri ve atık) haritalandırın.',
+                'quick_win_tr': 'GHG Protocol Scope 3 Evaluator aracıyla bir Kapsam 3 ön değerlendirmesi yapın.',
             },
             {
                 'title': 'Implement Water & Waste Tracking',
@@ -196,6 +230,9 @@ _RECS = {
                 'timeline_days': 60,
                 'effort': 'Low',
                 'quick_win': 'Audit current waste disposal contracts to determine landfill vs recycling split.',
+                'title_tr': 'Su ve Atık Takibini Uygulamaya Alın',
+                'description_tr': 'Su tüketimi ve atıkların geri kazanıma yönlendirilme oranları sistematik olarak ölçülmüyor. Sayaçla ölçüm ve aylık raporlama kurun.',
+                'quick_win_tr': 'Mevcut atık bertaraf sözleşmelerini inceleyerek düzenli depolama ve geri dönüşüm paylarını belirleyin.',
             },
         ],
         'developing': [
@@ -206,6 +243,9 @@ _RECS = {
                 'timeline_days': 180,
                 'effort': 'High',
                 'quick_win': 'Register on the SBTi website and assign an internal climate lead.',
+                'title_tr': 'Bilim Temelli Hedefler Belirleyin (SBTi)',
+                'description_tr': 'Çevresel performans izleniyor, ancak hedefler bilimsel temele dayanmıyor. SBTi taahhüt mektubunu sunun ve 1,5°C ile uyumlu bir karbonsuzlaşma yol haritası geliştirin.',
+                'quick_win_tr': 'SBTi web sitesinde kayıt oluşturun ve kurum içinde bir iklim sorumlusu atayın.',
             },
             {
                 'title': 'Assess Biodiversity & Nature Impact',
@@ -214,6 +254,9 @@ _RECS = {
                 'timeline_days': 180,
                 'effort': 'Medium',
                 'quick_win': 'Use the ENCORE tool to screen operational sites for nature dependency.',
+                'title_tr': 'Biyoçeşitlilik ve Doğa Etkisini Değerlendirin',
+                'description_tr': 'İklim metrikleri gelişiyor, ancak doğayla ilgili riskler (TNFD) ele alınmıyor. Başlıca faaliyet sahaları için bir biyoçeşitlilik etki taraması yapın.',
+                'quick_win_tr': 'Faaliyet sahalarının doğaya bağımlılığını ENCORE aracıyla tarayın.',
             },
         ],
         'good': [
@@ -224,6 +267,9 @@ _RECS = {
                 'timeline_days': 270,
                 'effort': 'High',
                 'quick_win': 'Map top 3 material streams and assess circularity opportunities.',
+                'title_tr': 'Döngüsel Ekonomi Yol Haritası Geliştirin',
+                'description_tr': 'Güçlü çevresel metrikler mevcut. Döngüsel ekonomi ilkelerine geçin: sökülebilir tasarım, genişletilmiş üretici sorumluluğu ve kapalı döngü malzeme akışları.',
+                'quick_win_tr': 'En büyük 3 malzeme akışını haritalandırın ve döngüsellik fırsatlarını değerlendirin.',
             },
         ],
         'excellent': [
@@ -234,6 +280,9 @@ _RECS = {
                 'timeline_days': 365,
                 'effort': 'High',
                 'quick_win': 'Publish your net-zero roadmap with verified milestones.',
+                'title_tr': 'Net Sıfır ve Doğa Pozitif Taahhütlerini Hayata Geçirin',
+                'description_tr': "Çevresel liderliğiniz doğrulandı. Ara hedefler içeren bir net sıfır taahhüdünü resmileştirin; iklim ve doğa konusunda kapsamlı şeffaflık için TCFD ve TNFD'ye göre açıklama yapın.",
+                'quick_win_tr': 'Doğrulanmış kilometre taşları içeren net sıfır yol haritanızı yayımlayın.',
             },
         ],
     },
@@ -247,6 +296,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'High',
                 'quick_win': 'Conduct a baseline H&S risk assessment across all operational sites within 45 days.',
+                'title_tr': 'İş Sağlığı ve Güvenliği Yönetim Sistemi Kurun',
+                'description_tr': 'İSG verileri yok veya eksik. ISO 45001 ile uyumlu bir güvenlik yönetim sistemi kurun; kayıp zamanlı kaza sıklık oranını (LTIFR) ve ramak kala olayları izlemeye başlayın.',
+                'quick_win_tr': '45 gün içinde tüm faaliyet sahalarında bir başlangıç İSG risk değerlendirmesi yapın.',
             },
             {
                 'title': 'Establish Human Rights Due Diligence Process',
@@ -255,6 +307,9 @@ _RECS = {
                 'timeline_days': 120,
                 'effort': 'Medium',
                 'quick_win': 'Map tier-1 suppliers by country and flag high human rights risk jurisdictions.',
+                'title_tr': 'İnsan Hakları Durum Tespiti Süreci Oluşturun',
+                'description_tr': 'Resmi bir insan hakları risk değerlendirmesi yok. Kendi faaliyetlerinizi ve Tier 1 tedarikçileri kapsayan, UNGP ile uyumlu bir insan hakları durum tespiti süreci benimseyin.',
+                'quick_win_tr': 'Tier 1 tedarikçileri ülkelere göre haritalandırın ve insan hakları riski yüksek ülkeleri işaretleyin.',
             },
         ],
         'initial': [
@@ -265,6 +320,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Medium',
                 'quick_win': 'Commission a gender pay gap analysis and publish the findings.',
+                'title_tr': 'Yaşam Ücreti Taahhüdü Yayımlayın',
+                'description_tr': 'Ücret politikaları yaşam ücreti ölçütlerini dikkate almıyor. Bir ücret eşitliği analizi yapın ve cinsiyete dayalı ücret farkını belirli bir takvim içinde kapatmayı taahhüt edin.',
+                'quick_win_tr': 'Cinsiyete dayalı ücret farkı analizi yaptırın ve bulguları yayımlayın.',
             },
             {
                 'title': 'Formalise Employee Training & Development Programmes',
@@ -273,6 +331,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Low',
                 'quick_win': 'Introduce a learning management system (LMS) and track completion rates.',
+                'title_tr': 'Çalışan Eğitim ve Gelişim Programlarını Resmileştirin',
+                'description_tr': 'Eğitim saatleri ve kariyer gelişimi metrikleri izlenmiyor. Çalışan başına asgari yıllık eğitim saati belirleyin ve bunu yedekleme planlamasıyla ilişkilendirin.',
+                'quick_win_tr': 'Bir öğrenme yönetim sistemi (LMS) devreye alın ve tamamlama oranlarını izleyin.',
             },
         ],
         'developing': [
@@ -283,6 +344,9 @@ _RECS = {
                 'timeline_days': 180,
                 'effort': 'High',
                 'quick_win': 'Require all tier-1 suppliers to complete a self-assessment questionnaire this year.',
+                'title_tr': 'Tedarik Zinciri Sosyal Denetim Programını Geliştirin',
+                'description_tr': 'Kendi faaliyetlerinizdeki sosyal performans gelişiyor. Tanınmış bir denetim standardı (SMETA, SA8000 veya BSCI) kullanarak durum tespiti programını Tier 2 tedarikçilere genişletin.',
+                'quick_win_tr': 'Bu yıl tüm Tier 1 tedarikçilerin bir öz değerlendirme anketi doldurmasını zorunlu kılın.',
             },
             {
                 'title': 'Strengthen Community Investment Strategy',
@@ -291,6 +355,9 @@ _RECS = {
                 'timeline_days': 120,
                 'effort': 'Medium',
                 'quick_win': 'Map the 5 most material community stakeholder groups within 30 days.',
+                'title_tr': 'Toplumsal Yatırım Stratejisini Güçlendirin',
+                'description_tr': "Yerel topluluklarla etkileşim plansız yürüyor. Ayrılmış bütçesi, sonuç KPI'ları ve şikâyet mekanizması olan yapılandırılmış bir toplumsal yatırım stratejisi tanımlayın.",
+                'quick_win_tr': '30 gün içinde topluluktaki en önemli 5 paydaş grubunu haritalandırın.',
             },
         ],
         'good': [
@@ -301,6 +368,9 @@ _RECS = {
                 'timeline_days': 120,
                 'effort': 'Medium',
                 'quick_win': 'Publish current demographic data and set 3-year representation targets.',
+                'title_tr': 'Çeşitlilik, Eşitlik ve Kapsayıcılık Hedefleri Belirleyin',
+                'description_tr': 'Sosyal performans güçlü. Yönetim kurulu ve üst yönetim düzeyinde cinsiyet, etnik köken ve engelli temsilini kapsayan DEI hedeflerini resmileştirin.',
+                'quick_win_tr': 'Mevcut demografik verileri yayımlayın ve 3 yıllık temsil hedefleri belirleyin.',
             },
         ],
         'excellent': [
@@ -311,6 +381,9 @@ _RECS = {
                 'timeline_days': 270,
                 'effort': 'High',
                 'quick_win': 'Commission a social value assessment (SROI) for the flagship community programme.',
+                'title_tr': 'BM Sürdürülebilir Kalkınma Amaçları ve Sosyal Değer Raporlamasına Göre Kıyaslama Yapın',
+                'description_tr': 'Sosyal liderliğiniz doğrulandı. Yarattığınız sosyal değeri SROI metodolojisiyle ölçün; yatırımcı ve bağışçı raporlaması için tüm programları doğrudan Sürdürülebilir Kalkınma Amaçları ile eşleştirin.',
+                'quick_win_tr': 'Öncü toplum programınız için bir sosyal değer değerlendirmesi (SROI) yaptırın.',
             },
         ],
     },
@@ -324,6 +397,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Medium',
                 'quick_win': 'Map all required sector KPIs and assign a data owner per metric within 30 days.',
+                'title_tr': 'ESG Veri Altyapısı Kurun',
+                'description_tr': 'Sektöre özgü ESG verileri sistematik olarak toplanmıyor. Bu iş için bir ESG veri yönetim sistemi kurun ve her metriğe bir sorumlu atayın.',
+                'quick_win_tr': "30 gün içinde gerekli tüm sektör KPI'larını haritalandırın ve her metriğe bir veri sorumlusu atayın.",
             },
         ],
         'initial': [
@@ -334,6 +410,9 @@ _RECS = {
                 'timeline_days': 90,
                 'effort': 'Medium',
                 'quick_win': 'Review the relevant GRI Sector Standard and identify the top 5 material topics.',
+                'title_tr': 'Sektöre Özgü Sürdürülebilirlik Hedefleri Geliştirin',
+                'description_tr': 'Genel ESG hedefleri sektörünüzün önemli risklerini yansıtmıyor. Sektördeki benzer şirketlerle kıyaslama yapın ve sektöre özgü en az 3 KPI tanımlayın.',
+                'quick_win_tr': 'İlgili GRI Sektör Standardını inceleyin ve en önemli 5 konuyu belirleyin.',
             },
         ],
         'developing': [
@@ -344,6 +423,9 @@ _RECS = {
                 'timeline_days': 180,
                 'effort': 'Low',
                 'quick_win': 'Identify and attend 2 sector sustainability forums this year.',
+                'title_tr': 'Sektör Birliklerine Katılın ve Benzer Şirketlerle Kıyaslama Yapın',
+                'description_tr': 'Sektör performansı gelişiyor. Kıyaslama verilerine ve ortak hedeflere erişmek için bir sektör sürdürülebilirlik koalisyonuna (ör. sektöre özgü CEO grupları) katılın.',
+                'quick_win_tr': 'Bu yıl 2 sektörel sürdürülebilirlik forumu belirleyip katılın.',
             },
         ],
         'good': [
@@ -354,6 +436,9 @@ _RECS = {
                 'timeline_days': 270,
                 'effort': 'Medium',
                 'quick_win': 'Complete the EcoVadis self-assessment this quarter.',
+                'title_tr': 'Sektöre Özgü Sertifika veya Derecelendirme Alın',
+                'description_tr': 'Güçlü bir sektör performansı mevcut. İlerlemenizi dışarıdan doğrulatmak için sektörde tanınan bir sürdürülebilirlik sertifikası veya derecelendirmesi (ör. EcoVadis, MSCI ESG, CDP) alın.',
+                'quick_win_tr': 'EcoVadis öz değerlendirmesini bu çeyrekte tamamlayın.',
             },
         ],
         'excellent': [
@@ -364,6 +449,9 @@ _RECS = {
                 'timeline_days': 365,
                 'effort': 'Low',
                 'quick_win': 'Publish a sector sustainability best-practice case study.',
+                'title_tr': 'Sektör Dönüşümüne Öncülük Edin',
+                'description_tr': 'Sektörünüzdeki ESG performansınız lider düzeyde. Sektörün standart belirleme gruplarında aktif rol alın ve en iyi uygulamaları vaka çalışmaları yayımlayarak paylaşın.',
+                'quick_win_tr': 'Sektörünüzdeki en iyi sürdürülebilirlik uygulamasına dair bir vaka çalışması yayımlayın.',
             },
         ],
     },
@@ -388,11 +476,14 @@ def _priority(pct: float) -> str:
     return 'Low'
 
 
-def get_recommendations_for_category(name: str, pct: float) -> list:
+def get_recommendations_for_category(name: str, pct: float, lang: str = 'en') -> list:
     """
     Return a list of recommendation dicts for the given category name and
     percentage score. Returns at most 2 recommendations per category to keep
     the report concise.
+
+    Texts are in `lang` ('tr' or 'en').  `title_tr` and `title_en` are always
+    included, so an action saved in one language is recognised in the other.
     """
     cat_type = _cat_type(name)
     # Fix #2: if cat_type somehow falls outside the known set, log a warning
@@ -404,15 +495,18 @@ def get_recommendations_for_category(name: str, pct: float) -> list:
         )
     band = _band(pct)
     pool = _RECS.get(cat_type, _RECS['general']).get(band, [])
+    suffix = '_tr' if lang == 'tr' else ''
     recs = []
     for r in pool[:2]:
         recs.append({
             'category':      name,
             'priority':      _priority(pct),
             'gri_standard':  r.get('gri_standard', ''),
-            'title':         r['title'],
-            'description':   r['description'],
-            'quick_win':     r.get('quick_win', ''),
+            'title':         r['title' + suffix],
+            'title_tr':      r['title_tr'],
+            'title_en':      r['title'],
+            'description':   r['description' + suffix],
+            'quick_win':     r['quick_win' + suffix],
             'timeline_days': r.get('timeline_days', 90),
             'effort':        r.get('effort', 'Medium'),
             'score_pct':     round(pct),

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AppNav from '@/components/AppNav';
@@ -126,11 +126,6 @@ export default function ResultsPage() {
   const { lang, t } = useLang();
   const { user, isLoading: authLoading } = useAuth();
 
-  // Fix #27: keep a ref so async callbacks always read the latest lang
-  // without re-running the fetch effect on every language change.
-  const langRef = useRef(lang);
-  useEffect(() => { langRef.current = lang; }, [lang]);
-
   const [attempt,    setAttempt]    = useState<Attempt | null>(null);
   const [loading,    setLoading]    = useState(true);
   const [fetchError, setFetchError] = useState('');
@@ -158,15 +153,15 @@ export default function ResultsPage() {
         // Fix EH-4: differentiate HTTP error codes so the user knows what went wrong.
         const httpStatus = (err as { response?: { status?: number } })?.response?.status;
         if (httpStatus === 403) {
-          setFetchError(langRef.current === 'tr'
+          setFetchError(lang === 'tr'
             ? 'Bu değerlendirmeye erişim yetkiniz yok.'
             : "You don't have access to this assessment.");
         } else if (httpStatus === 404) {
-          setFetchError(langRef.current === 'tr'
+          setFetchError(lang === 'tr'
             ? 'Değerlendirme bulunamadı.'
             : 'Assessment not found.');
         } else {
-          setFetchError(langRef.current === 'tr'
+          setFetchError(lang === 'tr'
             ? 'Sonuçlar yüklenemedi. Bağlantınızı kontrol edin.'
             : 'Failed to load results. Check your connection.');
         }
@@ -175,8 +170,7 @@ export default function ResultsPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, id]);
+  }, [user, id, lang]);   // category names, recommendations and the summary come in the UI language
 
   useEffect(() => {
     if (!loading && attempt && !attempt.is_completed) {

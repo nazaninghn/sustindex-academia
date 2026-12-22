@@ -231,7 +231,7 @@ export default function DashboardPage() {
       setDetailsState(ok === rs.length ? 'done' : ok > 0 ? 'partial' : 'error');
     });
     return () => { cancelled = true; };
-  }, [latestKey]);
+  }, [latestKey, lang]);   // category names and recommendations come in the UI language
 
   const names = useMemo<NameMap>(() => {
     const out: NameMap = {};

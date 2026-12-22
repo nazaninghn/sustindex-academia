@@ -10,7 +10,7 @@ import AppNav from '@/components/AppNav';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { actionTaskAPI, type ActionTask } from '@/lib/api';
-import { priorityColor } from '@/lib/utils';
+import { levelLabel, priorityColor } from '@/lib/utils';
 
 /* ─── Status helpers ─────────────────────────────────── */
 const STATUS_ORDER: ActionTask['status'][] = ['todo', 'in_progress', 'done', 'wont_do'];
@@ -232,7 +232,7 @@ export default function ActionPlanPage() {
                       )}
                       {task.priority && (
                         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: priorityColor(task.priority), letterSpacing: '0.08em' }}>
-                          {task.priority}
+                          {levelLabel(task.priority, lang)}
                         </span>
                       )}
                       {task.due_date && (

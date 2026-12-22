@@ -581,13 +581,14 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
             return []
         from .gri_recommendations import get_recommendations_for_category
         breakdown = self._breakdown(obj)
+        language = self._get_lang(self.context.get('request')) or 'en'
         recs = []
         for cat in breakdown.get('categories', []):
             if cat['percentage'] < 80:
                 # Rules are picked by the untranslated name; only the label is translated.
                 label = self._category_label(cat)
                 recs.extend({**rec, 'category': label}
-                            for rec in get_recommendations_for_category(cat['name'], cat['percentage']))
+                            for rec in get_recommendations_for_category(cat['name'], cat['percentage'], language))
         priority_order = {'High': 0, 'Medium': 1, 'Low': 2}
         recs.sort(key=lambda r: (
             priority_order.get(r.get('priority', 'Low'), 2),

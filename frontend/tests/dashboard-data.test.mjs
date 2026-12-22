@@ -2,7 +2,7 @@
 // the app itself never fabricates data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildModel, cyclesOf, hasTrend, bandOf, phaseOf, rankCategories, categoriesOf, categoryAvailable, bandCounts, strongest, weakest } from '../lib/dashboard-data.ts';
+import { buildModel, cyclesOf, hasTrend, inActionPlan, bandOf, phaseOf, rankCategories, categoriesOf, categoryAvailable, bandCounts, strongest, weakest } from '../lib/dashboard-data.ts';
 
 let id = 0;
 const surveyIds = new Map();                      // same survey name => same survey id (like the real data)
@@ -41,6 +41,13 @@ test('overall score is weighted by the number of questions, like the combined re
   ]);
   assert.equal(Math.round(m.overall.score), 72);
   assert.equal(m.overall.phases, 5);
+});
+
+test('a recommendation is recognised in the action plan in either language', () => {
+  const rec = { title: 'Enerji Planı', title_tr: 'Enerji Planı', title_en: 'Energy Plan', attemptId: 7 };
+  assert.ok(inActionPlan(rec, [{ title: 'Energy Plan', attempt: 7 }]));
+  assert.ok(inActionPlan(rec, [{ title: 'Enerji Planı', attempt: 7 }]));
+  assert.ok(!inActionPlan(rec, [{ title: 'Energy Plan', attempt: 8 }, { title: 'Other', attempt: 7 }]));
 });
 
 test('phases unlock sequentially inside the active cycle (Surveys-page rule)', () => {

@@ -8,10 +8,11 @@ import Link from 'next/link';
 import { actionTaskAPI } from '@/lib/api';
 import type { ActionTask } from '@/lib/api';
 import {
-  PHASES, bandCounts, bandOf, categoriesOf, hasTrend, rankCategories, strongest, weakest,
+  PHASES, bandCounts, bandOf, categoriesOf, hasTrend, inActionPlan, rankCategories, strongest, weakest,
 } from '@/lib/dashboard-data';
 import type { Band, DashModel, PhaseState, RankedCategory, ResultPoint } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
+import { levelLabel } from '@/lib/utils';
 import {
   HBars, Hint, Legend, PHASE_COLORS, PhaseColumns, Radar, RingStat, StackBar, TipRows, TrendChart, fmtFull, fmtShort, phaseLabel, useTooltip,
 } from './charts';
@@ -23,6 +24,7 @@ import { Reveal, useInView } from './motion';
 /* ─── Shared types / helpers ─────────────────────────────────── */
 export interface Rec {
   category: string; priority: 'High' | 'Medium' | 'Low'; gri_standard?: string; title: string;
+  title_tr?: string; title_en?: string;
   description?: string; quick_win?: string; timeline_days?: number; effort?: string; score_pct: number;
 }
 export interface Detail {
@@ -40,7 +42,6 @@ export const scoreColor = (pct: number) => BAND_COLOR[bandOf(pct)];
 export const fmtDate = (iso: string | null, lang: string) => (iso ? fmtFull(iso, lang) : '—');
 export const cycleLabel = (c: string | null | undefined, lang: string) => (c ? c : T(lang, 'Unnamed cycle', 'Adsız dönem'));
 const bandLabel = (b: Band, lang: string) => ({ strong: T(lang, 'Strong', 'Güçlü'), developing: T(lang, 'Developing', 'Gelişen'), gap: T(lang, 'Gap', 'Açık') }[b]);
-const prioLabel = (p: string, lang: string) => ({ High: T(lang, 'High', 'Yüksek'), Medium: T(lang, 'Medium', 'Orta'), Low: T(lang, 'Low', 'Düşük') }[p] ?? p);
 
 export function timeAgo(isoDate: string | null, lang: string): string {
   if (!isoDate) return '';
@@ -586,7 +587,6 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  const inPlan = (r: RecWithPhase) => tasks.some((t) => t.title === r.title && t.attempt === r.attemptId);
   const shown = all ? recs : recs.slice(0, 3);
 
   const add = async (r: RecWithPhase) => {
@@ -620,13 +620,13 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
           )}
           {state !== 'loading' && shown.map((r, i) => {
             const k = `${r.attemptId}|${r.title}`;
-            const added = inPlan(r);
+            const added = inActionPlan(r, tasks);
             return (
               <div key={k + i} className="da-rec">
                 <div className="da-rec-body">
-                  <div className="da-rec-top"><span className={`da-prio ${r.priority}`}>{prioLabel(r.priority, lang)}</span><span className="da-rec-ctx">{phaseLabel(r.phase, lang)} · {r.category}{r.gri_standard ? ` · ${r.gri_standard}` : ''}</span></div>
+                  <div className="da-rec-top"><span className={`da-prio ${r.priority}`}>{levelLabel(r.priority, lang)}</span><span className="da-rec-ctx">{phaseLabel(r.phase, lang)} · {r.category}{r.gri_standard ? ` · ${r.gri_standard}` : ''}</span></div>
                   <div className="da-rec-title">{r.title}</div>
-                  <div className="da-rec-meta">{r.quick_win || r.description}{r.timeline_days ? ` · ~${r.timeline_days} ${T(lang, 'days', 'gün')}` : ''}{r.effort ? ` · ${r.effort}` : ''}</div>
+                  <div className="da-rec-meta">{r.quick_win || r.description}{r.timeline_days ? ` · ~${r.timeline_days} ${T(lang, 'days', 'gün')}` : ''}{r.effort ? ` · ${levelLabel(r.effort, lang)} ${T(lang, 'effort', 'efor')}` : ''}</div>
                 </div>
                 <button type="button" className={`da-btn da-btn-sm${added ? ' is-done' : ''}`} disabled={added || busy === k} onClick={() => add(r)}>
                   {added ? <><Ic name="check" size={12} />{T(lang, 'In plan', 'Planda')}</> : busy === k ? '…' : <><Ic name="plus" size={12} />{T(lang, 'Add to plan', 'Plana ekle')}</>}
@@ -661,7 +661,7 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
               ]} />
               {next.map((t) => (
                 <Link key={t.id} href="/action-plan" className="da-task">
-                  <span className={`da-prio ${t.priority || 'Low'}`}>{t.priority ? prioLabel(t.priority, lang) : '—'}</span>
+                  <span className={`da-prio ${t.priority || 'Low'}`}>{t.priority ? levelLabel(t.priority, lang) : '—'}</span>
                   <span className="da-task-t">{t.title}</span>
                   <small>{t.due_date ? fmtDate(t.due_date, lang) : T(lang, 'no due date', 'tarih yok')}</small>
                 </Link>

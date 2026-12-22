@@ -64,7 +64,9 @@ class SurveyNamesApiTest(TestCase):
                 self.assertEqual([(c['key'], c['name']) for c in row['category_scores']], [(EN, label)])
             self.assertTrue(detail['recommendations'])
             self.assertEqual({r['category'] for r in detail['recommendations']}, {label})
-            titles[lang] = [r['title'] for r in detail['recommendations']]
+            self.assertEqual([r['title'] for r in detail['recommendations']],
+                             [r['title_' + lang] for r in detail['recommendations']])
+            titles[lang] = [r['title_en'] for r in detail['recommendations']]
         self.assertEqual(titles['tr'], titles['en'])    # the language does not change which rules apply
 
     def test_untranslated_or_missing_survey(self):

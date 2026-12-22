@@ -211,6 +211,18 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
   };
 }
 
+/**
+ * True when the recommendation is already a task in the action plan.
+ * A task keeps the title of the language it was added in, so both titles count.
+ */
+export function inActionPlan(
+  rec: { title: string; title_tr?: string; title_en?: string; attemptId: number },
+  tasks: { title: string; attempt: number | null }[],
+): boolean {
+  const titles = [rec.title, rec.title_tr, rec.title_en];
+  return tasks.some((t) => t.attempt === rec.attemptId && titles.includes(t.title));
+}
+
 /** True when at least one survey has two or more scored completions (a real trend exists). */
 export function hasTrend(m: DashModel): boolean {
   const seen = new Map<number, number>();

@@ -30,6 +30,12 @@ export function gradeColor(g: string | null | undefined): string {
   return 'var(--danger)';
 }
 
+/* ─── High / Medium / Low label (priority, effort) ──────── */
+export function levelLabel(level: string, lang: string): string {
+  const tr: Record<string, string> = { High: 'Yüksek', Medium: 'Orta', Low: 'Düşük' };
+  return lang === 'tr' ? tr[level] ?? level : level;
+}
+
 /* ─── Priority colour (recommendations) ─────────────────── */
 export function priorityColor(p: string | null | undefined): string {
   const lp = p?.toLowerCase() ?? '';
