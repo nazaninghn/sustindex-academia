@@ -3,7 +3,7 @@ import logging
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html, strip_tags
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -25,6 +25,48 @@ RelatedDropdownFilter = None
 
 from .models import Survey, SurveySession, Category, Question, Choice, QuestionnaireAttempt, Answer, UserDocument
 from .services import recalc_attempt_score, attempt_stats, get_category_performance
+
+
+# ========== Copying (duplicate actions) ==========
+
+def _copy_of(obj, **changes):
+    """Unsaved copy of a model instance, with `changes` applied by column name.
+
+    Copies every column instead of a hand-written list, so a field added to a
+    model later (thresholds, bonuses, layers...) is not silently lost in copies.
+    """
+    values = {}
+    for field in obj._meta.concrete_fields:
+        if field.primary_key or getattr(field, 'auto_now', False) or getattr(field, 'auto_now_add', False):
+            continue
+        value = field.value_from_object(obj)
+        # The copy refers to the same stored file; the file itself is not duplicated.
+        values[field.attname] = value.name if isinstance(field, models.FileField) else value
+    values.update(changes)
+    return type(obj)(**values)
+
+
+def _copy_questions(questions, changes):
+    """Copy questions together with their choices.
+
+    `changes(question)` returns the column values that differ in the copy.  A
+    follow-up whose parent question is copied too points at the parent's copy.
+    """
+    copies = {}
+    for question in questions:
+        copy = _copy_of(question, **changes(question))
+        # Copied values were accepted once already; validating again would only
+        # stop the whole copy on older rows.
+        copy.save(skip_validation=True)
+        copies[question.pk] = copy
+        for choice in question.choices.all():
+            _copy_of(choice, question_id=copy.pk).save()
+    for copy in copies.values():
+        parent = copies.get(copy.conditional_on_question_id)
+        if parent is not None:
+            copy.conditional_on_question = parent
+            copy.save(update_fields=['conditional_on_question'])
+    return copies
 
 
 # ========== Survey Admin ==========
@@ -101,8 +143,16 @@ class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
         for survey in queryset:
           try:
             with transaction.atomic():
-                self._duplicate_one_survey(survey)
+                skipped = self._duplicate_one_survey(survey)
             duplicated += 1
+            if skipped:
+                self.message_user(
+                    request,
+                    _('%(count)d question(s) of "%(name)s" were not copied: their category belongs to another survey.') % {
+                        'count': skipped, 'name': survey.name
+                    },
+                    level='warning',
+                )
           except Exception as exc:
             logger.exception('duplicate_survey: failed to duplicate survey pk=%s', survey.pk)
             self.message_user(
@@ -116,76 +166,43 @@ class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
             self.message_user(request, _('%d survey(s) duplicated successfully.') % duplicated)
 
     def _duplicate_one_survey(self, survey):
-        """Inner helper — runs inside the caller-managed atomic block."""
-        # Fix C-05: copy ALL localised fields so bilingual surveys aren't corrupted.
-        # Fix M-04: use the Category/Question constructors instead of mutating in-place
-        # (category.pk = None pattern leaves the original object in a dirty state).
-        new_survey = Survey.objects.create(
-            name=f"{survey.name} (Copy)",
-            name_tr=survey.name_tr,
-            name_en=survey.name_en,
-            description=survey.description,
-            description_tr=survey.description_tr,
-            description_en=survey.description_en,
-            is_active=False,
-            allow_multiple_attempts=survey.allow_multiple_attempts,
-            show_results_immediately=survey.show_results_immediately,
-        )
+        """Copy one survey with its categories, questions and choices.
 
-        category_map = {}
-        for orig_cat in survey.categories.all():
-            new_cat = Category.objects.create(
-                survey=new_survey,
-                name=orig_cat.name,
-                name_tr=orig_cat.name_tr,
-                name_en=orig_cat.name_en,
-                description=orig_cat.description,
-                description_tr=orig_cat.description_tr,
-                description_en=orig_cat.description_en,
-                order=orig_cat.order,
-                max_score=orig_cat.max_score,
-                environmental_weight=orig_cat.environmental_weight,
-                social_weight=orig_cat.social_weight,
-                governance_weight=orig_cat.governance_weight,
-            )
-            category_map[orig_cat.pk] = new_cat
+        Runs inside the caller-managed atomic block and returns the number of
+        questions left out.  The copy starts inactive; its questions keep their
+        own active flag, so activating the survey is enough to use it.
+        """
+        suffix = ' (Copy)'
+        max_length = Survey._meta.get_field('name').max_length
+        new_survey = _copy_of(survey, name=survey.name[:max_length - len(suffix)] + suffix, is_active=False)
+        new_survey.save()
 
-        for orig_q in survey.questions.prefetch_related('choices').all():
-            # Fix R8-C: look up the new category strictly.  The old fallback
-            # `category_map.get(category_id, orig_q.category)` silently reused
-            # a category from the ORIGINAL survey when the question was orphaned
-            # (category not in map) — bypassing Question.clean() via
-            # skip_validation=True and creating a cross-survey FK reference.
-            new_cat = category_map.get(orig_q.category_id)
-            if new_cat is None:
-                logger.warning(
-                    '_duplicate_one_survey: question pk=%s has category_id=%s '
-                    'not found in new survey — skipping question.',
-                    orig_q.pk, orig_q.category_id,
-                )
-                continue
-            new_q = Question.objects.create(
-                survey=new_survey,
-                category=new_cat,
-                text=orig_q.text,
-                text_tr=orig_q.text_tr,
-                text_en=orig_q.text_en,
-                question_type=orig_q.question_type,
-                order=orig_q.order,
-                is_active=False,
-                allow_multiple=orig_q.allow_multiple,
-                skip_validation=True,   # survey FK already set correctly
-            )
-            for orig_c in orig_q.choices.all():
-                Choice.objects.create(
-                    question=new_q,
-                    text=orig_c.text,
-                    text_tr=orig_c.text_tr,
-                    text_en=orig_c.text_en,
-                    score=orig_c.score,
-                    order=orig_c.order,
-                )
-    
+        category_ids = {}
+        for category in survey.categories.all():
+            new_category = _copy_of(category, survey_id=new_survey.pk)
+            new_category.save()
+            category_ids[category.pk] = new_category.pk
+
+        questions, skipped = [], 0
+        for question in survey.questions.select_related('category').prefetch_related('choices'):
+            if question.category_id not in category_ids:
+                if question.category.survey_id is not None:
+                    # Fix R8-C: a category of some other survey — copying the
+                    # question would tie the new survey to that one.
+                    logger.warning(
+                        '_duplicate_one_survey: question pk=%s has category_id=%s '
+                        'of another survey — skipping question.',
+                        question.pk, question.category_id,
+                    )
+                    skipped += 1
+                    continue
+                category_ids[question.category_id] = question.category_id  # global category: shared
+            questions.append(question)
+        _copy_questions(questions, lambda q: {
+            'survey_id': new_survey.pk, 'category_id': category_ids[q.category_id],
+        })
+        return skipped
+
     @admin.action(description=_('Activate selected surveys'))
     def activate_surveys(self, request, queryset):
         # Fix M-19: f-strings inside _() are never translated — _() looks up the
@@ -447,37 +464,12 @@ class QuestionAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 
     @admin.action(description=_('Duplicate selected questions (with choices)'))
     def duplicate_questions(self, request, queryset):
-        # Fix H-02: use Question() constructor + skip_validation=True instead of
-        # question.pk = None + question.save().  The pk=None pattern mutates the
-        # original object, and Question.save() calls full_clean() which raises
-        # ValidationError when duplicating across survey boundaries — leaving
-        # partial state with no rollback.  Constructor + skip_validation=True is
-        # clean, explicit, and safe inside the transaction.
-        duplicated = 0
+        # The copies stay in the same survey, so they start inactive.
         with transaction.atomic():
-            for orig_q in queryset.prefetch_related('choices'):
-                new_q = Question(
-                    survey=orig_q.survey,
-                    category=orig_q.category,
-                    text=f"{orig_q.text} (Copy)",
-                    text_tr=orig_q.text_tr,
-                    text_en=orig_q.text_en,
-                    question_type=orig_q.question_type,
-                    order=orig_q.order,
-                    is_active=False,
-                    allow_multiple=orig_q.allow_multiple,
-                )
-                new_q.save(skip_validation=True)
-                for orig_c in orig_q.choices.all():
-                    Choice.objects.create(
-                        question=new_q,
-                        text=orig_c.text,
-                        text_tr=orig_c.text_tr,
-                        text_en=orig_c.text_en,
-                        score=orig_c.score,
-                        order=orig_c.order,
-                    )
-                duplicated += 1
+            duplicated = len(_copy_questions(
+                queryset.prefetch_related('choices'),
+                lambda q: {'text': f'{q.text} (Copy)', 'is_active': False},
+            ))
 
         self.message_user(request, _('%d questions duplicated successfully.') % duplicated)
 
