@@ -33,6 +33,11 @@ fixture match the master document; review it before deploying.
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
   active question and answer option. Survey names stay Turkish: the dashboard uses them
   as phase keys.
+- **Document bonus** ("📎 Belge: … (+N pt)", sector questions): the points go on top of
+  the maximum, which counts the best options only. They are given once per question when
+  a file is attached and the answer itself scores (not "None", not N/A); a category never
+  goes past 100%. The old `bonus_points` values on these questions were the same numbers
+  in a field that scoring ignores there, so they are cleared.
 
 ## Question text (33)
 
@@ -509,3 +514,85 @@ fixture match the master document; review it before deploying.
 - **E14 COND:I:0 (q1987)** — "Alınan devlet yardımları (hibe, sübvansiyon, vergi teşviki) kamuya nasıl açıklanıyor?" was a copy of another criterion's question; set `is_active=false`.
 - **S24 COND:R:0 (q2111)** — "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?" was a copy of another criterion's question; set `is_active=false`.
 - **EC9 COND:R:0 (q2157)** — "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?" was a copy of another criterion's question; set `is_active=false`.
+
+## Document bonus (57)
+
+- **TECH-01 SEC (q2235)**: +4 pt for "PUE verileri / Yenilenebilir enerji sertifikaları"
+- **TECH-04 SEC (q2238)**: +3 pt for "ISO 27001 sertifikası"
+- **TECH-05 SEC (q2239)**: +3 pt for "YZ etik politikası"
+- **TECH-07 SEC (q2241)**: +3 pt for "Çatışma mineralleri / kobalt raporu"
+- **TECH-08 SEC (q2242)**: +3 pt for "Şeffaflık raporu"
+- **TECH-09 SEC (q2243)**: +2 pt for "Devlet talepleri raporu"
+- **TECH-10 SEC (q2244)**: +3 pt for "SBOM / NIST attestation belgesi"
+- **MFG-01 SEC (q2198)**: +4 pt for "LCA özeti / eko-tasarım politikası"
+- **MFG-03 SEC (q2200)**: +3 pt for "SVHC/REACH uyum kaydı"
+- **MFG-05 SEC (q2202)**: +2 pt for "EPR programı belgesi"
+- **MFG-07 SEC (q2204)**: +3 pt for "PSE verileri / proses güvenlik raporu"
+- **MFG-09 SEC (q2206)**: +3 pt for "PCF raporu / ISO 14067 sertifikası"
+- **MFG-10 SEC (q2207)**: +3 pt for "Çatışma mineralleri raporu"
+- **MFG-11 SEC (q2208)**: +2 pt for "Büyük tehlike değerlendirmesi / COMAH raporu"
+- **FIN-01 SEC (q2183)**: +5 pt for "PCAF finanse emisyonlar raporu"
+- **FIN-02 SEC (q2185)**: +4 pt for "İklim stres testi raporu"
+- **FIN-03 SEC (q2186)**: +3 pt for "ESG kredi/yatırım politikası"
+- **FIN-04 SEC (q2188)**: +3 pt for "Dışlama politikası"
+- **FIN-08 SEC (q2193)**: +3 pt for "TNFD açıklaması"
+- **FIN-09 SEC (q2194)**: +3 pt for "AML uyum programı belgesi"
+- **FIN-10 SEC (q2195)**: +3 pt for "ESG sigortacılık politikası"
+- **FIN-12 SEC (q2197)**: +2 pt for "Savunmasız müşteri politikası"
+- **HC-01 SEC (q2222)**: +5 pt for "İlaca Erişim stratejisi"
+- **HC-02 SEC (q2223)**: +2 pt for "Farmakovijilans sistem belgesi"
+- **HC-03 SEC (q2224)**: +3 pt for "Deneme kayıt verileri"
+- **HC-04 SEC (q2226)**: +3 pt for "AMR taahhüt belgesi"
+- **HC-05 SEC (q2227)**: +2 pt for "Üçüncü taraf atık denetim raporu"
+- **HC-08 SEC (q2230)**: +2 pt for "GDP uyum belgesi"
+- **HC-09 SEC (q2231)**: +3 pt for "Hasta hakları politikası"
+- **HC-10 SEC (q2232)**: +2 pt for "Sahte ilaç önleme programı"
+- **HC-11 SEC (q2233)**: +2 pt for "Açık erişim politikası"
+- **HC-12 SEC (q2234)**: +3 pt for "Biyogüvenlik kılavuzu / denetim raporu"
+- **EN-01 SEC (q2171)**: +5 pt for "Adil geçiş planı"
+- **EN-02 SEC (q2172)**: +3 pt for "Varlık emeklilik karşılık raporu"
+- **EN-03 SEC (q2173)**: +4 pt for "Metan izleme raporu"
+- **EN-07 SEC (q2177)**: +2 pt for "SO₂/NOx/PM izleme raporu"
+- **EN-08 SEC (q2178)**: +3 pt for "Sağlık etki değerlendirmesi"
+- **EN-09 SEC (q2179)**: +3 pt for "Sızıntı müdahale planı / kayıt"
+- **EN-10 SEC (q2180)**: +2 pt for "Senaryo analizi"
+- **EN-11 SEC (q2181)**: +3 pt for "IAEA/WANO güvenlik raporu"
+- **AG-01 SEC (q2158)**: +5 pt for "RSPO/FSC/SAN/Rainforest Alliance sertifikası"
+- **AG-02 SEC (q2159)**: +3 pt for "Sıfır-ormansızlaşma taahhüt belgesi"
+- **AG-06 SEC (q2164)**: +3 pt for "Hayvan refahı sertifikası"
+- **AG-09 SEC (q2167)**: +3 pt for "Mevsimlik işçi politikası"
+- **AG-10 SEC (q2168)**: +3 pt for "FPIC belgesi / arazi durum tespiti"
+- **AG-11 SEC (q2169)**: +3 pt for "MSC/ASC sertifikası"
+- **CON-01 SEC (q2210)**: +5 pt for "LEED/BREEAM/EDGE sertifikaları"
+- **CON-02 SEC (q2211)**: +4 pt for "Gömülü karbon değerlendirme raporları"
+- **CON-06 SEC (q2215)**: +2 pt for "BNG değerlendirme raporları"
+- **CON-09 SEC (q2218)**: +3 pt for "Modern kölelik beyannamesi"
+- **CON-11 SEC (q2220)**: +2 pt for "Kirlilik değerlendirme raporu"
+- **RET-01 SEC (q2247)**: +4 pt for "Sürdürülebilir ürün politikası"
+- **RET-03 SEC (q2250)**: +4 pt for "Tedarikçi denetim raporu"
+- **RET-08 SEC (q2255)**: +3 pt for "Ücret denetim raporu"
+- **RET-09 SEC (q2256)**: +3 pt for "Cruelty-free sertifikası"
+- **RET-11 SEC (q2258)**: +2 pt for "F-gaz kayıt belgesi"
+- **RET-12 SEC (q2259)**: +4 pt for "Ücret denetim / ACT taahhüt belgesi"
+
+## Unused bonus_points cleared (19)
+
+- **TECH-01 SEC (q2235)**: bonus_points 4 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **TECH-04 SEC (q2238)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **TECH-10 SEC (q2244)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **FIN-01 COND:SEC:0 (q2184)**: bonus_points 5 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **FIN-03 COND:SEC:0 (q2187)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **FIN-04 SEC (q2188)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **FIN-10 SEC (q2195)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **HC-03 COND:SEC:0 (q2225)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **HC-04 SEC (q2226)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **HC-10 SEC (q2232)**: bonus_points 2 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **EN-03 SEC (q2173)**: bonus_points 4 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **EN-11 SEC (q2181)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **AG-02 COND:SEC:0 (q2160)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **AG-06 SEC (q2164)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **AG-09 SEC (q2167)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **AG-11 SEC (q2169)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **CON-01 SEC (q2210)**: bonus_points 5 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **RET-09 SEC (q2256)**: bonus_points 3 → 0 (not used in scoring; the master bank gives these points as a document bonus)
+- **RET-11 SEC (q2258)**: bonus_points 2 → 0 (not used in scoring; the master bank gives these points as a document bonus)

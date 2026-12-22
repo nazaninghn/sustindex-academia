@@ -1503,7 +1503,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1528,7 +1531,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1578,7 +1584,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1603,7 +1612,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1841,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1628,7 +1640,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1653,7 +1668,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1678,7 +1696,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1703,7 +1724,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1728,7 +1752,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1753,7 +1780,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1778,7 +1808,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1803,7 +1836,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1853,7 +1889,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1878,7 +1917,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1851,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1903,7 +1945,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1928,7 +1973,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1953,7 +2001,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -1978,7 +2029,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2003,7 +2057,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1856,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2053,7 +2110,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2078,7 +2138,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2103,7 +2166,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2128,7 +2194,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2153,7 +2222,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2178,7 +2250,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2203,7 +2278,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2228,7 +2306,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2253,7 +2334,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2278,7 +2362,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2303,7 +2390,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2328,7 +2418,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2378,7 +2471,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2403,7 +2499,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2428,7 +2527,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2453,7 +2555,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2503,7 +2608,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2528,7 +2636,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1874,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2553,7 +2664,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2578,7 +2692,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2603,7 +2720,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2628,7 +2748,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2653,7 +2776,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2678,7 +2804,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2703,7 +2832,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2728,7 +2860,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2753,7 +2888,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2778,7 +2916,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1884,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2803,7 +2944,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2828,7 +2972,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2853,7 +3000,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1882,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2878,7 +3028,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1882,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2928,7 +3081,10 @@
       ],
       "conditional_on_question": 1882,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2953,7 +3109,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1882,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -2978,7 +3137,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3028,7 +3190,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3053,7 +3218,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1893,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3078,7 +3246,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3103,7 +3274,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3128,7 +3302,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3153,7 +3330,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3178,7 +3358,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3203,7 +3386,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3228,7 +3414,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3253,7 +3442,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3303,7 +3495,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3328,7 +3523,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3353,7 +3551,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3378,7 +3579,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3403,7 +3607,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3428,7 +3635,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3453,7 +3663,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3503,7 +3716,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3528,7 +3744,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3553,7 +3772,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3578,7 +3800,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3603,7 +3828,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3628,7 +3856,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1916,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3678,7 +3909,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3703,7 +3937,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3728,7 +3965,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3753,7 +3993,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3803,7 +4046,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3828,7 +4074,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1922,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3853,7 +4102,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3878,7 +4130,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3903,7 +4158,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3928,7 +4186,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3953,7 +4214,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -3978,7 +4242,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4003,7 +4270,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4028,7 +4298,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4053,7 +4326,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4078,7 +4354,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1932,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4103,7 +4382,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4128,7 +4410,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4153,7 +4438,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4178,7 +4466,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4228,7 +4519,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4253,7 +4547,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1938,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4278,7 +4575,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4303,7 +4603,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4328,7 +4631,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4378,7 +4684,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4403,7 +4712,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1943,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4428,7 +4740,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4478,7 +4793,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4503,7 +4821,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4528,7 +4849,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4553,7 +4877,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1948,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4578,7 +4905,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4628,7 +4958,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4653,7 +4986,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4703,7 +5039,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4728,7 +5067,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1953,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4753,7 +5095,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4803,7 +5148,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4828,7 +5176,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4853,7 +5204,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4878,7 +5232,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4903,7 +5260,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1959,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4928,7 +5288,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4953,7 +5316,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -4978,7 +5344,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5003,7 +5372,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5028,7 +5400,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5053,7 +5428,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5078,7 +5456,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5103,7 +5484,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5153,7 +5537,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5178,7 +5565,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1969,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5203,7 +5593,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5228,7 +5621,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5253,7 +5649,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5278,7 +5677,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5303,7 +5705,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5328,7 +5733,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1975,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5353,7 +5761,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5378,7 +5789,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5403,7 +5817,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5453,7 +5870,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5478,7 +5898,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1980,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5503,7 +5926,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5528,7 +5954,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5553,7 +5982,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5578,7 +6010,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5603,7 +6038,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5653,7 +6091,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5678,7 +6119,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5703,7 +6147,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5728,7 +6175,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5778,7 +6228,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5803,7 +6256,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1993,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5828,7 +6284,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5853,7 +6312,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5903,7 +6365,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5928,7 +6393,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 1997,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5953,7 +6421,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -5978,7 +6449,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6003,7 +6477,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6028,7 +6505,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6079,7 +6559,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6104,7 +6587,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2003,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6129,7 +6615,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6154,7 +6643,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6205,7 +6697,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6230,7 +6725,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2007,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6255,7 +6753,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6280,7 +6781,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6305,7 +6809,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6330,7 +6837,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6381,7 +6891,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6406,7 +6919,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2013,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6431,7 +6947,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6456,7 +6975,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6506,7 +7028,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6531,7 +7056,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6556,7 +7084,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6581,7 +7112,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6606,7 +7140,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6656,7 +7193,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6681,7 +7221,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6731,7 +7274,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6756,7 +7302,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6781,7 +7330,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6831,7 +7383,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6856,7 +7411,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2027,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6881,7 +7439,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6906,7 +7467,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6931,7 +7495,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -6981,7 +7548,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7006,7 +7576,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2032,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7031,7 +7604,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7081,7 +7657,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7106,7 +7685,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7156,7 +7738,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7181,7 +7766,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2037,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7206,7 +7794,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7231,7 +7822,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7256,7 +7850,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7281,7 +7878,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7306,7 +7906,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7331,7 +7934,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7356,7 +7962,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7406,7 +8015,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7431,7 +8043,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2046,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7456,7 +8071,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7481,7 +8099,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7506,7 +8127,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7531,7 +8155,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7556,7 +8183,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7581,7 +8211,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7606,7 +8239,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7656,7 +8292,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7681,7 +8320,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2055,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7706,7 +8348,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7731,7 +8376,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7756,7 +8404,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7781,7 +8432,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7806,7 +8460,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7831,7 +8488,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7856,7 +8516,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7881,7 +8544,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7931,7 +8597,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7956,7 +8625,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -7981,7 +8653,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8006,7 +8681,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8031,7 +8709,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8056,7 +8737,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8081,7 +8765,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8106,7 +8793,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8131,7 +8821,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8156,7 +8849,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8181,7 +8877,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8206,7 +8905,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8231,7 +8933,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8256,7 +8961,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8281,7 +8989,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8331,7 +9042,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8356,7 +9070,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2080,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8381,7 +9098,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8406,7 +9126,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8431,7 +9154,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8456,7 +9182,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8506,7 +9235,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8531,7 +9263,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8556,7 +9291,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8581,7 +9319,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8606,7 +9347,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8631,7 +9375,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8656,7 +9403,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8681,7 +9431,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8706,7 +9459,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8731,7 +9487,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8756,7 +9515,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8806,7 +9568,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8831,7 +9596,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2097,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8856,7 +9624,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8881,7 +9652,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8906,7 +9680,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8931,7 +9708,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8956,7 +9736,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -8981,7 +9764,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9006,7 +9792,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9031,7 +9820,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9081,7 +9873,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9106,7 +9901,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2107,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9156,7 +9954,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9181,7 +9982,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9248,7 +10052,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9273,7 +10080,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9298,7 +10108,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2113,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9323,7 +10136,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9348,7 +10164,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9373,7 +10192,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9423,7 +10245,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9448,7 +10273,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2118,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9473,7 +10301,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9498,7 +10329,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9523,7 +10357,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9548,7 +10385,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9598,7 +10438,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9623,7 +10466,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2124,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9648,7 +10494,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9673,7 +10522,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9698,7 +10550,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9723,7 +10578,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9748,7 +10606,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9773,7 +10634,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9823,7 +10687,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9848,7 +10715,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2132,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9873,7 +10743,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9898,7 +10771,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9923,7 +10799,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9948,7 +10827,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9973,7 +10855,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -9998,7 +10883,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10023,7 +10911,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10048,7 +10939,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10073,7 +10967,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10123,7 +11020,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10148,7 +11048,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2143,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10173,7 +11076,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10198,7 +11104,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10223,7 +11132,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10273,7 +11185,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10298,7 +11213,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2148,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10323,7 +11241,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10348,7 +11269,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10373,7 +11297,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10423,7 +11350,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10448,7 +11378,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2153,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10473,7 +11406,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10498,7 +11434,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10565,7 +11504,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 5,
+      "document_bonus_label_tr": "RSPO/FSC/SAN/Rainforest Alliance sertifikası",
+      "document_bonus_label_en": "RSPO/FSC/SAN/Rainforest Alliance certificate"
     }
   },
   {
@@ -10590,7 +11532,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Sıfır-ormansızlaşma taahhüt belgesi",
+      "document_bonus_label_en": "Zero-deforestation commitment document"
     }
   },
   {
@@ -10615,7 +11560,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2159,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10640,7 +11588,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10665,7 +11616,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10690,7 +11644,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10715,7 +11672,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Hayvan refahı sertifikası",
+      "document_bonus_label_en": "Animal welfare certificate"
     }
   },
   {
@@ -10740,7 +11700,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10765,7 +11728,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10790,7 +11756,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Mevsimlik işçi politikası",
+      "document_bonus_label_en": "Seasonal worker policy"
     }
   },
   {
@@ -10815,7 +11784,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "FPIC belgesi / arazi durum tespiti",
+      "document_bonus_label_en": "FPIC record / land due diligence"
     }
   },
   {
@@ -10840,7 +11812,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "MSC/ASC sertifikası",
+      "document_bonus_label_en": "MSC/ASC certificate"
     }
   },
   {
@@ -10865,7 +11840,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -10890,7 +11868,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 5,
+      "document_bonus_label_tr": "Adil geçiş planı",
+      "document_bonus_label_en": "Just transition plan"
     }
   },
   {
@@ -10915,7 +11896,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Varlık emeklilik karşılık raporu",
+      "document_bonus_label_en": "Asset retirement obligation report"
     }
   },
   {
@@ -10940,7 +11924,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 4
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "Metan izleme raporu",
+      "document_bonus_label_en": "Methane monitoring report"
     }
   },
   {
@@ -10990,7 +11977,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11015,7 +12005,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11065,7 +12058,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11090,7 +12086,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "SO₂/NOx/PM izleme raporu",
+      "document_bonus_label_en": "SO₂/NOx/PM monitoring report"
     }
   },
   {
@@ -11115,7 +12114,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Sağlık etki değerlendirmesi",
+      "document_bonus_label_en": "Health impact assessment"
     }
   },
   {
@@ -11140,7 +12142,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Sızıntı müdahale planı / kayıt",
+      "document_bonus_label_en": "Spill response plan / log"
     }
   },
   {
@@ -11165,7 +12170,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Senaryo analizi",
+      "document_bonus_label_en": "Scenario analysis"
     }
   },
   {
@@ -11190,7 +12198,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "IAEA/WANO güvenlik raporu",
+      "document_bonus_label_en": "IAEA/WANO safety report"
     }
   },
   {
@@ -11215,7 +12226,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11240,7 +12254,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 5,
+      "document_bonus_label_tr": "PCAF finanse emisyonlar raporu",
+      "document_bonus_label_en": "PCAF financed emissions report"
     }
   },
   {
@@ -11265,7 +12282,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2183,
       "conditional_on_min_score": 1,
-      "bonus_points": 5
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11290,7 +12310,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "İklim stres testi raporu",
+      "document_bonus_label_en": "Climate stress test report"
     }
   },
   {
@@ -11315,7 +12338,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "ESG kredi/yatırım politikası",
+      "document_bonus_label_en": "ESG lending/investment policy"
     }
   },
   {
@@ -11340,7 +12366,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2186,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11365,7 +12394,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Dışlama politikası",
+      "document_bonus_label_en": "Exclusion policy"
     }
   },
   {
@@ -11415,7 +12447,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11440,7 +12475,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11490,7 +12528,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11515,7 +12556,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2191,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11540,7 +12584,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "TNFD açıklaması",
+      "document_bonus_label_en": "TNFD disclosure"
     }
   },
   {
@@ -11565,7 +12612,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "AML uyum programı belgesi",
+      "document_bonus_label_en": "AML compliance programme document"
     }
   },
   {
@@ -11590,7 +12640,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "ESG sigortacılık politikası",
+      "document_bonus_label_en": "ESG underwriting policy"
     }
   },
   {
@@ -11640,7 +12693,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11665,7 +12721,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Savunmasız müşteri politikası",
+      "document_bonus_label_en": "Vulnerable customer policy"
     }
   },
   {
@@ -11690,7 +12749,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "LCA özeti / eko-tasarım politikası",
+      "document_bonus_label_en": "LCA summary / eco-design policy"
     }
   },
   {
@@ -11740,7 +12802,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11765,7 +12830,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "SVHC/REACH uyum kaydı",
+      "document_bonus_label_en": "SVHC/REACH compliance record"
     }
   },
   {
@@ -11815,7 +12883,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11840,7 +12911,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "EPR programı belgesi",
+      "document_bonus_label_en": "EPR programme document"
     }
   },
   {
@@ -11865,7 +12939,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11890,7 +12967,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "PSE verileri / proses güvenlik raporu",
+      "document_bonus_label_en": "PSE data / process safety report"
     }
   },
   {
@@ -11940,7 +13020,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -11965,7 +13048,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "PCF raporu / ISO 14067 sertifikası",
+      "document_bonus_label_en": "PCF report / ISO 14067 certificate"
     }
   },
   {
@@ -11990,7 +13076,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Çatışma mineralleri raporu",
+      "document_bonus_label_en": "Conflict minerals report"
     }
   },
   {
@@ -12015,7 +13104,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Büyük tehlike değerlendirmesi / COMAH raporu",
+      "document_bonus_label_en": "Major hazard assessment / COMAH report"
     }
   },
   {
@@ -12040,7 +13132,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12090,7 +13185,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 5
+      "bonus_points": 0,
+      "document_bonus_points": 5,
+      "document_bonus_label_tr": "LEED/BREEAM/EDGE sertifikaları",
+      "document_bonus_label_en": "LEED/BREEAM/EDGE certificates"
     }
   },
   {
@@ -12115,7 +13213,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "Gömülü karbon değerlendirme raporları",
+      "document_bonus_label_en": "Embodied carbon assessment reports"
     }
   },
   {
@@ -12165,7 +13266,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12190,7 +13294,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12240,7 +13347,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12265,7 +13375,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "BNG değerlendirme raporları",
+      "document_bonus_label_en": "BNG assessment reports"
     }
   },
   {
@@ -12290,7 +13403,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12315,7 +13431,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12340,7 +13459,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Modern kölelik beyannamesi",
+      "document_bonus_label_en": "Modern slavery statement"
     }
   },
   {
@@ -12365,7 +13487,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12390,7 +13515,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Kirlilik değerlendirme raporu",
+      "document_bonus_label_en": "Contamination assessment report"
     }
   },
   {
@@ -12415,7 +13543,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12440,7 +13571,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 5,
+      "document_bonus_label_tr": "İlaca Erişim stratejisi",
+      "document_bonus_label_en": "Access to Medicine strategy"
     }
   },
   {
@@ -12465,7 +13599,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Farmakovijilans sistem belgesi",
+      "document_bonus_label_en": "Pharmacovigilance system document"
     }
   },
   {
@@ -12515,7 +13652,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Deneme kayıt verileri",
+      "document_bonus_label_en": "Trial registration data"
     }
   },
   {
@@ -12540,7 +13680,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2224,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12565,7 +13708,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "AMR taahhüt belgesi",
+      "document_bonus_label_en": "AMR commitment document"
     }
   },
   {
@@ -12590,7 +13736,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Üçüncü taraf atık denetim raporu",
+      "document_bonus_label_en": "Third-party waste audit report"
     }
   },
   {
@@ -12615,7 +13764,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12665,7 +13817,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12690,7 +13845,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "GDP uyum belgesi",
+      "document_bonus_label_en": "GDP compliance certificate"
     }
   },
   {
@@ -12715,7 +13873,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Hasta hakları politikası",
+      "document_bonus_label_en": "Patient rights policy"
     }
   },
   {
@@ -12740,7 +13901,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 2
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Sahte ilaç önleme programı",
+      "document_bonus_label_en": "Counterfeit medicine prevention programme"
     }
   },
   {
@@ -12765,7 +13929,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Açık erişim politikası",
+      "document_bonus_label_en": "Open access policy"
     }
   },
   {
@@ -12790,7 +13957,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Biyogüvenlik kılavuzu / denetim raporu",
+      "document_bonus_label_en": "Biosafety manual / audit report"
     }
   },
   {
@@ -12815,7 +13985,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 4
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "PUE verileri / Yenilenebilir enerji sertifikaları",
+      "document_bonus_label_en": "PUE data / renewable energy certificates"
     }
   },
   {
@@ -12840,7 +14013,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12890,7 +14066,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12915,7 +14094,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "ISO 27001 sertifikası",
+      "document_bonus_label_en": "ISO 27001 certificate"
     }
   },
   {
@@ -12940,7 +14122,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "YZ etik politikası",
+      "document_bonus_label_en": "AI ethics policy"
     }
   },
   {
@@ -12965,7 +14150,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -12990,7 +14178,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Çatışma mineralleri / kobalt raporu",
+      "document_bonus_label_en": "Conflict minerals / cobalt report"
     }
   },
   {
@@ -13015,7 +14206,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Şeffaflık raporu",
+      "document_bonus_label_en": "Transparency report"
     }
   },
   {
@@ -13040,7 +14234,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "Devlet talepleri raporu",
+      "document_bonus_label_en": "Government requests report"
     }
   },
   {
@@ -13065,7 +14262,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "SBOM / NIST attestation belgesi",
+      "document_bonus_label_en": "SBOM / NIST attestation document"
     }
   },
   {
@@ -13090,7 +14290,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13115,7 +14318,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13140,7 +14346,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "Sürdürülebilir ürün politikası",
+      "document_bonus_label_en": "Sustainable product policy"
     }
   },
   {
@@ -13190,7 +14399,10 @@
       ],
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13215,7 +14427,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2248,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13240,7 +14455,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "Tedarikçi denetim raporu",
+      "document_bonus_label_en": "Supplier audit report"
     }
   },
   {
@@ -13265,7 +14483,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13290,7 +14511,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13315,7 +14539,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13340,7 +14567,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13365,7 +14595,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Ücret denetim raporu",
+      "document_bonus_label_en": "Wage audit report"
     }
   },
   {
@@ -13390,7 +14623,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 3
+      "bonus_points": 0,
+      "document_bonus_points": 3,
+      "document_bonus_label_tr": "Cruelty-free sertifikası",
+      "document_bonus_label_en": "Cruelty-free certificate"
     }
   },
   {
@@ -13415,7 +14651,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13440,7 +14679,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 2
+      "bonus_points": 0,
+      "document_bonus_points": 2,
+      "document_bonus_label_tr": "F-gaz kayıt belgesi",
+      "document_bonus_label_en": "F-gas register record"
     }
   },
   {
@@ -13465,7 +14707,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": null,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 4,
+      "document_bonus_label_tr": "Ücret denetim / ACT taahhüt belgesi",
+      "document_bonus_label_en": "Wage audit / ACT commitment document"
     }
   },
   {
@@ -13490,7 +14735,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2169,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {
@@ -13515,7 +14763,10 @@
       "numerical_thresholds": null,
       "conditional_on_question": 2256,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "document_bonus_points": 0,
+      "document_bonus_label_tr": "",
+      "document_bonus_label_en": ""
     }
   },
   {

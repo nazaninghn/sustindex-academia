@@ -147,7 +147,19 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'sector', 'choices',
                   'is_gate', 'criterion_code', 'layer',
                   'numerical_thresholds',
-                  'conditional_on_question', 'conditional_on_min_score', 'bonus_points']
+                  'conditional_on_question', 'conditional_on_min_score', 'bonus_points',
+                  'document_bonus_points', 'document_bonus_label',
+                  'document_bonus_label_tr', 'document_bonus_label_en']
+
+    # Expected supporting document for the "📎 Belge (+N pt)" bonus, in the
+    # requested language (Turkish when no English label is set).
+    document_bonus_label = serializers.SerializerMethodField()
+
+    def get_document_bonus_label(self, obj):
+        lang = self._get_lang(self.context.get('request'))
+        if lang == 'en' and obj.document_bonus_label_en:
+            return obj.document_bonus_label_en
+        return obj.document_bonus_label_tr
 
     def to_representation(self, instance):
         # Fix P: super() already serializes `choices` via the field definition AND
@@ -387,12 +399,14 @@ class AnswerSerializer(serializers.ModelSerializer):
     choices_display = serializers.CharField(source='get_selected_choices_display', read_only=True)
     documents = UserDocumentSerializer(many=True, read_only=True)
     total_score = serializers.IntegerField(source='get_total_score', read_only=True)
+    # "📎 Belge (+N pt)" points this answer earns with its attached documents
+    document_bonus = serializers.IntegerField(source='get_document_bonus', read_only=True)
     
     class Meta:
         model = Answer
         fields = ['id', 'question', 'question_text', 'choice', 'choice_text',
                   'choices', 'choices_display', 'text_answer', 'notes', 'not_applicable',
-                  'numerical_value', 'answered_at', 'total_score', 'documents']
+                  'numerical_value', 'answered_at', 'total_score', 'document_bonus', 'documents']
     
     def get_choice_text(self, obj):
         if obj.choice:

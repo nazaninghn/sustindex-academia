@@ -136,6 +136,27 @@ class FixtureIntegrityTest(SimpleTestCase):
             if self.surveys[f['survey']]['name'].startswith('GRI Sector:'):
                 self.assertIn('Sector', f['name_en'], f'category {c["pk"]}')
 
+    def test_document_bonuses(self):
+        """The 57 "📎 Belge: … (+N pt)" notes of the master bank's sector questions."""
+        turkish_letters = re.compile('[ğĞşŞıİçÇöÖüÜ]')
+        with_bonus = {pk: f for pk, f in self.questions.items() if f.get('document_bonus_points')}
+        self.assertEqual(len(with_bonus), 57)
+        for pk, f in with_bonus.items():
+            where = f'{f["criterion_code"]} (q{pk})'
+            self.assertTrue(f['is_active'], where)
+            self.assertEqual(f['layer'], '', f'{where}: a bonus belongs to the main sector question')
+            self.assertTrue(self.surveys[f['survey']]['name'].startswith('GRI Sector:'), where)
+            self.assertTrue(f['document_bonus_label_tr'].strip(), f'{where} has no Turkish document label')
+            self.assertTrue(f['document_bonus_label_en'].strip(), f'{where} has no English document label')
+            self.assertIsNone(turkish_letters.search(f['document_bonus_label_en']), where)
+
+    def test_bonus_points_only_on_scored_follow_ups(self):
+        # Question.get_max_possible_score uses bonus_points only for a choice-type follow-up.
+        for pk, f in self.active().items():
+            if f['bonus_points']:
+                self.assertEqual(f['layer'], 'CONDITIONAL', f'q{pk}')
+                self.assertNotEqual(f['question_type'], 'numerical', f'q{pk}')
+
 
 def _q(survey, cat, **fields):
     q = Question(survey=survey, category=cat, text=fields.pop('text', 'Q'), **fields)

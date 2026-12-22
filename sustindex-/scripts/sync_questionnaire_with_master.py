@@ -37,6 +37,7 @@ import collections
 import copy
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -241,6 +242,18 @@ def build_source_index(criteria, sectors):
     return idx
 
 
+DOCUMENT_BONUS_RE = re.compile(r'^📎\s*Belge:\s*(.+?)\s*\(\+(\d+)\s*pt\)\s*$')
+
+
+def document_bonus(sq):
+    """(points, Turkish label) from a sector question's "📎 Belge: X (+N pt)" note, or None."""
+    for note in sq.get('notes') or []:
+        m = DOCUMENT_BONUS_RE.match(note.strip())
+        if m:
+            return int(m.group(2)), m.group(1)
+    return None
+
+
 def source_options(sq):
     """Return [(text, score or None)] for a source question."""
     if sq['options']:
@@ -377,6 +390,26 @@ def main():
             report['Multi-select flag'].append(f'- **{where}**: allow_multiple {f["allow_multiple"]} → {new_multi}')
         f['allow_multiple'] = new_multi
 
+        # ── document bonus: "📎 Belge: <document> (+N pt)" under a sector question ──
+        doc = document_bonus(sq) if slot == 'SEC' else None
+        doc_pts, doc_tr = doc if doc else (0, '')
+        doc_en = english(doc_tr) if doc_tr else ''
+        if doc_tr and not doc_en:
+            missing_en.append(f'{where} document: {doc_tr}')
+        if (doc_pts, doc_tr) != (f.get('document_bonus_points', 0), f.get('document_bonus_label_tr', '')):
+            report['Document bonus'].append(
+                f'- **{where}**: +{doc_pts} pt for "{doc_tr}"' if doc_pts else f'- **{where}**: removed')
+        f['document_bonus_points'] = doc_pts
+        f['document_bonus_label_tr'] = doc_tr
+        f['document_bonus_label_en'] = doc_en
+        # bonus_points only scores on a choice-type follow-up (Question.get_max_possible_score);
+        # the old import had put the document bonuses here, where they did nothing.
+        if f['bonus_points'] and not (f['layer'] == 'CONDITIONAL' and new_type != 'numerical'):
+            report['Unused bonus_points cleared'].append(
+                f'- **{where}**: bonus_points {f["bonus_points"]} → 0 '
+                f'(not used in scoring; the master bank gives these points as a document bonus)')
+            f['bonus_points'] = 0
+
         # ── numerical thresholds ──
         if new_type == 'numerical':
             if sq['thresholds']:
@@ -497,7 +530,8 @@ def main():
                 'sector': pf['sector'], 'criterion_code': code, 'layer': 'CONDITIONAL',
                 'is_gate': False, 'numerical_thresholds': None,
                 'conditional_on_question': parent_pk, 'conditional_on_min_score': 1,
-                'bonus_points': 0}}
+                'bonus_points': 0, 'document_bonus_points': 0,
+                'document_bonus_label_tr': '', 'document_bonus_label_en': ''}}
             next_q_pk += 1
             new_objects.append(obj)
             report['Questions added'].append(
@@ -566,6 +600,7 @@ def write_report(report, original, data):
     order = ['Question text', 'Answer options', 'Answer options added', 'Answer options removed', 'Scores',
              'Question type', 'Multi-select flag', 'Numerical thresholds', 'Numerical thresholds (bounds added)',
              'Question order', 'Questions added', 'Deactivated (not in the master bank)',
+             'Document bonus', 'Unused bonus_points cleared',
              'In the master bank but not in the fixture']
     lines = [
         '# Questionnaire fixture ↔ GRI master question bank',
@@ -603,6 +638,11 @@ def write_report(report, original, data):
         '- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every',
         '  active question and answer option. Survey names stay Turkish: the dashboard uses them',
         '  as phase keys.',
+        '- **Document bonus** ("📎 Belge: … (+N pt)", sector questions): the points go on top of',
+        '  the maximum, which counts the best options only. They are given once per question when',
+        '  a file is attached and the answer itself scores (not "None", not N/A); a category never',
+        '  goes past 100%. The old `bonus_points` values on these questions were the same numbers',
+        '  in a field that scoring ignores there, so they are cleared.',
         '',
     ]
     for section in order + [s for s in report if s not in order]:
