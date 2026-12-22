@@ -644,7 +644,7 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         language = self._get_lang(self.context.get('request')) or 'en'
         recs = []
         for cat in breakdown.get('categories', []):
-            if cat['percentage'] < 80 and applies_to(cat, obj.survey_id):
+            if cat['max_score'] > 0 and cat['percentage'] < 80 and applies_to(cat, obj.survey_id):
                 # Rules are picked by the untranslated name; only the label is translated.
                 label = self._category_label(cat)
                 recs.extend({**rec, 'category': label}
@@ -661,7 +661,7 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         # scores from the cached breakdown instead of potentially-stale DB columns.
         if not obj.is_completed:
             return None
-        cats = self._breakdown(obj).get('categories', [])
+        cats = [c for c in self._breakdown(obj).get('categories', []) if c['max_score'] > 0]
         env_n = env_d = soc_n = soc_d = gov_n = gov_d = 0.0
         for c in cats:
             pct = c['percentage']

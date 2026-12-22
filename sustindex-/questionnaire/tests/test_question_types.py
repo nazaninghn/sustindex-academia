@@ -85,11 +85,8 @@ class GateSkipTest(TestCase):
 
         bd = self.attempt.get_category_breakdown()
         cat_data = bd['categories'][0]
-        # non-gate has score=4 but should be excluded → only gate contributes
-        # gate score is 0 (No), non-gate excluded → total score = 0
-        self.assertEqual(cat_data['score'], 0)
-        # max_possible = gate max only (2), non-gate excluded
-        self.assertEqual(cat_data['max_score'], self.gate_q.get_max_possible_score())
+        # non-gate has score=4 but is excluded, and a gate gives no points of its own
+        self.assertEqual((cat_data['score'], cat_data['max_score']), (0, 0))
 
     def test_gate_yes_includes_non_gate_questions(self):
         """Gate answered Yes (score > 0) → non-gate questions score normally."""
@@ -98,10 +95,8 @@ class GateSkipTest(TestCase):
 
         bd = self.attempt.get_category_breakdown()
         cat_data = bd['categories'][0]
-        # gate=2, non-gate=4 → total 6
-        self.assertEqual(cat_data['score'], 6)
-        # max = 2 + 4 = 6
-        self.assertEqual(cat_data['max_score'], 6)
+        # non-gate=4; the gate (2) only opens the criterion
+        self.assertEqual((cat_data['score'], cat_data['max_score']), (4, 4))
 
     def test_gate_unanswered_skips_non_gate(self):
         """Gate not answered (no Answer row) → non-gate excluded."""
@@ -110,10 +105,7 @@ class GateSkipTest(TestCase):
 
         bd = self.attempt.get_category_breakdown()
         cat_data = bd['categories'][0]
-        # gate unanswered → score 0; non-gate skipped
-        self.assertEqual(cat_data['score'], 0)
-        # max = gate max only
-        self.assertEqual(cat_data['max_score'], self.gate_q.get_max_possible_score())
+        self.assertEqual((cat_data['score'], cat_data['max_score']), (0, 0))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

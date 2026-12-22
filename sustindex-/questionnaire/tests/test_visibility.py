@@ -1,4 +1,6 @@
 """Which questions a respondent was shown, and the progress counted from them."""
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -92,8 +94,7 @@ class ShownQuestionsTest(TestCase):
             if answered:
                 self.answer(self.follow_up, answered)
             result = self.attempt.get_category_breakdown()
-            gate = 4   # the gate itself stays in the maximum
-            self.assertEqual((result['total_score'], result['total_possible'] - gate), expected, (value, answered))
+            self.assertEqual((result['total_score'], result['total_possible']), expected, (value, answered))
 
     def test_follow_up_points_never_lift_a_category_past_its_maximum(self):
         for question in (self.gate, self.behind_gate):
@@ -109,6 +110,75 @@ class ShownQuestionsTest(TestCase):
         self.behind_gate.conditional_on_question = self.gate
         self.assertEqual([q.is_follow_up for q in (self.number, self.follow_up, self.gate, self.behind_gate)],
                          [False, True, False, False])
+
+    def gate_scores(self, effect):
+        """{answer to the gate: (score, maximum)}, with 4 of 4 points given behind it."""
+        Question.objects.filter(pk=self.gate.pk).update(gate_no_effect=effect)
+        Question.objects.filter(pk=self.number.pk).update(is_active=False)
+        self.answer(self.behind_gate, 'Yes')
+        scores = {}
+        for name, value, fields in (('unanswered', None, {}), ('yes', 'Yes', {}), ('no', 'No', {}),
+                                    ('n/a', None, {'not_applicable': True, 'choice': None})):
+            if name != 'unanswered':
+                self.answer(self.gate, value, **{'not_applicable': False, **fields})
+            result = QuestionnaireAttempt.objects.get(pk=self.attempt.pk).get_category_breakdown()
+            scores[name] = (result['total_score'], result['total_possible'])
+        return scores
+
+    def test_no_at_a_gate_can_leave_the_criterion_out(self):
+        """Source, G7: "Hayır → G7 N/A, 0 puan"."""
+        self.assertEqual(self.gate_scores('skip'), {'unanswered': (0, 0), 'yes': (4, 4), 'no': (0, 0), 'n/a': (0, 0)})
+
+    def test_no_at_a_gate_can_score_zero(self):
+        """Source, G1: "Hayır → G1 tüm layer'lar 0 puan"."""
+        self.assertEqual(self.gate_scores('zero'), {'unanswered': (4, 4), 'yes': (4, 4), 'no': (0, 4), 'n/a': (0, 0)})
+
+    def test_no_at_a_gate_can_give_all_points(self):
+        """Source, S8: "Hayır → S8 tam puan (20 pt) verilir"."""
+        Answer.objects.filter(attempt=self.attempt, question=self.behind_gate).delete()
+        self.assertEqual(self.gate_scores('full'), {'unanswered': (4, 4), 'yes': (4, 4), 'no': (4, 4), 'n/a': (0, 0)})
+        self.answer(self.behind_gate, 'No')
+        self.answer(self.gate, 'No', not_applicable=False)
+        self.assertEqual(self.attempt.get_category_breakdown()['total_score'], 4)
+
+    def test_a_gate_decides_for_another_criterion_too(self):
+        """Source, G10: "Hayır → G10 ve G11 tüm layer'lar 0 puan"."""
+        Question.objects.filter(pk=self.gate.pk).update(gate_no_effect='zero')
+        Question.objects.filter(pk=self.number.pk).update(is_active=False)
+        self.question('Next criterion', criterion_code='G3', conditional_on_question=self.gate)
+        def total():
+            result = self.attempt.get_category_breakdown()
+            return result['total_score'], result['total_possible']
+        self.assertEqual(total(), (0, 8))      # gate not answered yet: not shown, but not left out
+        self.answer(self.gate, 'No')
+        self.assertEqual(total(), (0, 8))
+        self.answer(self.gate, None, choice=None, not_applicable=True)
+        self.assertEqual(total(), (0, 0))
+
+    def test_a_gate_marked_not_applicable_closes_its_criterion(self):
+        self.assertEqual(self.counts(), (0, 3, 4))
+        self.answer(self.gate, None, not_applicable=True)
+        self.assertEqual(self.counts(), (1, 2, 4))
+
+    def test_a_category_that_does_not_apply_is_not_zero_percent(self):
+        """It is left out of the pillar scores and gets no recommendations."""
+        other = Category.objects.create(survey=self.survey, name='G2', order=1)
+        Category.objects.update(governance_weight=1)
+        Question.objects.filter(criterion_code='G2').update(category=other)
+        Question.objects.filter(pk=self.number.pk).update(is_active=False)
+        extra = self.question('Extra', criterion_code='')
+        self.answer(extra, 'Yes')
+        self.answer(self.gate, 'No')
+        self.attempt.is_completed = True
+        self.attempt.calculate_scores()
+        self.attempt.save()
+        self.assertEqual((self.attempt.total_score, self.attempt.governance_score), (100, 100))
+        with patch('questionnaire.gri_recommendations.applies_to', return_value=True):
+            report = self.client.get(f'/api/v1/attempts/{self.attempt.pk}/').data
+            self.assertEqual(self.attempt.get_recommendations(), [])
+        self.assertEqual([(c['key'], c['score'], c['max_score']) for c in report['category_scores']],
+                         [('G1', 4, 4), ('G2', 0, 0)])
+        self.assertEqual((report['pillar_scores']['governance'], report['recommendations']), (100, []))
 
     def test_the_note_of_a_condition_follows_the_language(self):
         Question.objects.filter(pk=self.follow_up.pk).update(condition_note_tr='Varsa', condition_note_en='If any')

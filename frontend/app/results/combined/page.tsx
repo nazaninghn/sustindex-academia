@@ -10,7 +10,7 @@ import { Icon } from '@/components/shared';
 import DocumentCard from '@/components/DocumentCard';
 import { attemptAPI } from '@/lib/api';
 import { indexStatus, mergeRecommendations, shortList } from '@/lib/combined-report';
-import { PHASES, phaseOf } from '@/lib/dashboard-data';
+import { PHASES, categoryAvailable, phaseOf } from '@/lib/dashboard-data';
 import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
 import type { IndexRow } from '@/lib/gri-content-index';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
@@ -253,11 +253,11 @@ export default function CombinedReportPage() {
     return (lang === 'tr' ? phase?.tr : phase?.en) ?? '';
   };
 
-  /* All categories sorted worst → best */
+  /* All categories sorted worst → best; those that do not apply come last */
   type CatWithPhase = CategoryScore & { phase: string };
   const allCategories: CatWithPhase[] = attempts
     .flatMap((p) => (p.category_scores ?? []).map((c) => ({ ...c, phase: phaseTag(p) })))
-    .sort((a, b) => a.percentage - b.percentage);
+    .sort((a, b) => Number(categoryAvailable(b)) - Number(categoryAvailable(a)) || a.percentage - b.percentage);
 
   /* All recommendations, one card per action, High → Medium → Low */
   type RecWithPhase = Recommendation & { phase: string };
@@ -618,9 +618,10 @@ export default function CombinedReportPage() {
 
             <div style={{ background: 'var(--paper)', border: '1px solid var(--line)' }}>
               {allCategories.map((cat, i) => {
-                const pct   = Math.round(cat.percentage ?? 0);
-                const color = scoreColor(pct);
-                const label = scoreLabel(pct, lang);
+                const scored = categoryAvailable(cat);
+                const pct   = scored ? Math.round(cat.percentage) : 0;
+                const color = scored ? scoreColor(pct) : 'var(--ink-4)';
+                const label = scored ? scoreLabel(pct, lang) : 'N/A';
                 return (
                   <div key={`${cat.id}-${i}`} className="rp-row rp-cat-all" style={{
                     borderBottom: i < allCategories.length - 1 ? '1px solid var(--line)' : 'none',
@@ -640,14 +641,14 @@ export default function CombinedReportPage() {
                       {cat.phase}
                     </span>
                     <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: 'var(--ink-3)', textAlign: 'right' }}>
-                      {cat.score}/{cat.max_score} {lang === 'tr' ? 'puan' : 'pts'}
+                      {scored ? `${cat.score}/${cat.max_score} ${lang === 'tr' ? 'puan' : 'pts'}` : ''}
                     </span>
                     <span style={{
                       fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 17,
                       color, textAlign: 'right', letterSpacing: '-0.02em',
                       fontVariantNumeric: 'tabular-nums',
                     }}>
-                      {pct}%
+                      {scored ? `${pct}%` : '—'}
                     </span>
                     <span style={{
                       display: 'inline-block', padding: '3px 8px', textAlign: 'center',

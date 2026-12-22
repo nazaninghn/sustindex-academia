@@ -148,6 +148,20 @@ class FixtureIntegrityTest(SimpleTestCase):
         self.assertEqual(closed, {c: [2, 3] for c in (
             'G4', 'G10', 'E1', 'E4', 'E9', 'E12', 'EC1', 'AG-02', 'FIN-01', 'FIN-03')})
 
+    def test_no_at_a_gate_counts_as_in_the_source(self):
+        """The line beside each gate: "Hayır → G1 tüm layer'lar 0 puan, G2'ye geç"."""
+        effects = {}
+        for f in self.active().values():
+            if f['is_gate']:
+                effects.setdefault(f.get('gate_no_effect', 'skip'), set()).add(f['criterion_code'])
+            else:
+                self.assertNotIn('gate_no_effect', f)
+        self.assertEqual(effects, {
+            'zero': {'G1', 'G3', 'G10', 'E2', 'E3', 'E5', 'S7', 'S19', 'S21', 'EC6', 'EC7'},
+            'skip': {'G7', 'E9', 'E10', 'E12', 'E14', 'S15', 'S17', 'S18', 'S20', 'S22', 'S23', 'S24'},
+            'full': {'S8'},
+        })
+
     def test_follow_ups_come_after_their_parent(self):
         for pk, f in self.active().items():
             parent = f['conditional_on_question']

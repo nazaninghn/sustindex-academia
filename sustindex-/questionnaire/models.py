@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from .thresholds import max_numerical_score, score_numerical
-from .visibility import shown_question_ids
+from .visibility import GATE_NO_FULL, GATE_NO_SKIP, GATE_NO_ZERO, is_gate, questions_and_gates
 
 # Most points a core PDCA layer question can give (P 4 + I 6 + M 6 + R 4 = 20
 # per criterion).  Multi-select options can add up to more than that (G11 P
@@ -166,48 +166,12 @@ class Category(models.Model):
         return f"{survey_name} - {self.name}"
 
     def get_category_score(self, attempt):
-        """Calculate category percentage score for an attempt.
+        """Percentage of this category in an attempt.
 
-        .. deprecated::
-            Fix R7-06: this method issues at minimum 3 DB queries per category
-            (questions.filter, answers.filter, questions.prefetch_related) and
-            is called in a loop in the legacy admin report view, creating an N+1
-            pattern.  Prefer attempt.get_category_breakdown() which resolves the
-            entire breakdown in 2 queries total (one for questions, one for
-            answers) using pre-fetched in-memory data.
-            This method is retained only for backward compatibility with any
-            external code that calls it directly.
+        For several categories use attempt.get_category_breakdown() directly.
         """
-        if attempt.survey:
-            questions = self.questions.filter(is_active=True, survey=attempt.survey)
-        else:
-            questions = self.questions.filter(is_active=True)
-
-        if not questions.exists():
-            return 0
-
-        total_score = 0
-        total_possible = 0
-
-        answers_by_qid = {
-            a.question_id: a
-            for a in attempt.answers.filter(
-                question__in=questions
-            ).select_related('choice').prefetch_related('choices')
-        }
-
-        for question in questions.prefetch_related('choices'):
-            answer = answers_by_qid.get(question.id)
-            if answer:
-                total_score += answer.get_total_score() + answer.get_document_bonus()
-            if not question.is_follow_up:
-                total_possible += question.get_max_possible_score()
-
-        if total_possible == 0:
-            return 0
-
-        percentage = (total_score / total_possible) * 100
-        return min(round(percentage, 2), 100)
+        categories = attempt.get_category_breakdown()['categories']
+        return next((c['percentage'] for c in categories if c['id'] == self.pk), 0)
 
 
 class Question(models.Model):
@@ -279,7 +243,18 @@ class Question(models.Model):
     is_gate = models.BooleanField(
         default=False,
         verbose_name=_('Gate Question'),
-        help_text=_('If Yes/high-score → criterion continues; if No/0 → all other questions in the criterion are skipped (score 0, excluded from max).'),
+        help_text=_('If Yes/high-score → criterion continues; if No/0 → all other questions in the criterion are skipped. The gate question itself gives no points.'),
+    )
+    gate_no_effect = models.CharField(
+        max_length=4,
+        choices=[
+            (GATE_NO_SKIP, _('Criterion is left out of the score')),
+            (GATE_NO_ZERO, _('Criterion scores 0 of its maximum')),
+            (GATE_NO_FULL, _('Criterion gets its maximum')),
+        ],
+        default=GATE_NO_SKIP,
+        verbose_name=_('Effect of "No" at the Gate'),
+        help_text=_('For a gate question: what the answer that scores 0 means for the points of the criterion.'),
     )
 
     # Numerical thresholds
@@ -616,30 +591,9 @@ class QuestionnaireAttempt(models.Model):
         all_answers = list(self.answers.all())
         answers_by_qid = {a.question_id: a for a in all_answers}
 
-        # ── Gate skip logic ──────────────────────────────────────────────────
-        # For each criterion that has a gate question, if the gate answer scores 0
-        # (or is unanswered), all non-gate questions in that criterion are excluded
-        # from both the score numerator AND the max_possible denominator.
-        from collections import defaultdict as _dd
-        gate_skipped_qids: set = set()
-
-        criteria_map: dict = _dd(list)
-        for q in all_questions:
-            if q.criterion_code:
-                criteria_map[q.criterion_code].append(q)
-
-        for code, cq_list in criteria_map.items():
-            gate_q = next((q for q in cq_list if q.is_gate), None)
-            if gate_q is None:
-                continue
-            gate_ans = answers_by_qid.get(gate_q.id)
-            gate_score = gate_ans.get_total_score() if gate_ans else 0
-            if gate_score == 0:
-                for q in cq_list:
-                    if not q.is_gate:
-                        gate_skipped_qids.add(q.id)
-
-        shown_qids = shown_question_ids(all_questions, all_answers)
+        # Hidden questions give no points; a gate answered "No" decides what becomes
+        # of its criterion (Question.gate_no_effect).
+        shown_qids, decided_by_gate = questions_and_gates(all_questions, all_answers)
 
         # Document bonus ("📎 Belge … (+N pt)"): one query for the answers that
         # have a file, made only when a question in this survey offers a bonus.
@@ -664,8 +618,18 @@ class QuestionnaireAttempt(models.Model):
             cat_bonus = 0
 
             for question in cat_questions:
-                if question.id in gate_skipped_qids or question.id not in shown_qids:
-                    # Closed by its gate, or a follow-up that was not asked:
+                if is_gate(question):
+                    # Opens or closes its criterion; the 20 pt are those of P/I/M/R.
+                    continue
+                gate_effect = decided_by_gate.get(question.id)
+                if gate_effect in (GATE_NO_ZERO, GATE_NO_FULL):
+                    if not question.is_follow_up:
+                        points = question.get_max_possible_score()
+                        cat_possible += points
+                        cat_score += points if gate_effect == GATE_NO_FULL else 0
+                    continue
+                if gate_effect == GATE_NO_SKIP or question.id not in shown_qids:
+                    # Left out by its gate, or a follow-up that was not asked:
                     # contributes 0 to both score and max.
                     continue
                 answer = answers_by_qid.get(question.id)
@@ -748,7 +712,8 @@ class QuestionnaireAttempt(models.Model):
         caller can batch the completion fields into a single save.
         """
         results = self.get_category_breakdown()
-        cat_list = results['categories']
+        # A category without a maximum (all N/A, or left out by its gate) has no percentage.
+        cat_list = [c for c in results['categories'] if c['max_score'] > 0]
 
         # Fix BUG-02: compute weighted ESG pillar scores from category weights.
         # Falls back to an equal average of all categories when no weights are set,
@@ -822,7 +787,7 @@ class QuestionnaireAttempt(models.Model):
             pct  = cat['percentage']
             name = cat['name']
             # Only recommend for categories below excellent (80%)
-            if pct < 80 and applies_to(cat, self.survey_id):
+            if cat['max_score'] > 0 and pct < 80 and applies_to(cat, self.survey_id):
                 recs = get_recommendations_for_category(name, pct)
                 recommendations.extend(recs)
         # Sort: High priority first, then by score ascending

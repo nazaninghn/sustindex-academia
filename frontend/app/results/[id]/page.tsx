@@ -13,6 +13,7 @@ import { mergeRecommendations, shortList } from '@/lib/combined-report';
 // Fix M-04/M-05: import gradeColor and priorityColor from the single source of
 // truth in utils.ts so colours are consistent across dashboard, history, and
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
+import { categoryAvailable } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
 import { sanitizeHtml, gradeColor, priorityColor } from '@/lib/utils';
 
@@ -226,7 +227,7 @@ export default function ResultsPage() {
     : '—';
 
   // The recommendation library covers GRI / ESG topics only, so an empty list does not mean a top score here.
-  const noReadyAdvice = attempt.is_custom === true && categories.some((c) => (c.percentage ?? 0) < 80);
+  const noReadyAdvice = attempt.is_custom === true && categories.some((c) => categoryAvailable(c) && c.percentage < 80);
 
   const evidenceAnswers = answersArr.filter((a) => a.notes || (a.documents?.length ?? 0) > 0);
   // Normalise to lowercase for comparison so the filter works regardless of
@@ -493,9 +494,10 @@ export default function ResultsPage() {
                 {/* Category rows */}
                 <div style={{ background: 'var(--paper)', border: '1px solid var(--line)' }}>
                   {categories.map((cat, i) => {
-                    const pct   = Math.round(cat.percentage ?? 0);
-                    const color = scoreColor(pct);
-                    const label = scoreLabel(pct, lang);
+                    const scored = categoryAvailable(cat);
+                    const pct   = scored ? Math.round(cat.percentage) : 0;
+                    const color = scored ? scoreColor(pct) : 'var(--ink-4)';
+                    const label = scored ? scoreLabel(pct, lang) : 'N/A';
                     return (
                       <div key={cat.id} className="rp-row rp-cat" style={{
                         borderBottom: i < categories.length - 1 ? '1px solid var(--line)' : 'none',
@@ -515,7 +517,7 @@ export default function ResultsPage() {
                         </div>
                         {/* Score / max */}
                         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: 'var(--ink-3)', textAlign: 'right' }}>
-                          {cat.score}/{cat.max_score} {lang === 'tr' ? 'puan' : 'pts'}
+                          {scored ? `${cat.score}/${cat.max_score} ${lang === 'tr' ? 'puan' : 'pts'}` : ''}
                         </span>
                         {/* Percentage */}
                         <span style={{
@@ -523,7 +525,7 @@ export default function ResultsPage() {
                           color, textAlign: 'right', letterSpacing: '-0.02em',
                           fontVariantNumeric: 'tabular-nums',
                         }}>
-                          {pct}%
+                          {scored ? `${pct}%` : '—'}
                         </span>
                         {/* Label badge */}
                         <span style={{

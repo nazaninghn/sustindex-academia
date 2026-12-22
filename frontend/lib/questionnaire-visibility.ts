@@ -66,8 +66,9 @@ function applies(q: FlowQuestion, parent: FlowQuestion, given: GivenAnswers): bo
   return Math.max(0, ...opening.map((c) => c.score)) >= minScore;
 }
 
-/** The gate was answered with the option that scores 0 ("No"). */
+/** The gate was answered with the option that scores 0 ("No"), or marked N/A. */
 function gateClosed(gate: FlowQuestion, given: GivenAnswers): boolean {
+  if (given.na[gate.id]) return true;
   const selected = given.choices[gate.id] ?? [];
   return gate.choices.find((c) => selected.includes(c.id))?.score === 0;
 }
@@ -76,7 +77,7 @@ function gateClosed(gate: FlowQuestion, given: GivenAnswers): boolean {
  * A question is hidden when
  *  1. it depends on another question (a follow-up, or G11 on its gate) whose
  *     answer does not call for it; or
- *  2. the gate question of its criterion was answered "No".
+ *  2. the gate question of its criterion was answered "No" or "not applicable".
  */
 export function isQuestionVisible(q: FlowQuestion, given: GivenAnswers, questions: readonly FlowQuestion[]): boolean {
   if (q.conditional_on_question != null) {

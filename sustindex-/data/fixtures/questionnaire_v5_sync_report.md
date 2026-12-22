@@ -40,6 +40,10 @@ fixture match the master document; review it before deploying.
 - **Follow-up points** go on top of the maximum, like the document bonus: a criterion is
   worth 20 pt (P 4 + I 6 + M 6 + R 4) and its follow-up "+1 bonus". A category never goes
   past 100%.
+- **Gates**: the gate question gives no points of its own; the 20 pt of a criterion are
+  those of P/I/M/R. "Hayır" follows the line beside each gate: "tüm layer'lar 0 puan"
+  scores 0 of 20, "N/A, 0 puan" leaves the criterion out of the score, and S8 ("tam puan
+  verilir") gets the full 20. G10's gate decides for G11 too.
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
   active question and answer option.
 - **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start
@@ -555,6 +559,21 @@ fixture match the master document; review it before deploying.
 - **FIN-07 COND:SEC:0** (q2192): Koşullu soru — koşul: ≥1 ihlal varsa
 - **HC-03 COND:SEC:0** (q2225): Koşullu soru — koşul: Her durumda
 - **RET-02 COND:SEC:0** (q2249): Koşullu soru — koşul: Her durumda
+
+## Effect of "Hayır" at a gate (12)
+
+- **G1 GATE** (q1839): zero. Source: "Hayır → Hayır → G1 tüm layer'lar 0 puan, G2'ye geç"
+- **G3 GATE** (q1849): zero. Source: "Hayır → Hayır → G3 tüm layer'lar 0 puan, G4'e geç"
+- **G10 GATE** (q1882): zero. Source: "Hayır → Hayır → G10 ve G11 tüm layer'lar 0 puan, G12'ye geç"
+- **E2 GATE** (q1920): zero. Source: "Hayır → Hayır → E2 tüm layer'lar 0 puan, E3'e geç"
+- **E3 GATE** (q1926): zero. Source: "Hayır → Hayır → E3 tüm layer'lar 0 puan, E4'e geç"
+- **E5 GATE** (q1936): zero. Source: "Hayır → Hayır → E5 tüm layer'lar 0 puan, E6'ya geç"
+- **S7 GATE** (q2020): zero. Source: "Hayır → Hayır → S7 tüm layer'lar 0 puan, S8'e geç"
+- **S8 GATE** (q2025): full. Source: "Hayır → Hayır → S8 tam puan (20 pt) verilir; bir sonraki kritere geç"
+- **S19 GATE** (q2078): zero. Source: "Hayır → Hayır → S19 tüm layer'lar 0 puan, S20'ye geç"
+- **S21 GATE** (q2089): zero. Source: "Hayır → Hayır → S21 tüm layer'lar 0 puan, S22'ye geç"
+- **EC6 GATE** (q2136): zero. Source: "Hayır → Hayır → EC6 tüm layer'lar 0 puan, EC7'ye geç"
+- **EC7 GATE** (q2141): zero. Source: "Hayır → Hayır → EC7 tüm layer'lar 0 puan, EC8'e geç"
 
 ## Question order (13)
 

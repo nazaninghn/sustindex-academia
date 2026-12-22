@@ -170,6 +170,13 @@ class GenerateReportViewTests(TestCase):
             'generate_report included sections for an unrelated survey',
         )
 
+    def test_a_category_that_does_not_apply_is_not_a_priority(self):
+        self.attempt.answers.update(not_applicable=True)
+        report_views.generate_report(self._request(self.user), attempt_id=self.attempt.id)
+        content = Report.objects.get(attempt=self.attempt).sections.get(title='ESG Analysis').content
+        self.assertIn('Score: Not applicable', content)
+        self.assertNotIn('priority area', content)
+
 
 class ViewReportTests(TestCase):
 
