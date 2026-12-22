@@ -10,12 +10,14 @@ Coverage:
 
 Notes:
   - The reports URLconf is disabled in the main urls.py (legacy template views).
-  - View tests call the view functions directly via RequestFactory so they
-    don't depend on URL routing.
+  - View tests call the view functions directly via RequestFactory. The views
+    redirect to each other by name, so those tests use this module as their
+    URLconf (see `urlpatterns` below).
 """
 
-from django.test import TestCase, RequestFactory
+from django.test import TestCase, RequestFactory, override_settings
 from django.contrib.auth import get_user_model
+from django.urls import include, path
 from django.utils import timezone
 
 from questionnaire.models import (
@@ -26,6 +28,8 @@ from .models import Report, ReportSection
 from . import views as report_views
 
 User = get_user_model()
+
+urlpatterns = [path('reports/', include('reports.urls'))]
 
 
 # ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -46,7 +50,6 @@ def make_completed_attempt(user: User) -> QuestionnaireAttempt:
         q = Question.objects.create(
             survey=survey, category=cat,
             text=f'Q{i}', question_type='choice', order=i,
-            skip_validation=True,
         )
         Choice.objects.create(question=q, text='Low',  score=0, order=0)
         Choice.objects.create(question=q, text='High', score=5, order=1)
@@ -71,9 +74,15 @@ class ReportModelTests(TestCase):
         self.user    = make_user()
         self.attempt = make_completed_attempt(self.user)
 
-    def test_report_str_contains_username(self):
-        report = Report.objects.create(attempt=self.attempt)
-        self.assertIn(self.user.username, str(report))
+    def test_report_str_identifies_attempt_without_queries(self):
+        """Fix R10-04: the admin list calls str() per row, so it must not load
+        the attempt or its user."""
+        Report.objects.create(attempt=self.attempt)
+        report = Report.objects.get(attempt=self.attempt)
+        with self.assertNumQueries(0):
+            text = str(report)
+        self.assertIn(f'#{self.attempt.pk}', text)
+        self.assertIn(f'{report.generated_at:%Y-%m-%d}', text)
 
     def test_report_section_ordering(self):
         """Sections must be returned ordered by `order` field (Meta.ordering)."""
@@ -96,8 +105,9 @@ class ReportModelTests(TestCase):
             Report.objects.create(attempt=self.attempt)
 
 
-# ─── View tests (RequestFactory — no URL routing needed) ──────────────────────
+# ─── View tests (RequestFactory) ──────────────────────────────────────────────
 
+@override_settings(ROOT_URLCONF=__name__)
 class GenerateReportViewTests(TestCase):
 
     def setUp(self):
@@ -136,10 +146,9 @@ class GenerateReportViewTests(TestCase):
         res = report_views.generate_report(request, attempt_id=self.attempt.id)
         # Redirects to view_report on success
         self.assertEqual(res.status_code, 302)
-        self.assertTrue(
-            Report.objects.filter(attempt=self.attempt).exists(),
-            'Report was not created by generate_report',
-        )
+        report = Report.objects.filter(attempt=self.attempt).first()
+        self.assertIsNotNone(report, 'Report was not created by generate_report')
+        self.assertEqual(res['Location'], f'/reports/view/{report.pk}/')
 
     def test_report_sections_scoped_to_survey(self):
         """
@@ -155,6 +164,7 @@ class GenerateReportViewTests(TestCase):
 
         report = Report.objects.get(attempt=self.attempt)
         section_titles = list(report.sections.values_list('title', flat=True))
+        self.assertIn('ESG Analysis', section_titles)
         self.assertNotIn(
             'Unrelated Cat Analysis', section_titles,
             'generate_report included sections for an unrelated survey',

@@ -40,7 +40,7 @@ class UserViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     # Fix R (Round 4): non-staff users must not be able to create users via
-    # POST /api/users/ (registration goes through the `register` action), and
+    # POST /api/v1/users/ (registration goes through the `register` action), and
     # must not be able to delete their own account silently.
     # Staff retains full CRUD access.
     def get_queryset(self):
@@ -49,9 +49,9 @@ class UserViewSet(viewsets.ModelViewSet):
         return User.objects.filter(id=self.request.user.id)
 
     def create(self, request, *args, **kwargs):
-        # Fix R: block direct POST /api/users/ for non-staff.
+        # Fix R: block direct POST /api/v1/users/ for non-staff.
         if not request.user.is_staff:
-            raise PermissionDenied('Use /api/users/register/ to create an account.')
+            raise PermissionDenied('Use /api/v1/users/register/ to create an account.')
         # Fix #30: use UserRegistrationSerializer for proper validation + password hashing.
         serializer = UserRegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

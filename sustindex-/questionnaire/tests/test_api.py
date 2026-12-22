@@ -19,7 +19,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from django.contrib.auth import get_user_model
-from .models import (
+from questionnaire.models import (
     Survey, Category, Question, Choice,
     QuestionnaireAttempt, Answer,
 )
@@ -51,7 +51,6 @@ def make_survey(n_questions: int = 3, name: str = 'Test Survey') -> Survey:
             text=f'Question {i + 1}',
             question_type='choice',
             order=i,
-            skip_validation=True,   # bypass full_clean in tests
         )
         Choice.objects.create(question=q, text='Weak', score=0, order=0)
         Choice.objects.create(question=q, text='Strong', score=5, order=1)
@@ -146,6 +145,19 @@ class AttemptTests(APITestCase):
             f'Expected ≤ 12 with proper prefetch_related.',
         )
 
+    def test_total_questions_is_counted_per_survey(self):
+        """The count is shared between attempts of one survey, never between surveys."""
+        bigger = make_survey(5, name='Bigger Survey')
+        for survey in (self.survey, bigger, self.survey):
+            QuestionnaireAttempt.objects.create(user=self.user, survey=survey)
+
+        self.client.force_authenticate(user=self.user)
+        res = self.client.get('/api/v1/attempts/my_attempts/')
+        self.assertEqual(
+            sorted((a['survey'], a['total_questions']) for a in res.data),
+            sorted([(self.survey.id, 3), (self.survey.id, 3), (bigger.id, 5)]),
+        )
+
 
 # ─── Answer submission ─────────────────────────────────────────────────────────
 
@@ -176,7 +188,7 @@ class AnswerTests(APITestCase):
     def test_submit_multiple_choice_answer(self):
         """choices_ids list is accepted for allow_multiple questions."""
         self.q2.allow_multiple = True
-        self.q2.save(skip_validation=True)
+        self.q2.save()
         choice_ids = list(self.q2.choices.values_list('id', flat=True))
 
         self.client.force_authenticate(user=self.user)
