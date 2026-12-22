@@ -1615,7 +1615,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "1.00"
     }
   },
   {
@@ -1946,7 +1947,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "1.00"
     }
   },
   {
@@ -2665,7 +2667,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "30.00"
     }
   },
   {
@@ -3247,7 +3250,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "20.00"
     }
   },
   {
@@ -4103,7 +4107,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "4.00"
     }
   },
   {
@@ -4576,7 +4581,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "0.01"
     }
   },
   {
@@ -4741,7 +4747,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "10.00"
     }
   },
   {
@@ -4902,11 +4909,13 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 1948,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "condition_note_tr": "Yalnızca su stresli bölgelerde faaliyetiniz varsa yanıtlayın; yoksa \"Bu soru geçerli değil (N/A)\" seçin.",
+      "condition_note_en": "Answer only if you operate in water-stressed areas; otherwise select \"Not applicable\"."
     }
   },
   {
@@ -5096,7 +5105,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "25.00"
     }
   },
   {
@@ -5594,7 +5604,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "20.00"
     }
   },
   {
@@ -5927,7 +5938,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "25.00"
     }
   },
   {
@@ -6285,7 +6297,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "0.01"
     }
   },
   {
@@ -6422,7 +6435,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "60.00"
     }
   },
   {
@@ -6612,7 +6626,7 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2003,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
@@ -6754,7 +6768,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "5.00"
     }
   },
   {
@@ -6948,7 +6963,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "0.01"
     }
   },
   {
@@ -7436,11 +7452,13 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2027,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "condition_note_tr": "Yalnızca çalışanlara önceden bildirim yaptıysanız yanıtlayın; yapmadıysanız \"Bu soru geçerli değil (N/A)\" seçin.",
+      "condition_note_en": "Answer only if employees were notified in advance; otherwise select \"Not applicable\"."
     }
   },
   {
@@ -7605,7 +7623,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "20.00"
     }
   },
   {
@@ -7791,7 +7810,7 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2037,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
@@ -8068,7 +8087,7 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2046,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
@@ -8349,7 +8368,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "20.00"
     }
   },
   {
@@ -9099,7 +9119,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "10.00"
     }
   },
   {
@@ -9625,7 +9646,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "1.00"
     }
   },
   {
@@ -9930,7 +9952,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "10.00"
     }
   },
   {
@@ -10302,7 +10325,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "60.00"
     }
   },
   {
@@ -10495,7 +10519,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "1.00"
     }
   },
   {
@@ -10740,7 +10765,7 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2132,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
@@ -11073,11 +11098,13 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2143,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "condition_note_tr": "Yalnızca yeşil tahvil veya SLL ihraç ettiyseniz yanıtlayın; etmediyseniz \"Bu soru geçerli değil (N/A)\" seçin.",
+      "condition_note_en": "Answer only if you issued a green bond or SLL; otherwise select \"Not applicable\"."
     }
   },
   {
@@ -11242,7 +11269,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "25.00"
     }
   },
   {
@@ -11403,11 +11431,13 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2153,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "condition_note_tr": "Yalnızca devlet yardımı alıyorsanız yanıtlayın; almıyorsanız \"Bu soru geçerli değil (N/A)\" seçin.",
+      "condition_note_en": "Answer only if you receive government support; otherwise select \"Not applicable\"."
     }
   },
   {
@@ -12585,7 +12615,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "conditional_on_min_value": "1.00"
     }
   },
   {
@@ -13705,7 +13736,7 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2224,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
@@ -14452,7 +14483,7 @@
       "is_gate": false,
       "numerical_thresholds": null,
       "conditional_on_question": 2248,
-      "conditional_on_min_score": 1,
+      "conditional_on_min_score": 0,
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
@@ -15488,7 +15519,8 @@
       "text_tr": "2–3 yıl önce",
       "text_en": "2–3 years ago",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -15500,7 +15532,8 @@
       "text_tr": "3 yıldan eski veya hiç yapılmadı",
       "text_en": "More than 3 years ago or never conducted",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -16640,7 +16673,8 @@
       "text_tr": "Yalnızca iç denetim",
       "text_en": "Internal audit only",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -16652,7 +16686,8 @@
       "text_tr": "Güvence alınmıyor",
       "text_en": "No assurance obtained",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -17900,7 +17935,8 @@
       "text_tr": "Bağımsız üçüncü taraf doğrulaması",
       "text_en": "Independent third-party verification",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -17912,7 +17948,8 @@
       "text_tr": "Yıllık azaltma hedefi belirlenmiş",
       "text_en": "Annual reduction target set",
       "score": 1,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -18464,7 +18501,8 @@
       "text_tr": "Kısmi TCFD; nitel risk tanımlaması",
       "text_en": "Partial TCFD; qualitative risk identification",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -18476,7 +18514,8 @@
       "text_tr": "TCFD raporlaması yok",
       "text_en": "No TCFD reporting",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -19316,7 +19355,8 @@
       "text_tr": "Hassas alanlar belirlendi; değerlendirme tamamlanmadı",
       "text_en": "Sensitive areas identified; assessment not completed",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -19328,7 +19368,8 @@
       "text_tr": "Değerlendirme yok",
       "text_en": "No assessment",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -19952,7 +19993,8 @@
       "text_tr": "Yalnızca tedarikçi anketi",
       "text_en": "Supplier survey only",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -19964,7 +20006,8 @@
       "text_tr": "İzleme mekanizması yok",
       "text_en": "No monitoring mechanism",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -24728,7 +24771,8 @@
       "text_tr": "Kısmi TCFD; nitel risk tanımlaması",
       "text_en": "Partial TCFD; qualitative risk identification",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -24740,7 +24784,8 @@
       "text_tr": "TCFD raporlaması yok",
       "text_en": "No TCFD reporting",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -26444,7 +26489,8 @@
       "text_tr": "Politika geliştirilme aşamasında",
       "text_en": "Policy under development",
       "score": 2,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -26456,7 +26502,8 @@
       "text_tr": "Taahhüt yok",
       "text_en": "No commitment",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -27176,7 +27223,8 @@
       "text_tr": "Ön tahmin yapıldı",
       "text_en": "Preliminary estimate made",
       "score": 3,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -27188,7 +27236,8 @@
       "text_tr": "Ölçülmüyor",
       "text_en": "Not measured",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {
@@ -27272,7 +27321,8 @@
       "text_tr": "ESG nitel olarak değerlendiriliyor",
       "text_en": "ESG assessed qualitatively",
       "score": 3,
-      "order": 2
+      "order": 2,
+      "opens_follow_up": false
     }
   },
   {
@@ -27284,7 +27334,8 @@
       "text_tr": "ESG entegrasyonu yok",
       "text_en": "No ESG integration",
       "score": 0,
-      "order": 3
+      "order": 3,
+      "opens_follow_up": false
     }
   },
   {

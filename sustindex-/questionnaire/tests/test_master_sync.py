@@ -119,6 +119,34 @@ class FixtureIntegrityTest(SimpleTestCase):
         bands = next(iter(banded.values()))['selection_bands']
         self.assertEqual([score_numerical(bands, n) for n in range(7)], [0, 2, 4, 4, 6, 6, 6])
 
+    def test_follow_ups_are_asked_under_the_condition_in_the_source(self):
+        """The line above each follow-up: "Koşullu soru — koşul: …"."""
+        def code(pk):
+            return self.questions[pk]['criterion_code']
+        follow_ups = {pk: f for pk, f in self.active().items() if f['layer'] == 'CONDITIONAL'}
+        self.assertEqual(len(follow_ups), 45)   # 43 with a condition, 2 after "Evet" (AG-11, RET-09)
+
+        values = {code(pk): float(f['conditional_on_min_value'])
+                  for pk, f in follow_ups.items() if 'conditional_on_min_value' in f}
+        self.assertEqual(values, {
+            'G1': 1, 'G3': 1, 'G8': 30, 'G12': 20,
+            'E2': 4, 'E5': 0.01, 'E6': 10, 'E8': 25, 'E11': 20, 'E13': 25,
+            'S1': 0.01, 'S2': 60, 'S4': 5, 'S5': 0.01, 'S9': 20, 'S14': 20, 'S19': 10, 'S22': 1, 'S24': 10,
+            'EC2': 60, 'EC3': 1, 'EC8': 25, 'FIN-07': 1,
+        })
+        always = {code(pk) for pk, f in follow_ups.items() if f['conditional_on_min_score'] == 0}
+        noted = {code(pk) for pk, f in follow_ups.items() if f.get('condition_note_tr') and f.get('condition_note_en')}
+        self.assertEqual(noted, {'E7', 'S8', 'EC7', 'EC9'})
+        self.assertEqual(always - noted, {'S3', 'S10', 'S12', 'EC5', 'HC-03', 'RET-02'})
+
+        opening = {}
+        for c in self.choices:
+            if not c['fields'].get('opens_follow_up', True):
+                opening.setdefault(c['fields']['question'], []).append(c['fields']['order'])
+        closed = {code(q): sorted(orders) for q, orders in opening.items()}
+        self.assertEqual(closed, {c: [2, 3] for c in (
+            'G4', 'G10', 'E1', 'E4', 'E9', 'E12', 'EC1', 'AG-02', 'FIN-01', 'FIN-03')})
+
     def test_follow_ups_come_after_their_parent(self):
         for pk, f in self.active().items():
             parent = f['conditional_on_question']

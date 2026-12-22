@@ -49,23 +49,53 @@ test('a gate answered "No" hides the rest of its criterion only', () => {
   assert.deepEqual(visible({ choices: { 1: [11] } }), [1, 2, 3]);
 });
 
-test('every follow-up of the shipped questionnaires can be reached', () => {
+test('a minimum value looks at the number itself, also when a higher number scores less', () => {
+  const rate = [{ max: 0, score: 6 }, { max: 0.5, score: 4 }, { min: null, max: null, score: 0 }];
+  const qs = [q(1, { question_type: 'numerical', choices: [], numerical_thresholds: rate }), followUp(2, 1, { conditional_on_min_value: '0.01' })];
+  const shown = (o) => isQuestionVisible(qs[1], given(o), qs);
+  assert.deepEqual([null, 0, 0.01, 0.3, 9].map((n) => shown({ numbers: { 1: n } })), [false, false, true, true, true]);
+  assert.equal(shown(), false);
+  assert.equal(shown({ numbers: { 1: 9 }, na: { 1: true } }), false);
+});
+
+test('a minimum score of 0 always shows the follow-up', () => {
+  const qs = [q(1, { question_type: 'numerical', choices: [], numerical_thresholds: BANDS }), followUp(2, 1, { conditional_on_min_score: 0 })];
+  for (const o of [{}, { numbers: { 1: 0 } }, { na: { 1: true } }]) assert.equal(isQuestionVisible(qs[1], given(o), qs), true);
+});
+
+test('only the options that open the follow-up show it', () => {
+  const choices = [{ id: 11, score: 1, opens_follow_up: true }, { id: 12, score: 1, opens_follow_up: false }, { id: 13, score: 0 }];
+  const qs = [q(1, { question_type: 'multi', choices }), followUp(2, 1)];
+  const shown = (...ids) => isQuestionVisible(qs[1], given({ choices: { 1: ids } }), qs);
+  assert.deepEqual([shown(), shown(11), shown(12), shown(13), shown(12, 13), shown(11, 12)], [false, true, false, false, false, true]);
+});
+
+test('every follow-up of the shipped questionnaires opens exactly under its condition', () => {
   const rows = JSON.parse(readFileSync(new URL('../../sustindex-/data/fixtures/questionnaire_v5.json', import.meta.url), 'utf8'));
   const choices = new Map();
   for (const r of rows.filter((x) => x.model === 'questionnaire.choice')) {
     const list = choices.get(r.fields.question) ?? [];
-    list.push({ id: r.pk, score: r.fields.score > 0 ? 1 : 0 });   // users get 0 / 1, not the points
+    list.push({ id: r.pk, score: r.fields.score > 0 ? 1 : 0, opens_follow_up: r.fields.opens_follow_up });   // users get 0 / 1, not the points
     choices.set(r.fields.question, list);
   }
   const qs = rows.filter((r) => r.model === 'questionnaire.question').map((r) => ({ id: r.pk, ...r.fields, choices: choices.get(r.pk) ?? [] }));
-  const best = given();
-  for (const x of qs) {
-    if (x.question_type === 'numerical') {
-      const top = (x.numerical_thresholds ?? []).reduce((a, b) => (b.score > a.score ? b : a), { score: -1 });
-      best.numbers[x.id] = top.min ?? top.max ?? 0;
-    } else best.choices[x.id] = x.choices.filter((c) => c.score > 0).slice(0, 1).map((c) => c.id);
+  const counts = { always: 0, number: 0, option: 0 };
+  for (const x of qs.filter((f) => f.layer === 'CONDITIONAL' && f.is_active)) {
+    const parent = qs.find((p) => p.id === x.conditional_on_question);
+    const shown = (o) => isQuestionVisible(x, given(o), qs);
+    if (x.conditional_on_min_score === 0) {
+      counts.always++;
+      assert.equal(shown(), true, `question ${x.id}`);
+    } else if (parent.question_type === 'numerical') {
+      counts.number++;
+      const min = Number(x.conditional_on_min_value);
+      assert.deepEqual([shown({ numbers: { [parent.id]: min - 0.01 } }), shown({ numbers: { [parent.id]: min } })], [false, true], `question ${x.id}`);
+    } else {
+      counts.option++;
+      const opening = parent.choices.map((c) => shown({ choices: { [parent.id]: [c.id] } }));
+      assert.deepEqual(new Set(opening), new Set([true, false]), `question ${x.id}`);
+      assert.equal(opening[0], true, `question ${x.id}`);
+    }
   }
-  const followUps = qs.filter((x) => x.conditional_on_question);
-  assert.ok(followUps.length > 40);
-  assert.deepEqual(followUps.filter((x) => !isQuestionVisible(x, best, qs)).map((x) => x.id), []);
+  assert.deepEqual(counts, { always: 10, number: 23, option: 12 });
 });

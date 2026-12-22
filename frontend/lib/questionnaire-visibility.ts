@@ -19,10 +19,12 @@ export interface FlowQuestion {
   criterion_code?: string;
   layer?: string;
   is_gate?: boolean;
-  choices: { id: number; score: number }[];
+  /** `opens_follow_up` is missing from an older backend, where every option opens it. */
+  choices: { id: number; score: number; opens_follow_up?: boolean }[];
   numerical_thresholds?: ScoreBand[] | null;
   conditional_on_question?: number | null;
   conditional_on_min_score?: number;
+  conditional_on_min_value?: string | number | null;
 }
 
 /** What the user has entered so far, by question id. */
@@ -44,12 +46,24 @@ export function bandScore(bands: ScoreBand[] | null | undefined, value: number |
 
 const isGate = (q: FlowQuestion) => !!q.is_gate || q.layer === 'GATE';
 
-/** Score of the answer a follow-up question depends on; 0 when unanswered or not applicable. */
-function parentScore(parent: FlowQuestion, given: GivenAnswers): number {
-  if (given.na[parent.id]) return 0;
-  if (parent.question_type === 'numerical') return bandScore(parent.numerical_thresholds, given.numbers[parent.id]);
+/**
+ * Whether the answer to `parent` calls for the follow-up question `q`.
+ *
+ * `conditional_on_min_value` compares the number that was entered. Otherwise the
+ * score counts: that of the number, or that of the best selected option that opens
+ * follow-ups. A minimum score of 0 means "in every case".
+ */
+function applies(q: FlowQuestion, parent: FlowQuestion, given: GivenAnswers): boolean {
+  const minScore = q.conditional_on_min_score ?? 1;
+  const minValue = q.conditional_on_min_value ?? null;
+  if (minValue === null && minScore === 0) return true;
+  if (given.na[parent.id]) return false;
+  const value = given.numbers[parent.id] ?? null;
+  if (minValue !== null) return value !== null && value >= Number(minValue);
+  if (parent.question_type === 'numerical') return bandScore(parent.numerical_thresholds, value) >= minScore;
   const selected = given.choices[parent.id] ?? [];
-  return parent.choices.reduce((max, c) => (selected.includes(c.id) ? Math.max(max, c.score) : max), 0);
+  const opening = parent.choices.filter((c) => selected.includes(c.id) && c.opens_follow_up !== false);
+  return Math.max(0, ...opening.map((c) => c.score)) >= minScore;
 }
 
 /** The gate was answered with the option that scores 0 ("No"). */
@@ -60,14 +74,14 @@ function gateClosed(gate: FlowQuestion, given: GivenAnswers): boolean {
 
 /**
  * A question is hidden when
- *  1. it depends on another question (a follow-up, or G11 on the G10 gate) that
- *     scores less than `conditional_on_min_score`; or
+ *  1. it depends on another question (a follow-up, or G11 on its gate) whose
+ *     answer does not call for it; or
  *  2. the gate question of its criterion was answered "No".
  */
 export function isQuestionVisible(q: FlowQuestion, given: GivenAnswers, questions: readonly FlowQuestion[]): boolean {
   if (q.conditional_on_question != null) {
     const parent = questions.find((x) => x.id === q.conditional_on_question);
-    if (parent && parentScore(parent, given) < (q.conditional_on_min_score ?? 1)) return false;
+    if (parent && !applies(q, parent, given)) return false;
   }
   if (q.criterion_code && !isGate(q)) {
     const gate = questions.find((x) => x.criterion_code === q.criterion_code && isGate(x));

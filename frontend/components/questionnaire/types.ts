@@ -8,6 +8,8 @@ export interface Choice {
   text_tr?: string;
   score: number;
   order: number;
+  /** Selecting it shows the follow-up of the question */
+  opens_follow_up?: boolean;
 }
 
 export interface NumericalThreshold {
@@ -40,6 +42,9 @@ export interface Question {
   numerical_thresholds?: NumericalThreshold[] | null;
   conditional_on_question?: number | null;
   conditional_on_min_score?: number;
+  conditional_on_min_value?: string | null;
+  /** Who should answer this follow-up, in the requested language */
+  condition_note?: string;
   bonus_points?: number;
   /** Extra points for attaching the expected supporting document (master bank "📎 Belge (+N pt)") */
   document_bonus_points?: number;

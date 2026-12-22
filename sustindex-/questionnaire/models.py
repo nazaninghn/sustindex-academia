@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 from .thresholds import max_numerical_score, score_numerical
+from .visibility import shown_question_ids
 
 # Most points a core PDCA layer question can give (P 4 + I 6 + M 6 + R 4 = 20
 # per criterion).  Multi-select options can add up to more than that (G11 P
@@ -308,7 +309,26 @@ class Question(models.Model):
     conditional_on_min_score = models.PositiveSmallIntegerField(
         default=1,
         verbose_name=_('Conditional Min Score'),
-        help_text=_('Show this question only when the parent question scores ≥ this value (default 1 = any non-zero answer).'),
+        help_text=_('Show this question only when the parent question scores ≥ this value '
+                    '(default 1 = any non-zero answer, 0 = always show it).'),
+    )
+    # GRI master bank "koşul: ≥60%" / "koşul: LTIR > 0". The number itself is
+    # compared, because a follow-up may belong to the answers that score less.
+    conditional_on_min_value = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        verbose_name=_('Conditional Min Value'),
+        help_text=_('For a follow-up of a numerical question: show it only when the number entered there is '
+                    '≥ this value. Used instead of the minimum score.'),
+    )
+    # Conditions no other answer can tell ("Devlet yardımı alınıyorsa").
+    condition_note_tr = models.CharField(
+        max_length=300, blank=True,
+        verbose_name=_('Condition Note (Turkish)'),
+        help_text=_('Shown with the question: who should answer it, and that others mark it N/A.'),
+    )
+    condition_note_en = models.CharField(
+        max_length=300, blank=True,
+        verbose_name=_('Condition Note (English)'),
     )
     bonus_points = models.PositiveSmallIntegerField(
         default=0,
@@ -416,6 +436,12 @@ class Choice(models.Model):
     text_en = models.CharField(max_length=500, blank=True, verbose_name=_('Choice Text (English)'))
     score = models.IntegerField(default=0, verbose_name=_('Score'))
     order = models.IntegerField(default=0, verbose_name=_('Display Order'))
+    # GRI master bank "koşul: A veya B": the other options do not lead to the follow-up.
+    opens_follow_up = models.BooleanField(
+        default=True,
+        verbose_name=_('Opens Follow-up'),
+        help_text=_('Selecting this option shows the follow-up of this question, if it has one.'),
+    )
     
     class Meta:
         verbose_name = _('Choice')
@@ -605,6 +631,8 @@ class QuestionnaireAttempt(models.Model):
                     if not q.is_gate:
                         gate_skipped_qids.add(q.id)
 
+        shown_qids = shown_question_ids(all_questions, all_answers)
+
         # Document bonus ("📎 Belge … (+N pt)"): one query for the answers that
         # have a file, made only when a question in this survey offers a bonus.
         answers_with_documents: set = set()
@@ -627,8 +655,10 @@ class QuestionnaireAttempt(models.Model):
             cat_bonus = 0
 
             for question in cat_questions:
-                if question.id in gate_skipped_qids:
-                    continue  # excluded by gate — contributes 0 to both score and max
+                if question.id in gate_skipped_qids or question.id not in shown_qids:
+                    # Closed by its gate, or a follow-up that was not asked:
+                    # contributes 0 to both score and max.
+                    continue
                 answer = answers_by_qid.get(question.id)
                 # N/A: exclude the question entirely (no score, no max_possible denominator).
                 # This prevents N/A from penalising the percentage — it's treated as if
@@ -833,13 +863,18 @@ class Answer(models.Model):
         if qt == 'numerical':
             return self._score_numerical()
         if q.is_multi_select:
-            selected = list(self.choices.all())
-            if not selected and self.choice_id:
-                # saved before the question became multi-select
-                selected = [self.choice]
-            return q.score_selection(selected)
+            return q.score_selection(self.selected_choices())
         # binary / single / choice / mixed / text
         return self.choice.score if self.choice else 0
+
+    def selected_choices(self):
+        """The selected options, for single- and multi-select questions alike."""
+        if self.question.is_multi_select:
+            selected = list(self.choices.all())
+            if selected:
+                return selected
+        # Also a multi-select answer saved before the question became multi-select.
+        return [self.choice] if self.choice_id else []
 
     def get_document_bonus(self, has_document=None, base_score=None):
         """Points for a supporting document (master bank: "📎 Belge … (+N pt)").
