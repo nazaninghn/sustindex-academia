@@ -112,12 +112,13 @@ class FixtureIntegrityTest(SimpleTestCase):
             self.assertTrue(any(score_numerical(bands, v) == top for v in (0, 100, 1000)),
                             f'question {pk}: top score unreachable')
 
-    def test_only_g2_is_scored_by_number_of_selections(self):
-        """Source, G2 I: "Toplam max 6 pt. 4+ fonksiyon=6, 2–3=4, 1=2, 0=0"."""
+    def test_questions_scored_by_number_of_selections(self):
+        """Source, G2 I: "Toplam max 6 pt. 4+ fonksiyon=6, 2–3=4, 1=2, 0=0".
+        Source, follow-up of G4: "3+ paydaş grubu dahil edilmişse +1 puan bonus"."""
         banded = {pk: q for pk, q in self.questions.items() if q.get('selection_bands')}
-        self.assertEqual([(q['criterion_code'], q['layer']) for q in banded.values()], [('G2', 'I')])
-        bands = next(iter(banded.values()))['selection_bands']
-        self.assertEqual([score_numerical(bands, n) for n in range(7)], [0, 2, 4, 4, 6, 6, 6])
+        self.assertEqual([(q['criterion_code'], q['layer']) for q in banded.values()], [('G2', 'I'), ('G4', 'CONDITIONAL')])
+        points = [[score_numerical(q['selection_bands'], n) for n in range(7)] for q in banded.values()]
+        self.assertEqual(points, [[0, 2, 4, 4, 6, 6, 6], [0, 0, 0, 1, 1, 1, 1]])
 
     def test_follow_ups_are_asked_under_the_condition_in_the_source(self):
         """The line above each follow-up: "Koşullu soru — koşul: …"."""

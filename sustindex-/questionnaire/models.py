@@ -200,7 +200,8 @@ class Category(models.Model):
             answer = answers_by_qid.get(question.id)
             if answer:
                 total_score += answer.get_total_score() + answer.get_document_bonus()
-            total_possible += question.get_max_possible_score()
+            if not question.is_follow_up:
+                total_possible += question.get_max_possible_score()
 
         if total_possible == 0:
             return 0
@@ -406,6 +407,13 @@ class Question(models.Model):
         if self.is_multi_select:
             return self.score_selection([c for c in choices if c.score > 0])
         return max((c.score for c in choices), default=0)
+
+    @property
+    def is_follow_up(self):
+        """A follow-up gives points on top of the maximum: in the GRI master bank a
+        criterion is worth 20 pt (P 4 + I 6 + M 6 + R 4) and its follow-up "+1 bonus".
+        G11's P/I/M/R questions depend on its gate too, but are ordinary questions."""
+        return self.layer == 'CONDITIONAL' or bool(self.conditional_on_question_id and self.bonus_points)
 
     def score_selection(self, selected):
         """Points for a multi-select answer, given the selected choices."""
@@ -652,6 +660,7 @@ class QuestionnaireAttempt(models.Model):
 
             cat_score = 0
             cat_possible = 0
+            cat_follow_ups = 0
             cat_bonus = 0
 
             for question in cat_questions:
@@ -667,15 +676,20 @@ class QuestionnaireAttempt(models.Model):
                     continue
                 if answer:
                     base = answer.get_total_score()
-                    cat_score += base
+                    if question.is_follow_up:
+                        cat_follow_ups += base
+                    else:
+                        cat_score += base
                     cat_bonus += answer.get_document_bonus(
                         has_document=answer.pk in answers_with_documents, base_score=base)
-                cat_possible += question.get_max_possible_score()
+                if not question.is_follow_up:
+                    cat_possible += question.get_max_possible_score()
 
-            # The bonus is extra credit on top of the maximum (the master bank's
-            # module maximum counts the best options only), so it can make up
-            # for weaker answers but never lifts a category past 100%.
-            bonus_applied = max(0, min(cat_score + cat_bonus, cat_possible) - cat_score)
+            # Follow-ups and documents are extra credit on top of the maximum (the
+            # master bank's maximums count neither), so they can make up for
+            # weaker answers but never lift a category past 100%.
+            cat_score += max(0, min(cat_follow_ups, cat_possible - cat_score))
+            bonus_applied = max(0, min(cat_bonus, cat_possible - cat_score))
             cat_score += bonus_applied
             total_bonus_sum += bonus_applied
 

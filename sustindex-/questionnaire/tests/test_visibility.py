@@ -84,15 +84,31 @@ class ShownQuestionsTest(TestCase):
             answer.choices.set(parent.choices.filter(text__in=picked))
             self.assertEqual(self.counts(), (1, shown, 6), picked)
 
-    def test_a_follow_up_that_was_not_asked_costs_no_points(self):
+    def test_follow_up_points_go_on_top_of_the_maximum(self):
+        """Source: a criterion is worth 20 pt, its follow-up gives "+1 bonus"."""
         self.answer(self.gate, 'No')
-        for value, answered, expected in ((12, None, (0, 6)), (30, None, (2, 10)), (30, 'Yes', (6, 10)), (12, 'Yes', (0, 6))):
+        for value, answered, expected in ((12, None, (0, 6)), (30, None, (2, 6)), (30, 'No', (2, 6)), (30, 'Yes', (6, 6)), (12, 'Yes', (0, 6))):
             self.answer(self.number, value)
             if answered:
                 self.answer(self.follow_up, answered)
             result = self.attempt.get_category_breakdown()
             gate = 4   # the gate itself stays in the maximum
             self.assertEqual((result['total_score'], result['total_possible'] - gate), expected, (value, answered))
+
+    def test_follow_up_points_never_lift_a_category_past_its_maximum(self):
+        for question in (self.gate, self.behind_gate):
+            Question.objects.filter(pk=question.pk).update(is_active=False)
+        self.answer(self.number, 95)
+        self.answer(self.follow_up, 'Yes')
+        category = self.attempt.get_category_breakdown()['categories'][0]
+        self.assertEqual((category['score'], category['max_score'], category['percentage']), (6, 6, 100))
+        self.assertEqual(self.number.category.get_category_score(self.attempt), 100)
+
+    def test_a_question_that_depends_on_a_gate_is_not_extra_credit(self):
+        """G11's P/I/M/R questions depend on its gate but belong to the 20 pt."""
+        self.behind_gate.conditional_on_question = self.gate
+        self.assertEqual([q.is_follow_up for q in (self.number, self.follow_up, self.gate, self.behind_gate)],
+                         [False, True, False, False])
 
     def test_the_note_of_a_condition_follows_the_language(self):
         Question.objects.filter(pk=self.follow_up.pk).update(condition_note_tr='Varsa', condition_note_en='If any')
