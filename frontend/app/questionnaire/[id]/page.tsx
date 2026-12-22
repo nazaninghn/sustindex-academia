@@ -116,7 +116,7 @@ export default function QuestionnairePage() {
           <span>{qs.exitErr}</span>
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             <button
-              onClick={qs.navigateToDashboard}
+              onClick={qs.leave}
               style={{
                 background: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.5)',
                 color: '#fff', padding: '4px 12px', cursor: 'pointer', fontSize: 11,

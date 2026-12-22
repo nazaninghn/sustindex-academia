@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { attemptAPI, elearningAPI, surveyAPI, actionTaskAPI } from '@/lib/api';
 import type { ActionTask } from '@/lib/api';
 import { onDataChange } from '@/lib/events';
-import { PHASES, buildModel, rankCategories } from '@/lib/dashboard-data';
+import { PHASES, buildModel, phaseOfAttempt, rankCategories } from '@/lib/dashboard-data';
 import type { DashAttempt, SurveyLite } from '@/lib/dashboard-data';
 import { Reveal, useInView } from '@/components/dashboard/motion';
 import { Ic } from '@/components/dashboard/icons';
@@ -167,8 +167,7 @@ export default function DashboardPage() {
       .then((data: DashAttempt[] | { results: DashAttempt[] }) => {
         if (!mountedRef.current) return;
         const list = Array.isArray(data) ? data : (data?.results ?? []);
-        const V5_PATTERNS = ['Strateji', 'Cevre', 'Sosyal', 'Ekonomik', 'GRI Sector:'];
-        setAttempts(list.filter((a) => V5_PATTERNS.some((p) => (a.survey_name || '').includes(p))));
+        setAttempts(list.filter((a) => phaseOfAttempt(a) > 0));
       })
       .catch(() => { if (mountedRef.current) setHasLoadErr(true); })
       .finally(() => { if (mountedRef.current) setLoading(false); });

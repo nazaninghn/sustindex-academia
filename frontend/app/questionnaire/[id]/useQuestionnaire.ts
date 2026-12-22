@@ -140,6 +140,8 @@ export function useQuestionnaire() {
   const [questions,   setQuestions]   = useState<Question[]>([]);
   const [surveyName,  setSurveyName]  = useState('');
   const [cycleName,   setCycleName]   = useState('');
+  /** Made in the admin: no GRI phases, so no phase grouping, locking or "phase complete" screen. */
+  const [isCustom,    setIsCustom]    = useState(false);
   const [currentIdx,  setCurrentIdx]  = useState(0);
   const [loading,     setLoading]     = useState(true);
   const [saving,      setSaving]      = useState(false);
@@ -202,9 +204,7 @@ export function useQuestionnaire() {
       // Fix #22: abort if the component was unmounted while the fetch was in flight
       if (!mountedRef.current) return;
       setSurveyName(survey.name || '');
-      const qs: Question[] = (filteredQs as unknown as Question[]).sort(
-        (a: Question, b: Question) => a.order - b.order
-      );
+      const qs = filteredQs as unknown as Question[];   // in the API's order: category by category
       setQuestions(qs);
     } catch { /* non-fatal — keep showing previous texts */ }
   }, [id]); // id is stable for the lifetime of this page
@@ -221,6 +221,7 @@ export function useQuestionnaire() {
 
       // Persist the cycle name so the questionnaire header can label this assessment.
       if (attempt.cycle_name) setCycleName(attempt.cycle_name);
+      setIsCustom(attempt.is_custom === true);
 
       const { surveyAPI } = await import('@/lib/api');
       if (!attempt.survey) {
@@ -239,9 +240,7 @@ export function useQuestionnaire() {
       ]);
       setSurveyName(survey.name || '');
 
-      const qs: Question[] = (filteredQs as unknown as Question[]).sort(
-        (a: Question, b: Question) => a.order - b.order
-      );
+      const qs = filteredQs as unknown as Question[];   // in the API's order: category by category
       setQuestions(qs);
 
       const preAnswers:   Record<number, number[]> = {};
@@ -312,6 +311,8 @@ export function useQuestionnaire() {
   }, [user, id, loadData]);
 
   /* ── Derived ── */
+  // The dashboard shows the GRI phases only; a custom questionnaire is continued from the Assessment Centre.
+  const exitPath    = isCustom ? '/surveys' : '/dashboard';
   const q           = questions[currentIdx];
   const total       = questions.length;          // full list (for index math)
   // isLast = true when there are no more visible questions after the current one
@@ -421,7 +422,7 @@ export function useQuestionnaire() {
     { match: 'Sector',              num: 4, label: lang === 'tr' ? 'Sektör Standardı'           : 'Sector Standard'             },
   ], [lang]);
 
-  const currentPhase = q
+  const currentPhase = q && !isCustom
     ? GRI_PHASES.find(({ match }) => phaseMatchName(q).includes(match)) ?? null
     : null;
 
@@ -454,11 +455,12 @@ export function useQuestionnaire() {
    * Phase 1 is always unlocked; phase N+1 unlocks only when phase N is 100% answered.
    */
   const unlockedUpToPhase = useMemo(() => {
+    if (isCustom) return 4;
     for (let p = 1; p <= 4; p++) {
       if (!isPhaseComplete(p)) return p;
     }
     return 4; // all phases answered
-  }, [isPhaseComplete]);
+  }, [isPhaseComplete, isCustom]);
 
   /* ── Handlers ── */
   // Fix C-3: use functional updater form throughout so rapid state changes
@@ -657,6 +659,7 @@ export function useQuestionnaire() {
         const boundary  = phaseBoundaries[qPhaseNum];
         const isLastOfPhase = boundary != null && currentIdx === boundary.end;
         if (
+          !isCustom &&
           isLastOfPhase &&
           qPhaseNum < 4 &&
           isPhaseComplete(qPhaseNum) &&
@@ -783,7 +786,7 @@ export function useQuestionnaire() {
     }
     // Only navigate when the save actually succeeded.
     if (!saveFailed) {
-      router.push('/dashboard');
+      router.push(exitPath);
     }
   };
 
@@ -798,7 +801,7 @@ export function useQuestionnaire() {
       const key = qItem.category_name;
       let ch = byName.get(key);
       if (!ch) {
-        const phase = griPhaseOf(qItem);
+        const phase = isCustom ? undefined : griPhaseOf(qItem);
         ch = {
           key,
           label: (lang === 'tr' ? qItem.category_name_tr : qItem.category_name_en) || key,
@@ -818,10 +821,10 @@ export function useQuestionnaire() {
       else if (ch.firstOpenIdx < 0) ch.firstOpenIdx = i;
     });
     return out;
-  }, [questions, answers, textAnswers, numericalAnswers, naAnswers, lang]);
+  }, [questions, answers, textAnswers, numericalAnswers, naAnswers, lang, isCustom]);
 
-  /** Navigate to dashboard (used by the "Exit Anyway" button in the error banner) */
-  const navigateToDashboard = () => router.push('/dashboard');
+  /** Leave the questionnaire (used by the "Exit Anyway" button in the error banner) */
+  const leave = () => router.push(exitPath);
 
   return {
     /* routing */
@@ -894,7 +897,7 @@ export function useQuestionnaire() {
     handleJumpTo,
     handleJumpToNextFlagged,
     handleSaveAndExit,
-    navigateToDashboard,
+    leave,
     /* state setters */
     setPhaseComplete,
     setCurrentIdx,

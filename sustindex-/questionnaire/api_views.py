@@ -15,7 +15,7 @@ from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
 )
-from .phases import ASSESSMENT_PHASES, phase_of
+from .phases import ASSESSMENT_PHASES, PROJECT_SURVEY_PKS, is_custom_survey, phase_of_survey
 from .serializers import (
     SurveySerializer, SurveyListSerializer, SurveySessionSerializer, CategorySerializer,
     QuestionSerializer, ChoiceSerializer, QuestionnaireAttemptSerializer,
@@ -93,7 +93,6 @@ class SurveyViewSet(viewsets.ReadOnlyModelViewSet):
             .filter(is_active=True)
             .select_related('category', 'survey')
             .prefetch_related('choices')
-            .order_by('category', 'order')
         )
         # Sector filtering: when ?attempt=<id> is provided, look up the
         # attempt's selected_sector and include only universal + matching questions.
@@ -109,6 +108,13 @@ class SurveyViewSet(viewsets.ReadOnlyModelViewSet):
                 questions = questions.filter(Q(sector='') | Q(sector=sector))
             except (QuestionnaireAttempt.DoesNotExist, ValueError, TypeError):
                 pass  # unknown/invalid attempt_id → return all active questions
+        # Reading order: category by category.  The order fields default to 0,
+        # so categories that share one follow their first question's order, and
+        # rows that still tie stay in the order they were added in.
+        from django.db.models import F, Min, Window
+        questions = questions.annotate(
+            _category_start=Window(Min('order'), partition_by=[F('category')]),
+        ).order_by('category__order', '_category_start', 'category_id', 'order', 'pk')
         serializer = QuestionSerializer(questions, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -331,17 +337,22 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
             # Sector requires Phase 3 (v4) OR Economic/Bolum4 (v5).
             # The UI already gates navigation but without backend enforcement
             # a direct API call can skip phases.
+            # Surveys made in the admin are outside this order: they have no
+            # prerequisite, and completing one (a copy of a phase, say) does
+            # not unlock a phase.
+            phase_attempts = QuestionnaireAttempt.objects.filter(
+                user=user, is_completed=True, survey__in=PROJECT_SURVEY_PKS,
+            )
             PHASE_PREREQS = [
                 ('GRI 2:',      'GRI 1:'),
                 ('GRI 3:',      'GRI 2:'),
             ]
-            survey_name = (survey.name or '') if survey else ''
+            is_phase = survey is not None and not is_custom_survey(survey.pk)
+            survey_name = (survey.name or '') if is_phase else ''
             for current_prefix, required_prefix in PHASE_PREREQS:
                 if survey_name.startswith(current_prefix):
-                    has_prereq = QuestionnaireAttempt.objects.filter(
-                        user=user,
+                    has_prereq = phase_attempts.filter(
                         survey__name__startswith=required_prefix,
-                        is_completed=True,
                     ).exists()
                     if not has_prereq:
                         required_label = required_prefix.rstrip(':')
@@ -358,10 +369,7 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
             # v5 "Bolum 4: Ekonomik" to be completed (accept both naming schemes).
             if survey_name.startswith('GRI Sector:'):
                 from django.db.models import Q as _Q
-                has_prereq = QuestionnaireAttempt.objects.filter(
-                    user=user,
-                    is_completed=True,
-                ).filter(
+                has_prereq = phase_attempts.filter(
                     _Q(survey__name__startswith='GRI 3:') |
                     _Q(survey__name__icontains='Ekonomik')
                 ).exists()
@@ -493,7 +501,7 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         )
         latest = {}
         for attempt in all_completed:
-            latest.setdefault(phase_of(attempt.survey.name if attempt.survey else ''), attempt)
+            latest.setdefault(phase_of_survey(attempt.survey), attempt)
 
         phases_data = [
             {

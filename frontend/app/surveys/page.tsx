@@ -1,5 +1,6 @@
 'use client';
-/* Assessment Centre (the Surveys page): manage assessment cycles and the five GRI phases.
+/* Assessment Centre (the Surveys page): manage assessment cycles and the five GRI phases, and open the
+   questionnaires made in the admin, which are listed under the phases and scored on their own.
    Every figure is read from the two requests this page has always made — GET /surveys/ and
    GET /attempts/my_attempts/ — and phase status comes from the shared, tested model in lib/dashboard-data.ts,
    so sequencing and locking are the same rules as before. Nothing here invents data. */
@@ -11,8 +12,8 @@ import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { surveyAPI, attemptAPI } from '@/lib/api';
-import { PHASES, buildModel, isInProgress, phaseOf } from '@/lib/dashboard-data';
-import type { DashAttempt, PhaseState, PhaseStatus } from '@/lib/dashboard-data';
+import { PHASES, buildModel, customSurveyStates, isInProgress, localised, phaseOfAttempt } from '@/lib/dashboard-data';
+import type { CustomSurvey, CustomSurveyState, DashAttempt, PhaseState, PhaseStatus } from '@/lib/dashboard-data';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
 import { surveyLabel } from '@/lib/survey-names';
 import { Ic } from '@/components/dashboard/icons';
@@ -32,18 +33,14 @@ const SECTORS = [
 ];
 
 /* ─── Types ──────────────────────────────────────────────────── */
-interface Survey {
-  id: number;
-  name: string; name_en?: string; name_tr?: string;
-  question_count?: number; total_questions?: number;
-}
+type Survey = CustomSurvey;   // GET /surveys/ returns the phases and the questionnaires made in the admin
 type Attempt = DashAttempt;
 
 const T = (lang: string, en: string, tr: string) => (lang === 'tr' ? tr : en);
 const fmtDate = (iso: string | null | undefined, lang: string) =>
   (iso ? new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 const cycleLabel = (c: string | null | undefined, lang: string) => (c ? c : T(lang, 'Unnamed cycle', 'Adsız dönem'));
-const surveyMatches = (s: Survey, key: string) => (s.name || '').includes(key) || (s.name_en || '').includes(key);
+const surveyMatches = (s: Survey, key: string) => !s.is_custom && ((s.name || '').includes(key) || (s.name_en || '').includes(key));
 const qCount = (s: Survey | null | undefined) => (s && typeof s.question_count === 'number' ? s.question_count : null);
 
 /** Grade letter exactly as returned by the API; colour family follows the app's gradeColor() rule (A / B / C / other). */
@@ -79,6 +76,7 @@ export default function SurveysPage() {
   const [loadErr,  setLoadErr]  = useState(false);
   const [starting, setStarting] = useState(false);
   const [startErr, setStartErr] = useState('');
+  const [customErr, setCustomErr] = useState('');   // same, for the questionnaires under the phases
   const [selectedSector, setSelectedSector] = useState<string | null>(null);
   const [showNewCycleModal, setShowNewCycleModal] = useState(false);
   const [newCycleName, setNewCycleName] = useState('');
@@ -113,7 +111,6 @@ export default function SurveysPage() {
     // Fix H-4: cancel in-flight requests when the component unmounts so we never
     // call setState on an already-unmounted component.
     const controller = new AbortController();
-    setLoading(true);
     Promise.all([
       surveyAPI.getSurveys(),
       attemptAPI.getMyAttempts(),
@@ -134,11 +131,12 @@ export default function SurveysPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [user]);
+  }, [user, lang]);   // survey names and descriptions come in the UI language
 
   /* ── Derived data ───────────────────────────────────────── */
-  // Only attempts of the five GRI phases belong to this page (same name keys as before).
-  const griAttempts = useMemo(() => attempts.filter((a) => phaseOf(a.survey_name) > 0), [attempts]);
+  // The journey, the figures and the history table cover the five GRI phases; the other questionnaires have their own list.
+  const griAttempts = useMemo(() => attempts.filter((a) => phaseOfAttempt(a) > 0), [attempts]);
+  const customs = useMemo(() => customSurveyStates(surveys, attempts), [surveys, attempts]);
   const all = useMemo(() => buildModel(griAttempts, surveys), [griAttempts, surveys]);
 
   // Active cycle = the cycle chosen in the selector; by default the pending new cycle (when the user arrived
@@ -171,23 +169,12 @@ export default function SurveysPage() {
   }, [surveys]);
 
   /* ── Handlers ───────────────────────────────────────────── */
-  const handleStart = useCallback(async (num: number, sector?: string, cycleName?: string) => {
+  const openSurvey = useCallback(async (surveyId: number, sector: string | undefined, cycle: string, onError: (msg: string) => void) => {
     if (submitLockRef.current) return;
-    setStartErr('');
-
-    const survey = num === 5 ? sectorSurvey(sector ?? null) : coreSurvey(num);
-    if (!survey) {
-      setStartErr(lang === 'tr' ? 'Anket bulunamadı.' : 'Survey not found.');
-      return;
-    }
-
     submitLockRef.current = true;
     setStarting(true);
     try {
-      // Priority: explicit cycleName (New Assessment modal) → the active cycle (pending new cycle or selected cycle)
-      const effectiveCycle = cycleName ?? activeCycleName;
-      if (pendingDashCycle !== null && effectiveCycle === pendingDashCycle) setPendingDashCycle(null); // consume it
-      const attempt = await attemptAPI.startAttempt(survey.id, sector, effectiveCycle);
+      const attempt = await attemptAPI.startAttempt(surveyId, sector, cycle);
       router.push(`/questionnaire/${attempt.id}`);
     } catch (err: unknown) {
       // Fix START-1: parse the API error so the user sees WHY it failed.
@@ -209,12 +196,36 @@ export default function SurveysPage() {
         msg = detail;
       }
 
-      setStartErr(msg);
+      onError(msg);
       setStarting(false);
     } finally {
       submitLockRef.current = false;
     }
-  }, [coreSurvey, sectorSurvey, lang, router, activeCycleName, pendingDashCycle]);
+  }, [lang, router]);
+
+  const handleStart = useCallback(async (num: number, sector?: string, cycleName?: string) => {
+    if (submitLockRef.current) return;
+    setStartErr('');
+
+    const survey = num === 5 ? sectorSurvey(sector ?? null) : coreSurvey(num);
+    if (!survey) {
+      setStartErr(lang === 'tr' ? 'Anket bulunamadı.' : 'Survey not found.');
+      return;
+    }
+
+    // Priority: explicit cycleName (New Assessment modal) → the active cycle (pending new cycle or selected cycle)
+    const effectiveCycle = cycleName ?? activeCycleName;
+    if (pendingDashCycle !== null && effectiveCycle === pendingDashCycle) setPendingDashCycle(null); // consume it
+    await openSurvey(survey.id, sector, effectiveCycle, setStartErr);
+  }, [coreSurvey, sectorSurvey, lang, activeCycleName, pendingDashCycle, openSurvey]);
+
+  // A questionnaire made in the admin: outside the phase order, labelled with the active cycle in the history.
+  const handleStartCustom = useCallback(async (surveyId: number) => {
+    setCustomErr('');
+    // A new cycle that has no phase yet is still waiting for Phase 1: keep it for when the user comes back.
+    if (viewingPendingNew) { try { localStorage.setItem('sx_pending_cycle', activeCycleName); } catch { /* ignore */ } }
+    await openSurvey(surveyId, undefined, activeCycleName, setCustomErr);
+  }, [activeCycleName, viewingPendingNew, openSurvey]);
 
   // New assessment = name a new cycle, then start phase 1 in it
   const handleNewCycle = useCallback(() => {
@@ -256,7 +267,7 @@ export default function SurveysPage() {
 
   type Row = { a: Attempt; phase: number; status: 'completed' | 'in_progress' | 'replaced'; pct: number };
   const rows: Row[] = griAttempts.slice().sort((x, y) => y.id - x.id).map((a) => ({
-    a, phase: phaseOf(a.survey_name),
+    a, phase: phaseOfAttempt(a),
     status: a.is_completed ? 'completed' : isInProgress(a) ? 'in_progress' : 'replaced',
     pct: a.total_questions > 0 ? Math.min(100, Math.round(((a.answered_count ?? 0) / a.total_questions) * 100)) : 0,
   }));
@@ -276,7 +287,7 @@ export default function SurveysPage() {
     const live = st.status === 'in_progress' ? att : null;
     const survey = isSector ? sectorSurvey(selectedSector) : coreSurvey(num);
     const prevDone = viewingPendingNew ? 0
-      : griAttempts.filter((x) => x.is_completed && phaseOf(x.survey_name) === num && (x.cycle_name ?? '') === activeCycleName).length;
+      : griAttempts.filter((x) => x.is_completed && phaseOfAttempt(x) === num && (x.cycle_name ?? '') === activeCycleName).length;
     const pct = st.status === 'completed' ? 100 : st.pct;
     // Question count: the attempt's own count once one exists, otherwise the survey's count from the API
     const questions = att ? `${att.total_questions}`
@@ -426,6 +437,60 @@ export default function SurveysPage() {
     );
   };
 
+  /* ── One questionnaire made in the admin ─────────────────── */
+  const customRow = ({ survey, status, live, result, answered, total: questions, pct, canRestart }: CustomSurveyState) => {
+    const name = localised(survey, 'name', lang);
+    const description = localised(survey, 'description', lang);
+    return (
+      <li key={survey.id}>
+        <div className="o-name">
+          <b>{name}</b>
+          {description && description !== name && <small title={description}>{description}</small>}
+        </div>
+        <div className="o-prog">
+          {live && <span className="ac-bar is-in_progress" role="img" aria-label={`${pct}%`}><span style={{ width: `${pct}%` }} /></span>}
+          <span>{live
+            ? <><b>{answered} / {questions}</b> {T(lang, 'answered', 'cevaplandı')} · <b>{pct}%</b></>
+            : <><b>{questions}</b> {T(lang, questions === 1 ? 'question' : 'questions', 'soru')}</>}</span>
+        </div>
+        <span className="o-status"><StatusChip status={status} lang={lang} /></span>
+        <div className="o-result">
+          {result && (
+            <>
+              <GradeBadge grade={result.overall_grade} />
+              <span><b>{(result.total_score ?? 0).toFixed(1)}%</b><small>{fmtDate(result.completed_at, lang)}</small></span>
+            </>
+          )}
+        </div>
+        <div className="o-act">
+          {canRestart && (
+            <button type="button" className="ac-linkbtn" onClick={() => handleStartCustom(survey.id)} disabled={starting}
+              aria-label={`${T(lang, 'New attempt', 'Yeni deneme')}: ${name}`}>
+              <Ic name="plus" size={12} />{T(lang, 'New attempt', 'Yeni deneme')}
+            </button>
+          )}
+          {result && (
+            <Link href={`/results/${result.id}`} className={live ? 'ac-linkbtn' : 'ac-btn ac-btn-sm'} aria-label={`${T(lang, 'View Results', 'Sonuçları Gör')}: ${name}`}>
+              {T(lang, 'View Results', 'Sonuçları Gör')} <Ic name="arrow" size={13} />
+            </Link>
+          )}
+          {live && (
+            <button type="button" className="ac-btn ac-btn-sm ac-btn-primary" onClick={() => router.push(`/questionnaire/${live.id}`)} disabled={starting}
+              aria-label={`${T(lang, 'Continue', 'Devam Et')}: ${name}`}>
+              {T(lang, 'Continue', 'Devam Et')} <Ic name="arrow" size={13} />
+            </button>
+          )}
+          {status === 'available' && (
+            <button type="button" className="ac-btn ac-btn-sm ac-btn-primary" onClick={() => handleStartCustom(survey.id)} disabled={starting}
+              aria-label={`${T(lang, 'Start', 'Başla')}: ${name}`}>
+              {startLabel} <Ic name="arrow" size={13} />
+            </button>
+          )}
+        </div>
+      </li>
+    );
+  };
+
   return (
     <div style={{ background: 'var(--cream)', minHeight: '100vh' }}>
       <AppNav />
@@ -538,10 +603,24 @@ export default function SurveysPage() {
         </section>
         </div>
 
+        {/* ── Questionnaires made in the admin ────────────── */}
+        {customs.length > 0 && (
+          <section className="ac-card ac-other" aria-labelledby="ac-other-h">
+            <div className="ac-card-head">
+              <div>
+                <h2 id="ac-other-h" className="ac-h2">{T(lang, 'Other Assessments', 'Diğer Değerlendirmeler')}</h2>
+                <p className="ac-sub">{T(lang, 'You can start these at any time. Each one has its own score, which is not part of your GRI score.', 'Bunları istediğiniz zaman başlatabilirsiniz. Her birinin kendi skoru vardır ve bu skor GRI skorunuza dahil edilmez.')}</p>
+              </div>
+            </div>
+            {customErr && <p className="ac-banner is-bad" role="alert"><Ic name="info" size={15} /><span>{customErr}</span></p>}
+            <ul className="ac-olist">{customs.map(customRow)}</ul>
+          </section>
+        )}
+
         {/* ── Overview KPIs ───────────────────────────────── */}
         <section className="ac-kpis" aria-label={T(lang, 'Assessment overview', 'Değerlendirme özeti')}>
           <article className="ac-card ac-kpi">
-            <div className="ac-kpi-head"><span className="ac-kpi-ic"><Ic name="layers" /></span><span>{T(lang, 'Total Assessments', 'Toplam Değerlendirme')}</span></div>
+            <div className="ac-kpi-head"><span className="ac-kpi-ic"><Ic name="layers" /></span><span>{T(lang, 'Total GRI Assessments', 'Toplam GRI Değerlendirmesi')}</span></div>
             <div className="ac-kpi-val">{total}</div>
             {total > 0 ? (
               <div className="ac-split" role="img" aria-label={T(lang, `${completed} completed, ${ongoing} in progress, ${replaced} replaced`, `${completed} tamamlandı, ${ongoing} devam ediyor, ${replaced} yenilendi`)}>
@@ -598,7 +677,7 @@ export default function SurveysPage() {
           <div className="ac-card-head">
             <div>
               <h2 id="ac-history-h" className="ac-h2">{T(lang, 'Assessment History', 'Değerlendirme Geçmişi')}</h2>
-              <p className="ac-sub">{T(lang, 'Every assessment record, newest first.', 'Tüm değerlendirme kayıtları, en yeni önce.')}</p>
+              <p className="ac-sub">{T(lang, 'Every GRI assessment record, newest first.', 'Tüm GRI değerlendirme kayıtları, en yeni önce.')}</p>
             </div>
             <div className="ac-seg" role="tablist" aria-label={T(lang, 'Filter assessments', 'Değerlendirmeleri filtrele')}>
               {(['all', 'completed', 'in_progress'] as const).map((f) => (

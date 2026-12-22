@@ -518,13 +518,13 @@ class QuestionnaireAttempt(models.Model):
                 Category.objects.filter(
                     questions__survey=self.survey,
                     questions__is_active=True,
-                ).distinct().order_by('order')
+                ).distinct().order_by('order', 'pk')
             )
             return cats
         return list(
             Category.objects.filter(
                 questions__is_active=True,
-            ).distinct().order_by('order')
+            ).distinct().order_by('order', 'pk')
         )
 
     def get_category_breakdown(self):
@@ -771,14 +771,14 @@ class QuestionnaireAttempt(models.Model):
         """
         if not self.is_completed:
             return []
-        from .gri_recommendations import get_recommendations_for_category
+        from .gri_recommendations import applies_to, get_recommendations_for_category
         breakdown = self.get_category_breakdown()
         recommendations = []
         for cat in breakdown['categories']:
             pct  = cat['percentage']
             name = cat['name']
             # Only recommend for categories below excellent (80%)
-            if pct < 80:
+            if pct < 80 and applies_to(cat, self.survey_id):
                 recs = get_recommendations_for_category(name, pct)
                 recommendations.extend(recs)
         # Sort: High priority first, then by score ascending

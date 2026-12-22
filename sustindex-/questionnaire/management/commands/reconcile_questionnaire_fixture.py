@@ -36,10 +36,7 @@ from django.db import connection, transaction
 from django.db.models import Q
 
 from questionnaire.models import Answer, Category, Choice, Question, Survey
-
-# Surveys the project shipped before the v5 questionnaire (18-29).  When a
-# survey is dropped from the fixture, add its id here to retire it.
-LEGACY_SURVEY_PKS = range(1, 18)
+from questionnaire.phases import LEGACY_SURVEY_PKS
 
 FIRST_ADMIN_PK = 1_000_001
 

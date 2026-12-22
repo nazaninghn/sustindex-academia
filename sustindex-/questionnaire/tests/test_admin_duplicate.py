@@ -64,7 +64,10 @@ class DuplicateActionTest(TestCase):
 
         self.assertEqual(copy.name, 'GRI 2: Governance (Copy)')
         self.assertFalse(copy.is_active)
-        self.assertEqual(columns(copy, 'name', 'is_active'), columns(self.survey, 'name', 'is_active'))
+        # The site prefers name_tr / name_en, so a copy that kept them could not be renamed with `name` alone.
+        self.assertEqual((copy.name_tr, copy.name_en), ('', ''))
+        renamed = ('name', 'name_tr', 'name_en', 'is_active')
+        self.assertEqual(columns(copy, *renamed), columns(self.survey, *renamed))
         new_cat = copy.categories.get()
         self.assertNotEqual(new_cat.pk, self.cat.pk)
         self.assertEqual(columns(new_cat, 'survey_id'), columns(self.cat, 'survey_id'))
@@ -107,6 +110,31 @@ class DuplicateActionTest(TestCase):
         copy, _ = self.duplicate_survey()
         self.assertEqual((self.survey.attempts.count(), copy.attempts.count()), (1, 0))
         self.assertEqual(Answer.objects.count(), 1)
+
+    def test_description_that_repeats_the_name_is_not_copied(self):
+        Survey.objects.filter(pk=self.survey.pk).update(description='GRI 2: Governance', description_tr='Yönetişim')
+        copy, _ = self.duplicate_survey()
+        self.assertEqual((copy.description, copy.description_tr, copy.description_en), ('', '', 'de'))
+
+    def test_admin_is_told_when_the_site_still_shows_the_old_name(self):
+        """For copies made before the names were left blank."""
+        shipped = Survey.objects.create(pk=20, name='Bolum 3: Sosyal Performans', name_tr='Sosyal', name_en='Social')
+        own = Survey.objects.create(pk=1_000_001, name='TISAX', name_en='Social', description=shipped.name, is_active=False)
+        level, text = self.run_action('survey', 'activate_surveys', shipped, own)[1]
+        self.assertEqual(level, 'warning')
+        self.assertIn('"TISAX"', text)
+        self.assertTrue(text.endswith('Survey Name (English), Description.'), text)
+
+        form = {'name': 'TISAX', 'name_en': 'TISAX', 'is_active': 'on',
+                **{f'categories-{k}': v for k, v in (('TOTAL_FORMS', 0), ('INITIAL_FORMS', 0))}}
+
+        def save(**changes):
+            self.client.cookies.pop('messages', None)   # those of the earlier requests
+            response = self.client.post(reverse('admin:questionnaire_survey_change', args=[own.pk]), {**form, **changes}, secure=True)
+            self.assertEqual(response.status_code, 302)
+            return [m.level_tag for m in get_messages(response.wsgi_request)]
+        self.assertIn('warning', save(name_en='Social'))
+        self.assertNotIn('warning', save())
 
     def test_long_name_is_shortened(self):
         Survey.objects.filter(pk=self.survey.pk).update(name='x' * 200)

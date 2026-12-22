@@ -7,6 +7,7 @@ from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
 )
+from .phases import is_custom_survey
 
 
 # ── Fix M-2: LocalisedRepresentationMixin ──────────────────────────────────
@@ -283,14 +284,19 @@ class SurveyListSerializer(LocalisedRepresentationMixin, serializers.ModelSerial
     per survey (N×3 queries → 1 query for the whole list).
     """
     question_count = serializers.SerializerMethodField()
+    # Made in the admin: listed apart from the five GRI phases (see phases.py).
+    is_custom = serializers.SerializerMethodField()
 
     class Meta:
         model = Survey
         fields = [
             'id', 'name', 'name_tr', 'name_en',
             'description', 'description_tr', 'description_en',
-            'is_active', 'allow_multiple_attempts', 'question_count',
+            'is_active', 'allow_multiple_attempts', 'question_count', 'is_custom',
         ]
+
+    def get_is_custom(self, obj):
+        return is_custom_survey(obj.pk)
 
     def get_question_count(self, obj):
         active_total = getattr(obj, '_active_total', None)
@@ -350,10 +356,17 @@ class SurveyNamesMixin(serializers.Serializer):
     `survey_name` is the untranslated name: the clients match phases against it
     ("GRI Sector:", "Ekonomik", …), so it stays the same in every language.
     `survey_name_tr` / `survey_name_en` are the names to show.
+    `is_custom` marks a survey made in the admin, which is never a phase
+    whatever its name.
     """
     survey_name    = serializers.SerializerMethodField()
     survey_name_tr = serializers.SerializerMethodField()
     survey_name_en = serializers.SerializerMethodField()
+    is_custom      = serializers.SerializerMethodField()
+
+    def get_is_custom(self, obj):
+        survey = self._survey_of(obj)
+        return is_custom_survey(survey.pk if survey else None)
 
     def _survey_of(self, obj):
         # Fix #10: the FK may be null.
@@ -545,7 +558,7 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         model = QuestionnaireAttempt
         fields = [
             'id', 'user', 'user_name', 'survey', 'survey_name',
-            'survey_name_tr', 'survey_name_en',
+            'survey_name_tr', 'survey_name_en', 'is_custom',
             'session', 'session_name', 'started_at', 'completed_at',
             'is_completed', 'total_score', 'overall_grade',
             'selected_sector', 'cycle_name', 'bookmarked_questions',
@@ -579,12 +592,12 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         # get_total_score / get_category_scores — avoids a second DB round-trip.
         if not obj.is_completed:
             return []
-        from .gri_recommendations import get_recommendations_for_category
+        from .gri_recommendations import applies_to, get_recommendations_for_category
         breakdown = self._breakdown(obj)
         language = self._get_lang(self.context.get('request')) or 'en'
         recs = []
         for cat in breakdown.get('categories', []):
-            if cat['percentage'] < 80:
+            if cat['percentage'] < 80 and applies_to(cat, obj.survey_id):
                 # Rules are picked by the untranslated name; only the label is translated.
                 label = self._category_label(cat)
                 recs.extend({**rec, 'category': label}
@@ -627,12 +640,14 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         """Return maturity label + narrative for the overall score."""
         if not obj.is_completed:
             return None
-        from .gri_recommendations import maturity_label, maturity_narrative
+        from .gri_recommendations import applies_to, maturity_label, maturity_narrative
         language = self._get_lang(self.context.get('request')) or 'en'
-        score = self._breakdown(obj)['total_percentage']
+        breakdown = self._breakdown(obj)
+        score = breakdown['total_percentage']
+        esg = not is_custom_survey(obj.survey_id) or any(applies_to(c, obj.survey_id) for c in breakdown['categories'])
         return {
             'label':     maturity_label(score, language),
-            'narrative': maturity_narrative(score, language),
+            'narrative': maturity_narrative(score, language, esg),
         }
 
     def get_answered_count(self, obj):
@@ -702,7 +717,7 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, SurveyNamesMixin
         model = QuestionnaireAttempt
         fields = [
             'id', 'user', 'user_name', 'survey', 'survey_name',
-            'survey_name_tr', 'survey_name_en',
+            'survey_name_tr', 'survey_name_en', 'is_custom',
             'session', 'session_name', 'started_at', 'completed_at',
             'is_completed', 'total_score', 'overall_grade',
             'selected_sector', 'cycle_name',

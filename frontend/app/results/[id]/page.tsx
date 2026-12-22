@@ -66,6 +66,7 @@ interface Attempt {
   id: number; is_completed: boolean; completed_at: string | null;
   total_score: number; overall_grade: string;
   survey_name: string; survey_name_tr?: string | null; survey_name_en?: string | null;
+  is_custom?: boolean;   // made in the admin, not one of the GRI phases
   user_name: string; session_name?: string;
   category_scores: CategoryScore[]; recommendations: Recommendation[];
   answers: AttemptAnswer[];
@@ -220,6 +221,9 @@ export default function ResultsPage() {
       )
     : '—';
 
+  // The recommendation library covers GRI / ESG topics only, so an empty list does not mean a top score here.
+  const noReadyAdvice = attempt.is_custom === true && categories.some((c) => (c.percentage ?? 0) < 80);
+
   const evidenceAnswers = answersArr.filter((a) => a.notes || (a.documents?.length ?? 0) > 0);
   // Normalise to lowercase for comparison so the filter works regardless of
   // whether the API returns 'High', 'HIGH', or localised 'Yüksek' etc.
@@ -252,8 +256,11 @@ export default function ResultsPage() {
 
         {/* ── Toolbar ── */}
         <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
-          <Link href="/dashboard" style={{ textDecoration: 'none', fontSize: 11, color: 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            ← {lang === 'tr' ? 'Panele Dön' : 'Back to Dashboard'}
+          {/* The dashboard shows the GRI phases only */}
+          <Link href={attempt.is_custom ? '/surveys' : '/dashboard'} style={{ textDecoration: 'none', fontSize: 11, color: 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            ← {attempt.is_custom
+              ? (lang === 'tr' ? 'Değerlendirmelere Dön' : 'Back to Assessments')
+              : (lang === 'tr' ? 'Panele Dön' : 'Back to Dashboard')}
           </Link>
           <div style={{ display: 'flex', gap: 8 }}>
             <Link href="/action-plan" style={{ textDecoration: 'none' }}>
@@ -271,16 +278,17 @@ export default function ResultsPage() {
               <button
                 className="btn btn-outline btn-sm"
                 onClick={() => {
-                  const subject = encodeURIComponent(
-                    lang === 'tr'
-                      ? `GRI Sürdürülebilirlik Raporu — ${surveyName} — ${Math.round(attempt.total_score || 0)}%`
-                      : `GRI Sustainability Report — ${surveyName} — ${Math.round(attempt.total_score || 0)}%`
-                  );
+                  const reportPrefix = attempt.is_custom ? ''
+                    : lang === 'tr' ? 'GRI Sürdürülebilirlik Raporu — ' : 'GRI Sustainability Report — ';
+                  const subject = encodeURIComponent(`${reportPrefix}${surveyName} — ${Math.round(attempt.total_score || 0)}%`);
+                  const intro   = attempt.is_custom
+                    ? (lang === 'tr' ? 'Değerlendirme raporumu sizinle paylaşmak istedim.' : 'I wanted to share my assessment report with you.')
+                    : (lang === 'tr' ? 'Sürdürülebilirlik değerlendirme raporumu sizinle paylaşmak istedim.' : 'I wanted to share my sustainability assessment report with you.');
                   const url    = `${window.location.origin}/results/${id}`;
                   const body   = encodeURIComponent(
                     lang === 'tr'
-                      ? `Merhaba,\n\nSürdürülebilirlik değerlendirme raporum ile paylaşmak istedim.\n\nAnket: ${surveyName}\nPuan: ${Math.round(attempt.total_score || 0)}%  |  Not: ${attempt.overall_grade}\n\nRaporu görüntülemek için:\n${url}\n\nİyi çalışmalar.`
-                      : `Hello,\n\nI wanted to share my sustainability assessment report with you.\n\nSurvey: ${surveyName}\nScore: ${Math.round(attempt.total_score || 0)}%  |  Grade: ${attempt.overall_grade}\n\nView the full report:\n${url}\n\nBest regards.`
+                      ? `Merhaba,\n\n${intro}\n\nAnket: ${surveyName}\nPuan: ${Math.round(attempt.total_score || 0)}%  |  Not: ${attempt.overall_grade}\n\nRaporu görüntülemek için:\n${url}\n\nİyi çalışmalar.`
+                      : `Hello,\n\n${intro}\n\nSurvey: ${surveyName}\nScore: ${Math.round(attempt.total_score || 0)}%  |  Grade: ${attempt.overall_grade}\n\nView the full report:\n${url}\n\nBest regards.`
                   );
                   window.location.href = `mailto:?subject=${subject}&body=${body}`;
                 }}
@@ -325,7 +333,7 @@ export default function ResultsPage() {
                 REF-{String(attempt.id).padStart(4, '0')} · {completedAt} · SustIndex
               </span>
               <h1 style={{ fontSize: 26, fontWeight: 400, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 10 }}>
-                {pillars
+                {pillars && !attempt.is_custom
                   ? (lang === 'tr' ? 'ESG Yetkinlik Değerlendirme Raporu' : 'ESG Competency Assessment Report')
                   : (lang === 'tr' ? `${surveyName} Değerlendirme Raporu` : `${surveyName} Assessment Report`)}
                 {companyName && (
@@ -342,7 +350,7 @@ export default function ResultsPage() {
                   <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Anket:' : 'Survey:'}</strong>
                   {' '}{surveyName}
                 </span>
-                {pillars && (
+                {pillars && !attempt.is_custom && (
                   <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
                     <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Çerçeve:' : 'Framework:'}</strong>
                     {' '}GRI Universal · SASB · TCFD
@@ -586,12 +594,18 @@ export default function ResultsPage() {
                 padding: '56px 40px', textAlign: 'center',
               }}>
                 <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', marginBottom: 8 }}>
-                  {lang === 'tr' ? 'Tebrikler — İyileştirme Önerisi Yok!' : 'Congratulations — No Improvement Actions Needed!'}
+                  {noReadyAdvice
+                    ? (lang === 'tr' ? 'Bu anket için hazır öneri yok' : 'No ready-made recommendations for this questionnaire')
+                    : (lang === 'tr' ? 'Tebrikler — İyileştirme Önerisi Yok!' : 'Congratulations — No Improvement Actions Needed!')}
                 </p>
                 <p style={{ fontSize: 12, color: 'var(--ink-3)' }}>
-                  {lang === 'tr'
-                    ? 'Tüm kategorilerde mükemmel performans sergiliyorsunuz.'
-                    : 'You are performing at excellent level across all categories.'}
+                  {noReadyAdvice
+                    ? (lang === 'tr'
+                      ? 'İyileştirmeye Performans Özeti sekmesindeki en düşük puanlı kategorilerden başlayabilirsiniz.'
+                      : 'Start with the lowest-scoring categories in the Performance Summary tab.')
+                    : (lang === 'tr'
+                      ? 'Tüm kategorilerde mükemmel performans sergiliyorsunuz.'
+                      : 'You are performing at excellent level across all categories.')}
                 </p>
               </div>
             ) : (
