@@ -55,10 +55,12 @@ FIXTURE = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5.json')
 TRANSLATIONS = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5_en.json')
 REPORT = os.path.join(ROOT, 'data', 'fixtures', 'questionnaire_v5_sync_report.md')
 
-# Reserved primary-key ranges for rows this script adds (far above anything
-# the admin creates, so a deploy never overwrites a hand-made row).
-NEW_QUESTION_PK = 9001
-NEW_CHOICE_PK = 90001
+# Where the ids of rows this script adds start.  Rows made in the admin start at
+# 1,000,001 (reconcile_questionnaire_fixture), so the two never meet.  Older
+# rows may sit right after 9002 / 90019, the ids this script used up to then.
+# A survey or category added to the fixture by hand needs an id from 20001 too.
+NEW_QUESTION_PK = 20001
+NEW_CHOICE_PK = 200001
 
 LAYER_MAX = {'P': 4, 'I': 6, 'M': 6, 'R': 4}
 

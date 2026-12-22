@@ -71,7 +71,10 @@ class SurveyViewSet(viewsets.ReadOnlyModelViewSet):
                     filter=Q(questions__is_active=True) & ~Q(questions__sector=''),
                     distinct=True,
                 ),
-            )
+            # Meta.ordering is dropped from a GROUP BY query. The site opens the
+            # first survey whose name matches a phase, so the shipped surveys
+            # must come before admin-made copies, which have higher ids.
+            ).order_by('pk')
         return (
             Survey.objects.filter(is_active=True)
             .prefetch_related('questions__choices', 'sessions')

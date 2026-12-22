@@ -1,7 +1,6 @@
 """Finish a questionnaire fixture deploy: what ``loaddata`` cannot do.
 
-``loaddata`` only inserts and updates rows.  After the fixture changes,
-two things are left behind in the database:
+``loaddata`` only inserts and updates rows.  Four things are left to do:
 
 1. **Stale choices.**  When the fixture drops a choice (for example a
    placeholder such as "Option 4"), the old row stays and is still shown.
@@ -17,6 +16,14 @@ two things are left behind in the database:
    ``Answer.choices``.  They are moved to the field the question now uses,
    so the saved selection is still shown and scored.
 
+3. **The project's old surveys** (``LEGACY_SURVEY_PKS``) are switched off;
+   their attempts are kept.  Any other survey the fixture does not define was
+   made in the admin and is left exactly as it is.
+
+4. **Ids for rows made in the admin.**  They start at ``FIRST_ADMIN_PK``, far
+   above every id the fixture uses, so a row added to the fixture later can
+   never overwrite one of them.
+
 Run after ``loaddata``::
 
     python manage.py reconcile_questionnaire_fixture data/fixtures/questionnaire_v5.json
@@ -25,14 +32,21 @@ Run after ``loaddata``::
 import json
 
 from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Q
 
-from questionnaire.models import Answer, Choice, Question
+from questionnaire.models import Answer, Category, Choice, Question, Survey
+
+# Surveys the project shipped before the v5 questionnaire (18-29).  When a
+# survey is dropped from the fixture, add its id here to retire it.
+LEGACY_SURVEY_PKS = range(1, 18)
+
+FIRST_ADMIN_PK = 1_000_001
 
 
 class Command(BaseCommand):
-    help = 'Remove choices the fixture no longer defines and move answers to the selection mode each question now uses.'
+    help = ('Remove choices the fixture no longer defines, move answers to the selection mode each question '
+            'now uses, retire old surveys and keep admin-made rows out of the fixture\'s id range.')
 
     def add_arguments(self, parser):
         parser.add_argument('fixture', help='Path to the questionnaire fixture JSON')
@@ -41,12 +55,15 @@ class Command(BaseCommand):
     def handle(self, *args, fixture, dry_run=False, **options):
         with open(fixture, encoding='utf-8') as fh:
             data = json.load(fh)
+        survey_pks = {o['pk'] for o in data if o['model'] == 'questionnaire.survey'}
         question_pks = {o['pk'] for o in data if o['model'] == 'questionnaire.question'}
         keep_choice_pks = {o['pk'] for o in data if o['model'] == 'questionnaire.choice'}
 
         with transaction.atomic():
             self._prune_choices(question_pks, keep_choice_pks, dry_run)
             self._move_selections(question_pks, dry_run)
+            self._retire_legacy_surveys(survey_pks, dry_run)
+            self._separate_admin_ids(dry_run)
             if dry_run:
                 transaction.set_rollback(True)
 
@@ -107,3 +124,28 @@ class Command(BaseCommand):
             f'Selection mode: {verb} {moved_multi} answer(s) to multi-select and '
             f'{moved_single} answer(s) to single-choice.'
         )
+
+    def _retire_legacy_surveys(self, survey_pks, dry_run):
+        legacy = Survey.objects.filter(pk__in=set(LEGACY_SURVEY_PKS) - survey_pks, is_active=True)
+        count = legacy.count() if dry_run else legacy.update(is_active=False)
+        own = Survey.objects.exclude(pk__in=survey_pks | set(LEGACY_SURVEY_PKS))
+        self.stdout.write(
+            f'Old surveys: {"would switch" if dry_run else "switched"} off {count}. '
+            f'Admin-made surveys left as they are: {own.count()} ({own.filter(is_active=True).count()} active).'
+        )
+
+    def _separate_admin_ids(self, dry_run):
+        if dry_run:  # a PostgreSQL sequence does not roll back
+            self.stdout.write(f'Ids: rows made in the admin would start at {FIRST_ADMIN_PK}.')
+            return
+        with connection.cursor() as cursor:
+            for model in (Survey, Category, Question, Choice):
+                table = model._meta.db_table
+                if connection.vendor == 'postgresql':
+                    cursor.execute(
+                        f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "
+                        f'GREATEST((SELECT MAX(id) FROM {table}), %s))', [FIRST_ADMIN_PK - 1])
+                elif connection.vendor == 'sqlite':
+                    cursor.execute('UPDATE sqlite_sequence SET seq = MAX(seq, %s) WHERE name = %s',
+                                   [FIRST_ADMIN_PK - 1, table])
+        self.stdout.write(f'Ids: rows made in the admin start at {FIRST_ADMIN_PK}.')
