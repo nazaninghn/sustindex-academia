@@ -102,7 +102,7 @@ export function KpiRow({ m, lang }: P) {
       <article className="da-card da-kpi da-kpi-hero">
         <div className="da-kpi-top">
           <span className="da-kpi-label">{T(lang, 'Overall sustainability score', 'Genel sürdürülebilirlik skoru')}</span>
-          <Hint text={T(lang, 'Plain average of the latest completed score of each assessed phase. Phases that are not assessed yet are left out, not counted as 0.', 'Değerlendirilen her aşamanın son tamamlanan skorunun düz ortalaması. Henüz değerlendirilmeyen aşamalar 0 sayılmaz, hesaba katılmaz.')} />
+          <Hint text={T(lang, 'Average of the latest completed score of each assessed phase, weighted by its number of questions, as in the combined report. Phases that are not assessed yet are left out, not counted as 0.', 'Değerlendirilen her aşamanın son tamamlanan skorunun, soru sayısına göre ağırlıklı ortalaması; birleşik raporla aynıdır. Henüz değerlendirilmeyen aşamalar 0 sayılmaz, hesaba katılmaz.')} />
         </div>
         <div className="da-kpi-hero-body">
           <div className="da-kpi-hero-main">

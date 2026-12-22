@@ -503,7 +503,8 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
             for num, _key, label in ASSESSMENT_PHASES
         ]
 
-        # Combined score — weighted average by total_questions (already serialised above)
+        # Combined score — weighted average by total_questions (already serialised above).
+        # The dashboard's overall score uses the same rule (frontend/lib/dashboard-data.ts).
         scored_phases = [
             p for p in phases_data
             if p['attempt'] and p['attempt'].get('total_score') is not None
@@ -511,11 +512,12 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         if scored_phases:
             weights      = [p['attempt'].get('total_questions') or 1 for p in scored_phases]
             total_weight = sum(weights)
-            combined_score = round(
+            # + 0.5: round half up like the UI; round() would show 62.5 as 62 here and 63 there.
+            combined_score = int(
                 sum(
                     (p['attempt']['total_score'] or 0) * w
                     for p, w in zip(scored_phases, weights)
-                ) / total_weight
+                ) / total_weight + 0.5
             )
         else:
             combined_score = 0

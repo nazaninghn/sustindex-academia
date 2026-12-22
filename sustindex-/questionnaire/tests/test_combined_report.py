@@ -85,6 +85,11 @@ class CombinedReportTest(TestCase):
                          [None, latest.pk, None, None, None])
         self.assertEqual((data['phases_completed'], data['combined_score']), (1, 100))
 
+    def test_half_points_round_up_as_in_the_dashboard(self):
+        self.complete('Bolum 2: Cevre Performansi', 'E1', 1, 1)       # 25
+        self.complete('Bolum 3: Sosyal Performans', 'S1', 1, 4)       # 100
+        self.assertEqual(self.report()['combined_score'], 63)         # 62.5
+
     def test_nothing_completed(self):
         data = self.report()
         self.assertEqual([p['attempt'] for p in data['phases']], [None] * 5)

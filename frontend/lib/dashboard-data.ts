@@ -183,8 +183,10 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
   });
 
   const scored = PHASES.map((p) => latest[p.num]).filter((r): r is ResultPoint => !!r);
+  // Weighted by number of questions, the same rule as the combined report (combined_report in api_views.py).
+  const weight = (r: ResultPoint) => r.attempt.total_questions || 1;
   const overall = scored.length
-    ? { score: scored.reduce((s, r) => s + r.score, 0) / scored.length, phases: scored.length }
+    ? { score: scored.reduce((s, r) => s + r.score * weight(r), 0) / scored.reduce((s, r) => s + weight(r), 0), phases: scored.length }
     : null;
 
   const phasesCompleted = phases.filter((p) => p.status === 'completed').length;
