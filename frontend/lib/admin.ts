@@ -2,7 +2,7 @@
  * Admin console data layer — typed wrappers around /api/v1/admin/*.
  * Every endpoint is staff-only on the server (IsAdminUser); nothing here grants access.
  */
-import api, { API_URL } from '@/lib/api';
+import api, { API_URL, downloadFile } from '@/lib/api';
 
 export type RangeDays = 30 | 90 | 365 | 0;
 
@@ -81,15 +81,7 @@ export interface Content {
 type Params = Record<string, string | number | undefined>;
 const clean = (p: Params) => Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && v !== ''));
 
-async function download(path: string, params: Params, fallbackName: string) {
-  const res = await api.get(path, { params: clean(params), responseType: 'blob' });
-  const match = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '');
-  const url = URL.createObjectURL(res.data as Blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = match?.[1] || fallbackName;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
+const download = (path: string, params: Params, fallbackName: string) => downloadFile(path, fallbackName, clean(params));
 
 export const adminAPI = {
   overview: async (days: RangeDays) => (await api.get<Overview>('/api/v1/admin/overview/', { params: { days } })).data,

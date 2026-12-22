@@ -683,6 +683,16 @@ button, input, select, textarea { font: inherit; }
 /* ============================================================
    Print / PDF Export
    ============================================================ */
+/* ── Download buttons (components/DownloadButton.tsx) ─────────────
+   :where() keeps the reset weaker than any class or inline style. */
+.dl { display: block; min-width: 0; }
+:where(.dl-btn) { margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.dl-btn:disabled { cursor: progress; opacity: .6; }
+.dl-btn:focus-visible { outline: 2px solid var(--olive-deep); outline-offset: 2px; }
+.dl-error { display: block; margin-top: 4px; font-size: 12px; color: var(--danger); }
+.dl-card { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; background: var(--cream); border: 1px solid var(--line); transition: border-color .15s; }
+.dl-card:hover { border-color: var(--ink-3); }
+
 @media print {
   @page { size: A4; margin: 18mm 16mm; }
 

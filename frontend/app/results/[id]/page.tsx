@@ -7,7 +7,8 @@ import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
-import { attemptAPI, documentDownloadUrl, actionTaskAPI } from '@/lib/api';
+import DocumentCard from '@/components/DocumentCard';
+import { attemptAPI, actionTaskAPI } from '@/lib/api';
 // Fix M-04/M-05: import gradeColor and priorityColor from the single source of
 // truth in utils.ts so colours are consistent across dashboard, history, and
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
@@ -863,33 +864,7 @@ export default function ResultsPage() {
                         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                           {lang === 'tr' ? 'Belgeler' : 'Documents'} ({ans.documents!.length})
                         </span>
-                        {/* Fix R5-H-03: use authenticated download URL so the file is served
-                            through ownership verification instead of the public /media/ path.
-                            Fix R6-18: moved comment outside map() to fix invalid JSX syntax. */}
-                        {ans.documents?.map((doc) => (
-                          <a key={doc.id} href={documentDownloadUrl(doc.id)} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-                            <div style={{
-                              display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px',
-                              background: 'var(--cream)', border: '1px solid var(--line)', transition: 'border-color 0.15s',
-                            }}
-                              onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--ink-3)')}
-                              onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--line)')}
-                            >
-                              <span style={{ fontSize: 16 }}>📎</span>
-                              <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)' }}>{doc.title}</div>
-                                {doc.file_size_display && (
-                                  <div style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                                    {doc.file_size_display}
-                                  </div>
-                                )}
-                              </div>
-                              <span style={{ fontSize: 10, color: 'var(--olive-deep)' }}>
-                                {lang === 'tr' ? 'İndir' : 'Download'} ↓
-                              </span>
-                            </div>
-                          </a>
-                        ))}
+                        {ans.documents?.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
                       </div>
                     )}
                   </div>

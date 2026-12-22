@@ -2,6 +2,7 @@ import axios from 'axios';
 import { getToken, setToken, clearTokens, isSessionExpired } from '@/lib/token-storage';
 import { expireSession } from '@/lib/session';
 import { isCredentialEndpoint } from '@/lib/auth-paths';
+import { fileNameFrom } from '@/lib/download';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
@@ -257,14 +258,29 @@ export const attemptAPI = {
   },
 };
 
+/* ════════════════════════════════════════════════════════
+   File downloads
+   ════════════════════════════════════════════════════════ */
+
 /**
- * Fix R5-H-03: return the authenticated download URL for a document.
- * Use this instead of `doc.file` directly so the request goes through
- * the Django auth check rather than hitting the public /media/ path.
+ * Download a file from an API endpoint that needs the user's login.
+ * A plain <a href> to it answers 401: the browser sends no token with a link.
  */
-export function documentDownloadUrl(documentId: number): string {
-  return `${API_URL}/api/v1/documents/${documentId}/download/`;
+export async function downloadFile(path: string, fallbackName: string, params?: Record<string, string | number | undefined>) {
+  const res = await api.get(path, { params, responseType: 'blob' });
+  const url = URL.createObjectURL(res.data as Blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileNameFrom(res.headers['content-disposition']) || fallbackName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);   // some browsers read it only after the click returns
 }
+
+export const documentDownloadPath = (id: number) => `/api/v1/documents/${id}/download/`;
+export const questionAttachmentPath = (id: number) => `/api/v1/questions/${id}/attachment/`;
+export const lessonAttachmentPath = (id: number) => `/api/v1/lesson-attachments/${id}/download/`;
 
 /* ════════════════════════════════════════════════════════
    Action Plan API
