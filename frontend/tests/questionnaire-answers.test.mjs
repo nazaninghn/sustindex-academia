@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   isMultiSelect, isExclusiveChoice, toggleSelection, parseNumberInput,
   normaliseNumberInput, splitBilingual, localText, isYesChoice,
-  phaseMatchName, griPhaseOf, allowsNotApplicable,
+  phaseMatchName, griPhaseOf, allowsNotApplicable, gateNote,
 } from '../lib/questionnaire-answers.ts';
 
 test('a question typed multi is multi-select even when allow_multiple is false', () => {
@@ -20,6 +20,23 @@ test('N/A is offered unless the backend says the question has to be answered', (
   assert.equal(allowsNotApplicable({ allow_not_applicable: true }), true);
   assert.equal(allowsNotApplicable({}), true, 'an older backend');
   assert.equal(allowsNotApplicable(undefined), true);
+});
+
+test('the gate line says what No does to the points', () => {
+  const gate = (effect, more = {}) => ({ id: 1, criterion_code: 'G10', gate_no_effect: effect, ...more });
+  assert.equal(gateNote(gate('zero'), [], 'tr'), 'Kapı sorusu — Hayır cevabında bu kriter 0 puan alır');
+  assert.equal(gateNote(gate('full'), [], 'tr'), 'Kapı sorusu — Hayır cevabında bu kriter tam puan alır');
+  assert.equal(gateNote(gate('full'), [], 'en'), 'Gate question — answering No gives this criterion full points');
+  assert.equal(gateNote(gate('skip'), [], 'tr'), 'Kapı sorusu — Hayır cevabı bu kriteri atlar');
+  assert.equal(gateNote(gate(undefined, { allow_not_applicable: false }), [], 'en'), 'Gate question — answering No gives this criterion 0 points', 'an older backend');
+});
+
+test('the gate line names the other criteria that hang on the gate', () => {
+  const rows = [{ id: 2, criterion_code: 'G10', conditional_on_question: 1 }, { id: 3, criterion_code: 'G11', conditional_on_question: 1 },
+    { id: 4, criterion_code: 'G11', conditional_on_question: 1 }, { id: 5, criterion_code: 'G12', conditional_on_question: 2 }];
+  const gate = { id: 1, criterion_code: 'G10', gate_no_effect: 'zero' };
+  assert.equal(gateNote(gate, rows, 'tr'), 'Kapı sorusu — Hayır cevabında G10 ve G11 kriterleri 0 puan alır');
+  assert.equal(gateNote(gate, rows, 'en'), 'Gate question — answering No gives criteria G10 and G11 0 points');
 });
 
 test('multi-select keeps several options and toggles them off again', () => {

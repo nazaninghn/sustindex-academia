@@ -100,3 +100,13 @@ class RestoreMigrationTest(CycleTestCase):
         newest = self.finished('2026', 1, is_completed=True)
         self.assertIn(f'answered again since: 1 attempt(s): #{edited}', self.restore())
         self.assertEqual(self.completed(), {newest})
+
+
+class CompleteErrorTest(CycleTestCase):
+    def test_a_server_error_does_not_show_its_text(self):
+        attempt = self.attempt('2026')
+        with patch('questionnaire.api_views.QuestionnaireAttemptViewSet._complete_attempt',
+                   side_effect=RuntimeError('relation "secret" is missing')), self.assertLogs('questionnaire.api_views', 'ERROR'):
+            response = self.client.post(f'/api/v1/attempts/{attempt.pk}/complete/')
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn('secret', response.content.decode())

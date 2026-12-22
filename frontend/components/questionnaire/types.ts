@@ -39,6 +39,8 @@ export interface Question {
   criterion_code?: string;
   layer?: string;          // 'GATE' | 'P' | 'I' | 'M' | 'R' | 'CONDITIONAL'
   is_gate?: boolean;
+  /** What "No" at a gate means for the points of its criterion */
+  gate_no_effect?: 'skip' | 'zero' | 'full';
   /** false: the question has to be answered, N/A is not offered */
   allow_not_applicable?: boolean;
   numerical_thresholds?: NumericalThreshold[] | null;
