@@ -61,6 +61,8 @@ const PHASE_MAP: { match: string; ref: GriRef }[] = [
 /**
  * Derive a GRI standard reference from the question's category_name and
  * criterion_code. Returns null when no match is found (e.g. legacy questions).
+ * The category must name GRI itself: "Sector requirements" in a questionnaire
+ * about another subject is not a GRI standard.
  *
  * @param categoryName  - e.g. "GRI 2 · General Disclosures"
  * @param _criterionCode - e.g. "G1" (reserved for future fine-grained mapping)
@@ -69,7 +71,7 @@ export function getGriRef(
   categoryName: string | undefined,
   _criterionCode?: string,
 ): GriRef | null {
-  if (!categoryName) return null;
+  if (!categoryName || !/\bGRI\b/i.test(categoryName)) return null;
   const lower = categoryName.toLowerCase();
 
   for (const entry of PHASE_MAP) {

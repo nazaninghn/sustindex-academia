@@ -24,6 +24,7 @@ DROPDOWN_FILTER_AVAILABLE = False
 RelatedDropdownFilter = None
 
 from .models import Survey, SurveySession, Category, Question, Choice, QuestionnaireAttempt, Answer, UserDocument
+from .phases import SHIPPED_SURVEY_PKS, is_custom_survey
 from .services import recalc_attempt_score, attempt_stats, get_category_performance
 
 
@@ -107,6 +108,29 @@ class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
     )
     
     actions = ['duplicate_survey', 'activate_surveys', 'deactivate_surveys']
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        self._warn_about_leftover_texts(request, obj)
+
+    def _warn_about_leftover_texts(self, request, survey):
+        """A copy renamed in `name` only is still shown on the site under the
+        Turkish / English name of the survey it was copied from."""
+        if not is_custom_survey(survey.pk):
+            return
+        shipped = {
+            text for row in Survey.objects.filter(pk__in=SHIPPED_SURVEY_PKS).values_list('name', 'name_tr', 'name_en')
+            for text in row if text
+        }
+        fields = [Survey._meta.get_field(f) for f in ('name_tr', 'name_en', 'description', 'description_tr', 'description_en')]
+        leftover = [str(f.verbose_name) for f in fields if getattr(survey, f.name) in shipped]
+        if leftover:
+            self.message_user(
+                request,
+                _('"%(name)s" still has the text of the GRI survey it was copied from, and the site shows it. '
+                  'Change or clear: %(fields)s.') % {'name': survey.name, 'fields': ', '.join(leftover)},
+                level='warning',
+            )
     
     @admin.display(description=_('Questions'))
     def questions_count(self, obj):
@@ -171,10 +195,17 @@ class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
         Runs inside the caller-managed atomic block and returns the number of
         questions left out.  The copy starts inactive; its questions keep their
         own active flag, so activating the survey is enough to use it.
+
+        The site prefers the Turkish / English name over `name`.  They are left
+        blank in the copy, so that renaming it is enough to rename it on the
+        site; so is a description that only repeats the name.
         """
         suffix = ' (Copy)'
         max_length = Survey._meta.get_field('name').max_length
-        new_survey = _copy_of(survey, name=survey.name[:max_length - len(suffix)] + suffix, is_active=False)
+        titles = {survey.name, survey.name_tr, survey.name_en}
+        repeated = {f: '' for f in ('description', 'description_tr', 'description_en') if getattr(survey, f) in titles}
+        new_survey = _copy_of(
+            survey, name=survey.name[:max_length - len(suffix)] + suffix, name_tr='', name_en='', is_active=False, **repeated)
         new_survey.save()
 
         category_ids = {}
@@ -209,6 +240,8 @@ class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
         # already-interpolated string as a key and finds nothing.  Use % formatting.
         updated = queryset.update(is_active=True)
         self.message_user(request, _('%d surveys activated.') % updated)
+        for survey in queryset:
+            self._warn_about_leftover_texts(request, survey)
 
     @admin.action(description=_('Deactivate selected surveys'))
     def deactivate_surveys(self, request, queryset):

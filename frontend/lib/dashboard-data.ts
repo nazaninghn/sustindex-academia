@@ -14,6 +14,7 @@ export interface DashAttempt {
   survey_name: string;              // same in every language: match phases on it, show surveyLabel()
   survey_name_tr?: string | null;
   survey_name_en?: string | null;
+  is_custom?: boolean;              // survey made in the admin: never one of the five phases, whatever its name
   is_completed: boolean;
   completed_at: string | null;
   total_score: number | null;
@@ -26,7 +27,7 @@ export interface DashAttempt {
   bookmarked_count?: number;
 }
 
-export interface SurveyLite { id: number; name: string; name_en?: string; question_count?: number }
+export interface SurveyLite { id: number; name: string; name_en?: string; question_count?: number; is_custom?: boolean }
 
 /** The five GRI assessment phases. `key` is matched against survey names (same keys the app already used). */
 export const PHASES = [
@@ -50,6 +51,11 @@ export function phaseOf(name: string | null | undefined): number {
   const n = name || '';
   const hit = PHASES.find((p) => n.includes(p.key));
   return hit ? hit.num : 0;
+}
+
+/** Phase of an attempt. A survey made in the admin is in no phase: a copy of a phase keeps its name ("… (Copy)"). */
+export function phaseOfAttempt(a: { survey_name?: string | null; is_custom?: boolean }): number {
+  return a.is_custom ? 0 : phaseOf(a.survey_name);
 }
 
 export interface ResultPoint {
@@ -134,9 +140,9 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
   // (an earlier completion is flagged is_completed=false once the same survey is completed again), so
   // superseded attempts are NOT scored results and are never plotted.
   const results: ResultPoint[] = attempts
-    .filter((a) => a.is_completed && a.completed_at && typeof a.total_score === 'number' && phaseOf(a.survey_name) > 0 && !Number.isNaN(ts(a.completed_at)))
+    .filter((a) => a.is_completed && a.completed_at && typeof a.total_score === 'number' && phaseOfAttempt(a) > 0 && !Number.isNaN(ts(a.completed_at)))
     .map((a) => ({
-      id: a.id, survey: a.survey ?? 0, phase: phaseOf(a.survey_name), t: ts(a.completed_at), iso: a.completed_at as string,
+      id: a.id, survey: a.survey ?? 0, phase: phaseOfAttempt(a), t: ts(a.completed_at), iso: a.completed_at as string,
       score: a.total_score as number, grade: a.overall_grade ?? null, cycle: a.cycle_name ?? '',
       name: a.survey_name, attempt: a,
     }))
@@ -155,7 +161,7 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
 
   // Phase state — same sequential unlock rule as the Surveys page, evaluated in the active cycle.
   const cycleAttempts = (num: number) =>
-    byIdDesc.filter((a) => phaseOf(a.survey_name) === num && (a.cycle_name ?? '') === activeCycle);
+    byIdDesc.filter((a) => phaseOfAttempt(a) === num && (a.cycle_name ?? '') === activeCycle);
   const phases: PhaseState[] = PHASES.map((p, idx) => {
     const recent = cycleAttempts(p.num)[0] ?? null;
     const live = recent && isInProgress(recent) ? recent : null;
@@ -165,14 +171,14 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
     else if (done) status = 'completed';
     else if (idx === 0) status = 'available';
     else {
-      const prevDone = attempts.some((a) => a.is_completed && phaseOf(a.survey_name) === PHASES[idx - 1].num && (a.cycle_name ?? '') === activeCycle);
+      const prevDone = attempts.some((a) => a.is_completed && phaseOfAttempt(a) === PHASES[idx - 1].num && (a.cycle_name ?? '') === activeCycle);
       status = prevDone ? 'available' : 'locked';
     }
     const attempt = live ?? done;
     let total: number | null = null;
     if (attempt) total = attempt.total_questions;
     else if (p.num < 5) {
-      const sv = surveys.find((s) => phaseOf(s.name) === p.num);
+      const sv = surveys.find((s) => !s.is_custom && phaseOf(s.name) === p.num);
       total = sv && typeof sv.question_count === 'number' ? sv.question_count : null;
     }
     const answered = attempt ? attempt.answered_count ?? 0 : 0;
@@ -267,3 +273,49 @@ export function bandCounts(cats: RankedCategory[]): Record<Band, number> {
 
 export const strongest = (cats: RankedCategory[], n = 3) => cats.slice().sort((a, b) => b.pct - a.pct).slice(0, n);
 export const weakest   = (cats: RankedCategory[], n = 3) => cats.slice().sort((a, b) => a.pct - b.pct).slice(0, n);
+
+/* ── Questionnaires made in the admin ("TISAX", a copy of a GRI phase, …) ──
+ * Listed under the GRI journey on the Assessment Centre. They can be started at any
+ * time and their score never enters the GRI score. */
+
+export interface CustomSurvey extends SurveyLite {
+  name_tr?: string;
+  description?: string; description_tr?: string; description_en?: string;
+  allow_multiple_attempts?: boolean;
+}
+
+export interface CustomSurveyState {
+  survey: CustomSurvey;
+  status: 'available' | 'in_progress' | 'completed';
+  live: DashAttempt | null;     // the attempt to continue
+  result: DashAttempt | null;   // the current scored result; kept while a new attempt is in progress
+  answered: number;
+  total: number;
+  pct: number;
+  canRestart: boolean;          // completed, and the admin allows another attempt
+}
+
+/** State of every custom survey that can be answered, in the order the API lists them.
+ *  One without questions is still being prepared, so it is left out. */
+export function customSurveyStates(surveys: CustomSurvey[], attempts: DashAttempt[]): CustomSurveyState[] {
+  return surveys.filter((s) => s.is_custom && (s.question_count ?? 0) > 0).map((survey) => {
+    const mine = attempts.filter((a) => a.survey === survey.id).sort((a, b) => b.id - a.id);
+    const result = mine.find((a) => a.is_completed) ?? null;
+    // An unfinished attempt older than the result was left behind; it stays in the history only.
+    const live = mine.find((a) => isInProgress(a) && (!result || a.id > result.id)) ?? null;
+    const shown = live ?? result;
+    const total = shown?.total_questions ?? survey.question_count ?? 0;
+    const answered = shown?.answered_count ?? 0;
+    return {
+      survey, live, result, answered, total,
+      status: live ? 'in_progress' : result ? 'completed' : 'available',
+      pct: total > 0 ? Math.min(100, Math.round((answered / total) * 100)) : 0,
+      canRestart: !live && !!result && survey.allow_multiple_attempts !== false,
+    };
+  });
+}
+
+/** Text of a survey in the UI language. */
+export function localised(survey: CustomSurvey, field: 'name' | 'description', lang: string): string {
+  return (lang === 'tr' ? survey[`${field}_tr`] : survey[`${field}_en`]) || survey[field] || '';
+}

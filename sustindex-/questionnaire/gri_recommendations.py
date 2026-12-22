@@ -48,6 +48,24 @@ def _cat_type(name: str) -> str:
     return 'general'
 
 
+def applies_to(category: dict, survey_id) -> bool:
+    """Whether this GRI/ESG library has something to say about a category.
+
+    It does for every survey the project ships.  A survey made in the admin can
+    be about anything ("TISAX" with "Infrastructure", "Training & Awareness"),
+    so there a category counts only when it is one of the GRI criteria (a copy
+    of a phase) or has E/S/G weights.
+    """
+    from .phases import is_custom_survey
+    if not is_custom_survey(survey_id):
+        return True
+    name = (category.get('name') or '').strip()
+    return bool(
+        _CRITERION_RE.fullmatch(name) or name.startswith('GRI ')
+        or any(category.get(f'{pillar}_weight') for pillar in ('environmental', 'social', 'governance'))
+    )
+
+
 # ── Score band helper ──────────────────────────────────────────────────────
 
 def _band(pct: float) -> str:
@@ -514,9 +532,32 @@ def get_recommendations_for_category(name: str, pct: float, lang: str = 'en') ->
     return recs
 
 
-def maturity_narrative(pct: float, lang: str = 'en') -> str:
-    """Return a one-paragraph interpretation of the score for use in reports."""
+_GENERAL_NARRATIVES = {
+    'en': {
+        'critical':   'A score of {pct}% shows that most of the practices this questionnaire asks about are not in place yet. Start with the lowest-scoring categories and name an owner for each of them.',
+        'initial':    'A score of {pct}% shows that work has started but is still partial. Put the commitments in writing, name owners and begin with the lowest-scoring categories.',
+        'developing': 'At {pct}%, the basics are in place. Improve the categories that score lowest and keep evidence of what is done.',
+        'good':       'A score of {pct}% is a strong result. Close the remaining gaps in the lower-scoring categories and review the evidence regularly.',
+        'excellent':  'A score of {pct}% shows that almost all of the practices this questionnaire asks about are in place. Keep them up to date and repeat the assessment regularly.',
+    },
+    'tr': {
+        'critical':   '%{pct} puan, bu anketin sorduğu uygulamaların çoğunun henüz yerleşmediğini gösteriyor. En düşük puanlı kategorilerden başlayın ve her birine bir sorumlu atayın.',
+        'initial':    '%{pct} puan, çalışmaların başladığını ancak henüz kısmi kaldığını gösteriyor. Taahhütleri yazılı hale getirin, sorumluları belirleyin ve en düşük puanlı kategorilerden başlayın.',
+        'developing': '%{pct} puan ile temel uygulamalar yerinde. En düşük puanlı kategorileri iyileştirin ve yapılanların kanıtlarını saklayın.',
+        'good':       '%{pct} puan güçlü bir sonuç. Daha düşük puanlı kategorilerde kalan eksikleri kapatın ve kanıtları düzenli olarak gözden geçirin.',
+        'excellent':  '%{pct} puan, bu anketin sorduğu uygulamaların neredeyse tamamının yerinde olduğunu gösteriyor. Uygulamaları güncel tutun ve değerlendirmeyi düzenli olarak tekrarlayın.',
+    },
+}
+
+
+def maturity_narrative(pct: float, lang: str = 'en', esg: bool = True) -> str:
+    """Return a one-paragraph interpretation of the score for use in reports.
+
+    `esg=False` is for a survey about another subject: the text then speaks of
+    "this questionnaire" instead of ESG practice."""
     band = _band(pct)
+    if not esg:
+        return _GENERAL_NARRATIVES.get(lang, _GENERAL_NARRATIVES['en'])[band].format(pct=round(pct))
     narratives = {
         'en': {
             'critical':   f'Your current score of {round(pct)}% indicates that foundational ESG practices are largely absent. Immediate action is required to establish basic governance, measurement, and disclosure processes before regulatory and investor expectations intensify.',

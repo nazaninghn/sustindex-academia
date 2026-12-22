@@ -27,6 +27,7 @@ interface Attempt {
   survey_name: string;
   survey_name_tr?: string | null;
   survey_name_en?: string | null;
+  is_custom?: boolean;          // made in the admin: scored on its own, not part of the GRI score
   completed_at: string | null;  // M3: nullable — not set until the attempt is completed
   started_at: string;
   is_completed: boolean;
@@ -113,8 +114,9 @@ export default function HistoryPage() {
 
   const completed  = attempts.filter((a) => a.is_completed);
   const inProgress = attempts.filter((a) => !a.is_completed);
-  const avgScore   = completed.length > 0
-    ? Math.round(completed.reduce((s, a) => s + a.total_score, 0) / completed.length)
+  const griCompleted = completed.filter((a) => !a.is_custom);
+  const avgScore   = griCompleted.length > 0
+    ? Math.round(griCompleted.reduce((s, a) => s + a.total_score, 0) / griCompleted.length)
     : 0;
 
   // All unique survey names for the survey filter dropdown
@@ -180,7 +182,7 @@ export default function HistoryPage() {
             {/* Header action buttons */}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, alignSelf: 'center' }}>
               {/* Compare button — visible when 2+ completed cycles exist */}
-              {Array.from(new Set(completed.map(a => a.cycle_name).filter(Boolean))).length >= 2 && (
+              {Array.from(new Set(griCompleted.map(a => a.cycle_name).filter(Boolean))).length >= 2 && (
                 <Link href="/compare" style={{ textDecoration: 'none' }}>
                   <button className="btn btn-outline btn-sm" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     ⇄ {lang === 'tr' ? 'Dönem Karşılaştır' : 'Compare Cycles'}
@@ -205,7 +207,7 @@ export default function HistoryPage() {
             { label: t('hist_stat_total'),       value: attempts.length },
             { label: t('hist_stat_completed'),   value: completed.length },
             { label: t('hist_stat_in_progress'), value: inProgress.length },
-            { label: t('hist_stat_avg'),         value: avgScore > 0 ? `${avgScore}%` : '—' },
+            { label: griCompleted.length < completed.length ? `${t('hist_stat_avg')} (GRI)` : t('hist_stat_avg'), value: avgScore > 0 ? `${avgScore}%` : '—' },
           ].map(({ label, value }) => (
             <div key={label} style={{
               background: 'var(--paper)', border: '1px solid var(--line)',
@@ -271,7 +273,7 @@ export default function HistoryPage() {
             <span style={{ fontSize: 11, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
               {visible.length} {t('courses_results')}
             </span>
-            {completed.length > 0 && (
+            {griCompleted.length > 0 && (
               <Link href="/results/combined" style={{ textDecoration: 'none' }}>
                 <button style={{
                   padding: '7px 16px',

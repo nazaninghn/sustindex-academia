@@ -18,6 +18,7 @@ interface AttemptSummary {
   id: number;
   cycle_name: string;
   survey_name: string;
+  is_custom?: boolean;
   total_score: number;
   overall_grade: string;
   category_scores: CategoryScore[];
@@ -65,7 +66,8 @@ export default function ComparePage() {
         if (!active) return;
         const list: AttemptSummary[] = Array.isArray(data) ? data
           : Array.isArray(data?.results) ? data.results : [];
-        setAttempts(list.filter(a => a.is_completed));
+        // Questionnaires made in the admin have their own score; they are not part of a cycle's GRI score.
+        setAttempts(list.filter(a => a.is_completed && !a.is_custom));
       } catch { /* ignore */ }
       finally { if (active) setLoading(false); }
     })();
