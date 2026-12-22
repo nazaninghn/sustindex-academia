@@ -11,6 +11,7 @@ import {
   PHASES, bandCounts, bandOf, categoriesOf, hasTrend, rankCategories, strongest, weakest,
 } from '@/lib/dashboard-data';
 import type { Band, DashModel, PhaseState, RankedCategory, ResultPoint } from '@/lib/dashboard-data';
+import { surveyLabel } from '@/lib/survey-names';
 import {
   HBars, Hint, Legend, PHASE_COLORS, PhaseColumns, Radar, RingStat, StackBar, TipRows, TrendChart, fmtFull, fmtShort, phaseLabel, useTooltip,
 } from './charts';
@@ -424,7 +425,7 @@ export function PhaseProgress({ m, lang }: P) {
             {openAtt && openState && (
               <dl className="da-dl">
                 <div><dt>{T(lang, 'Phase', 'Aşama')}</dt><dd>{openState.num}. {phaseLabel(openState.num, lang)}</dd></div>
-                <div><dt>{T(lang, 'Survey', 'Anket')}</dt><dd>{openAtt.survey_name}</dd></div>
+                <div><dt>{T(lang, 'Survey', 'Anket')}</dt><dd>{surveyLabel(openAtt, lang)}</dd></div>
                 <div><dt>{T(lang, 'Cycle', 'Dönem')}</dt><dd>{cycleLabel(openAtt.cycle_name, lang)}</dd></div>
                 <div><dt>{T(lang, 'Started', 'Başlangıç')}</dt><dd>{fmtDate(openAtt.started_at, lang)}</dd></div>
                 {openAtt.completed_at && <div><dt>{T(lang, 'Completed', 'Tamamlanma')}</dt><dd>{fmtDate(openAtt.completed_at, lang)}</dd></div>}
@@ -529,7 +530,7 @@ export function LatestCard({ m, details, names, go, lang }: P & { details: Recor
   );
   return (
     <section className="da-card da-fill">
-      <Head title={T(lang, 'Latest results', 'Son sonuçlar')} sub={r.name}>
+      <Head title={T(lang, 'Latest results', 'Son sonuçlar')} sub={surveyLabel(r.attempt, lang)}>
         {m.latestResult?.id === r.id && <span className="da-head-meta">{T(lang, 'Most recent', 'En yeni')}</span>}
       </Head>
       <div className="da-body">
@@ -681,15 +682,15 @@ export function RecentCard({ m, lang }: P) {
   const [showAll, setShowAll] = useState(false);
   const rows: Row[] = useMemo(() => {
     const live: Row[] = m.phases.filter((p) => p.status === 'in_progress' && p.attempt).map((p) => ({
-      key: `live-${p.attempt!.id}`, phase: p.num, name: p.attempt!.survey_name, cycle: p.attempt!.cycle_name, status: 'in_progress', iso: p.attempt!.started_at,
+      key: `live-${p.attempt!.id}`, phase: p.num, name: surveyLabel(p.attempt, lang), cycle: p.attempt!.cycle_name, status: 'in_progress', iso: p.attempt!.started_at,
       score: null, grade: null, answered: p.answered, total: p.attempt!.total_questions, href: `/questionnaire/${p.attempt!.id}`,
     }));
     const done: Row[] = m.results.slice().reverse().map((r) => ({
-      key: `res-${r.id}`, phase: r.phase, name: r.name, cycle: r.cycle, status: 'completed', iso: r.iso, score: r.score, grade: r.grade,
+      key: `res-${r.id}`, phase: r.phase, name: surveyLabel(r.attempt, lang), cycle: r.cycle, status: 'completed', iso: r.iso, score: r.score, grade: r.grade,
       answered: r.attempt.answered_count, total: r.attempt.total_questions, href: `/results/${r.id}`,
     }));
     return [...live, ...done];
-  }, [m]);
+  }, [m, lang]);
   const counts = { all: rows.length, completed: rows.filter((r) => r.status === 'completed').length, in_progress: rows.filter((r) => r.status === 'in_progress').length };
   const filtered = rows.filter((r) => filter === 'all' || r.status === filter);
   const visible = showAll ? filtered : filtered.slice(0, 5);

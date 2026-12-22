@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
+import { surveyLabel } from '@/lib/survey-names';
 import { gradeColor } from '@/lib/utils';
 import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
@@ -24,6 +25,8 @@ interface BookmarkedQuestion {
 interface Attempt {
   id: number;
   survey_name: string;
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   completed_at: string | null;  // M3: nullable — not set until the attempt is completed
   started_at: string;
   is_completed: boolean;
@@ -78,7 +81,7 @@ export default function HistoryPage() {
       }
     })();
     return () => { active = false; };
-  }, [user]);
+  }, [user, lang]);   // category names come in the UI language
 
   if (authLoading || loading) {
     return (
@@ -115,7 +118,8 @@ export default function HistoryPage() {
     : 0;
 
   // All unique survey names for the survey filter dropdown
-  const surveyNames = Array.from(new Set(attempts.map((a) => a.survey_name))).sort();
+  const surveyNames = Array.from(new Map(attempts.map((a) => [a.survey_name, surveyLabel(a, lang)])))
+    .sort(([, a], [, b]) => a.localeCompare(b, lang));
   // All unique, non-empty cycle names — sorted alphabetically for the search dropdown
   const cycleNames  = Array.from(new Set(
     attempts.map((a) => a.cycle_name || '').filter(Boolean)
@@ -330,7 +334,7 @@ export default function HistoryPage() {
                 }}
               >
                 <option value="all">{lang === 'tr' ? 'Tüm anketler' : 'All surveys'}</option>
-                {surveyNames.map((n) => <option key={n} value={n}>{n}</option>)}
+                {surveyNames.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
             )}
 
@@ -472,7 +476,7 @@ export default function HistoryPage() {
                                   </div>
                                 )}
                                 <h3 style={{ fontSize: 16, fontWeight: 500, letterSpacing: '-0.01em' }}>
-                                  {attempt.survey_name}
+                                  {surveyLabel(attempt, lang)}
                                 </h3>
                               </div>
                               <span style={{

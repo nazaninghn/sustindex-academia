@@ -641,6 +641,8 @@ class QuestionnaireAttempt(models.Model):
                 'id': category.id,
                 'key': category.name,
                 'name': category.name,
+                'name_tr': category.name_tr,
+                'name_en': category.name_en,
                 'score': cat_score,
                 'max_score': cat_possible,
                 'document_bonus': bonus_applied,

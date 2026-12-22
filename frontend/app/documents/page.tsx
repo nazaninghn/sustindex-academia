@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI, documentDownloadUrl } from '@/lib/api';
+import { surveyLabel } from '@/lib/survey-names';
 import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
 
@@ -25,6 +26,8 @@ interface Doc {
   question_text: string | null;
   criterion_code: string | null;
   survey_name: string | null;
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   attempt_id: number;
 }
 
@@ -79,7 +82,8 @@ export default function DocumentLibraryPage() {
   }, [user]);
 
   const surveys = useMemo(
-    () => Array.from(new Set(docs.map((d) => d.survey_name ?? tr('Unknown', 'Bilinmiyor')))).sort(),
+    () => Array.from(new Map(docs.map((d) => [d.survey_name ?? '', surveyLabel(d, lang) || tr('Unknown', 'Bilinmiyor')])))
+      .sort(([, a], [, b]) => a.localeCompare(b, lang)),
     [docs, lang],
   );
 
@@ -93,7 +97,7 @@ export default function DocumentLibraryPage() {
         (d) =>
           d.title.toLowerCase().includes(q) ||
           (d.question_text ?? '').toLowerCase().includes(q) ||
-          (d.survey_name ?? '').toLowerCase().includes(q) ||
+          surveyLabel(d, lang).toLowerCase().includes(q) ||
           (d.criterion_code ?? '').toLowerCase().includes(q),
       );
     }
@@ -103,7 +107,7 @@ export default function DocumentLibraryPage() {
       case 'size':     return [...filtered].sort((a, b) => b.file_size - a.file_size);
       default:         return [...filtered].sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
     }
-  }, [docs, surveyFilter, search, sortBy]);
+  }, [docs, surveyFilter, search, sortBy, lang]);
 
   /* ── Group by criterion or survey ── */
   const grouped = useMemo(() => {
@@ -113,7 +117,7 @@ export default function DocumentLibraryPage() {
     for (const doc of visible) {
       const key = groupMode === 'criterion'
         ? (doc.criterion_code?.trim() || tr('— No Criterion', '— Kriter Yok'))
-        : (doc.survey_name?.trim()    || tr('— No Survey',    '— Anket Yok'));
+        : (surveyLabel(doc, lang)     || tr('— No Survey',    '— Anket Yok'));
       if (!map[key]) map[key] = [];
       map[key].push(doc);
     }
@@ -220,7 +224,7 @@ export default function DocumentLibraryPage() {
               }}
             >
               <option value="all">{tr('All surveys', 'Tüm anketler')}</option>
-              {surveys.map((s) => <option key={s} value={s}>{s}</option>)}
+              {surveys.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           )}
 
@@ -370,7 +374,7 @@ export default function DocumentLibraryPage() {
                               </span>
                             )}
                             {doc.survey_name && groupMode !== 'survey' && (
-                              <span>{doc.survey_name}</span>
+                              <span>{surveyLabel(doc, lang)}</span>
                             )}
                             <span>{new Date(doc.uploaded_at).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB')}</span>
                             <span>{doc.file_size_display}</span>

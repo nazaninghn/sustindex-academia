@@ -15,6 +15,8 @@ export interface AttemptResponse {
   user_name: string;
   survey: number | null;
   survey_name: string | null;
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   session: number | null;
   session_name: string | null;
   started_at: string;

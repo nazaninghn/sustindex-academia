@@ -31,8 +31,9 @@ fixture match the master document; review it before deploying.
 - **Not expressible**: G2 I is scored per selected function (1 pt each) instead of the
   banded rule in the source ("4+ fonksiyon = 6, 2–3 = 4, 1 = 2").
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
-  active question and answer option. Survey names stay Turkish: the dashboard uses them
-  as phase keys.
+  active question and answer option.
+- **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start
+  rules, so they stay as they are; the sector surveys are translated in `name_tr` only.
 - **Document bonus** ("📎 Belge: … (+N pt)", sector questions): the points go on top of
   the maximum, which counts the best options only. They are given once per question when
   a file is attached and the answer itself scores (not "None", not N/A); a category never

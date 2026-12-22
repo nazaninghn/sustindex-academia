@@ -11,6 +11,7 @@ import { attemptAPI, documentDownloadUrl, actionTaskAPI } from '@/lib/api';
 // Fix M-04/M-05: import gradeColor and priorityColor from the single source of
 // truth in utils.ts so colours are consistent across dashboard, history, and
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
+import { surveyLabel } from '@/lib/survey-names';
 import { sanitizeHtml, gradeColor, priorityColor } from '@/lib/utils';
 
 /* ─── Colour helpers (page-specific — not in shared utils) ── */
@@ -64,7 +65,8 @@ interface Maturity     { label: string; narrative: string }
 interface Attempt {
   id: number; is_completed: boolean; completed_at: string | null;
   total_score: number; overall_grade: string;
-  survey_name: string; user_name: string; session_name?: string;
+  survey_name: string; survey_name_tr?: string | null; survey_name_en?: string | null;
+  user_name: string; session_name?: string;
   category_scores: CategoryScore[]; recommendations: Recommendation[];
   answers: AttemptAnswer[];
   pillar_scores?: PillarScores;
@@ -216,7 +218,7 @@ export default function ResultsPage() {
   const answeredCnt = attempt.answered_count ?? answersArr.length;
   const totalQ      = attempt.total_questions ?? 0;
   const companyName = (user as { company_name?: string; username?: string })?.company_name || user?.username || '';
-  const surveyName  = attempt.survey_name || (lang === 'tr' ? 'Değerlendirme' : 'Assessment');
+  const surveyName  = surveyLabel(attempt, lang) || (lang === 'tr' ? 'Değerlendirme' : 'Assessment');
   const completedAt = attempt.completed_at
     ? new Date(attempt.completed_at).toLocaleDateString(
         lang === 'tr' ? 'tr-TR' : 'en-GB',
@@ -277,14 +279,14 @@ export default function ResultsPage() {
                 onClick={() => {
                   const subject = encodeURIComponent(
                     lang === 'tr'
-                      ? `GRI Sürdürülebilirlik Raporu — ${attempt.survey_name} — ${Math.round(attempt.total_score || 0)}%`
-                      : `GRI Sustainability Report — ${attempt.survey_name} — ${Math.round(attempt.total_score || 0)}%`
+                      ? `GRI Sürdürülebilirlik Raporu — ${surveyName} — ${Math.round(attempt.total_score || 0)}%`
+                      : `GRI Sustainability Report — ${surveyName} — ${Math.round(attempt.total_score || 0)}%`
                   );
                   const url    = `${window.location.origin}/results/${id}`;
                   const body   = encodeURIComponent(
                     lang === 'tr'
-                      ? `Merhaba,\n\nSürdürülebilirlik değerlendirme raporum ile paylaşmak istedim.\n\nAnket: ${attempt.survey_name}\nPuan: ${Math.round(attempt.total_score || 0)}%  |  Not: ${attempt.overall_grade}\n\nRaporu görüntülemek için:\n${url}\n\nİyi çalışmalar.`
-                      : `Hello,\n\nI wanted to share my sustainability assessment report with you.\n\nSurvey: ${attempt.survey_name}\nScore: ${Math.round(attempt.total_score || 0)}%  |  Grade: ${attempt.overall_grade}\n\nView the full report:\n${url}\n\nBest regards.`
+                      ? `Merhaba,\n\nSürdürülebilirlik değerlendirme raporum ile paylaşmak istedim.\n\nAnket: ${surveyName}\nPuan: ${Math.round(attempt.total_score || 0)}%  |  Not: ${attempt.overall_grade}\n\nRaporu görüntülemek için:\n${url}\n\nİyi çalışmalar.`
+                      : `Hello,\n\nI wanted to share my sustainability assessment report with you.\n\nSurvey: ${surveyName}\nScore: ${Math.round(attempt.total_score || 0)}%  |  Grade: ${attempt.overall_grade}\n\nView the full report:\n${url}\n\nBest regards.`
                   );
                   window.location.href = `mailto:?subject=${subject}&body=${body}`;
                 }}

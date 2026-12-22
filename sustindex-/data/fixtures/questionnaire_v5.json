@@ -72,7 +72,7 @@
     "pk": 22,
     "fields": {
       "name": "GRI Sector: Technology & IT",
-      "name_tr": "GRI Sector: Technology & IT",
+      "name_tr": "GRI Sektörü: Teknoloji & BT",
       "name_en": "GRI Sector: Technology & IT",
       "description": "GRI Sector: Technology & IT",
       "description_tr": "GRI Sector: Technology & IT",
@@ -89,7 +89,7 @@
     "pk": 23,
     "fields": {
       "name": "GRI Sector: Manufacturing & Industry",
-      "name_tr": "GRI Sector: Manufacturing & Industry",
+      "name_tr": "GRI Sektörü: İmalat & Sanayi",
       "name_en": "GRI Sector: Manufacturing & Industry",
       "description": "GRI Sector: Manufacturing & Industry",
       "description_tr": "GRI Sector: Manufacturing & Industry",
@@ -106,7 +106,7 @@
     "pk": 24,
     "fields": {
       "name": "GRI Sector: Financial Services",
-      "name_tr": "GRI Sector: Financial Services",
+      "name_tr": "GRI Sektörü: Finansal Hizmetler",
       "name_en": "GRI Sector: Financial Services",
       "description": "GRI Sector: Financial Services",
       "description_tr": "GRI Sector: Financial Services",
@@ -123,7 +123,7 @@
     "pk": 25,
     "fields": {
       "name": "GRI Sector: Healthcare & Pharma",
-      "name_tr": "GRI Sector: Healthcare & Pharma",
+      "name_tr": "GRI Sektörü: Sağlık & İlaç",
       "name_en": "GRI Sector: Healthcare & Pharma",
       "description": "GRI Sector: Healthcare & Pharma",
       "description_tr": "GRI Sector: Healthcare & Pharma",
@@ -140,7 +140,7 @@
     "pk": 26,
     "fields": {
       "name": "GRI Sector: Energy & Utilities",
-      "name_tr": "GRI Sector: Energy & Utilities",
+      "name_tr": "GRI Sektörü: Enerji & Kamu Hizmetleri",
       "name_en": "GRI Sector: Energy & Utilities",
       "description": "GRI Sector: Energy & Utilities",
       "description_tr": "GRI Sector: Energy & Utilities",
@@ -157,7 +157,7 @@
     "pk": 27,
     "fields": {
       "name": "GRI Sector: Agriculture & Food",
-      "name_tr": "GRI Sector: Agriculture & Food",
+      "name_tr": "GRI Sektörü: Tarım & Gıda",
       "name_en": "GRI Sector: Agriculture & Food",
       "description": "GRI Sector: Agriculture & Food",
       "description_tr": "GRI Sector: Agriculture & Food",
@@ -174,7 +174,7 @@
     "pk": 28,
     "fields": {
       "name": "GRI Sector: Construction & Real Estate",
-      "name_tr": "GRI Sector: Construction & Real Estate",
+      "name_tr": "GRI Sektörü: İnşaat & Gayrimenkul",
       "name_en": "GRI Sector: Construction & Real Estate",
       "description": "GRI Sector: Construction & Real Estate",
       "description_tr": "GRI Sector: Construction & Real Estate",
@@ -191,7 +191,7 @@
     "pk": 29,
     "fields": {
       "name": "GRI Sector: Retail & Trade",
-      "name_tr": "GRI Sector: Retail & Trade",
+      "name_tr": "GRI Sektörü: Perakende & Ticaret",
       "name_en": "GRI Sector: Retail & Trade",
       "description": "GRI Sector: Retail & Trade",
       "description_tr": "GRI Sector: Retail & Trade",

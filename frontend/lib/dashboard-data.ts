@@ -11,7 +11,9 @@ export interface CategoryScore { id: number; key?: string; name: string; percent
 export interface DashAttempt {
   id: number;
   survey?: number;
-  survey_name: string;
+  survey_name: string;              // same in every language: match phases on it, show surveyLabel()
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   is_completed: boolean;
   completed_at: string | null;
   total_score: number | null;

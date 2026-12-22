@@ -136,6 +136,21 @@ class FixtureIntegrityTest(SimpleTestCase):
             if self.surveys[f['survey']]['name'].startswith('GRI Sector:'):
                 self.assertIn('Sector', f['name_en'], f'category {c["pk"]}')
 
+    def test_sector_surveys_have_turkish_names(self):
+        """`name` and `name_en` are matching keys and stay English; only `name_tr` is translated."""
+        with open(FIXTURE, encoding='utf-8') as fh:
+            rows = json.load(fh)
+        surveys = {r['pk']: r['fields'] for r in rows if r['model'] == 'questionnaire.survey'}
+        sector = {pk: f for pk, f in surveys.items() if f['name'].startswith('GRI Sector:')}
+        self.assertEqual(len(sector), 8)
+        for pk, f in sector.items():
+            self.assertEqual(f['name_en'], f['name'])
+            self.assertTrue(f['name_tr'].startswith('GRI Sektörü: '), f"survey {pk}: {f['name_tr']}")
+        # A survey and its category carry the same names.
+        for r in rows:
+            if r['model'] == 'questionnaire.category' and r['fields']['survey'] in sector:
+                self.assertEqual(r['fields']['name_tr'], sector[r['fields']['survey']]['name_tr'])
+
     def test_document_bonuses(self):
         """The 57 "📎 Belge: … (+N pt)" notes of the master bank's sector questions."""
         turkish_letters = re.compile('[ğĞşŞıİçÇöÖüÜ]')

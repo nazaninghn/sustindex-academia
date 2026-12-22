@@ -8,6 +8,7 @@ import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import { attemptAPI, documentDownloadUrl } from '@/lib/api';
+import { surveyLabel } from '@/lib/survey-names';
 import { sanitizeHtml, gradeColor, priorityColor } from '@/lib/utils';
 
 /* â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -32,7 +33,8 @@ interface Maturity { label: string; narrative: string; }
 interface FullAttempt {
   id: number; is_completed: boolean; completed_at: string | null;
   total_score: number; overall_grade: string;
-  survey_name: string; user_name: string;
+  survey_name: string; survey_name_tr?: string | null; survey_name_en?: string | null;
+  user_name: string;
   category_scores: CategoryScore[];
   recommendations: Recommendation[];
   answers: AttemptAnswer[];
@@ -308,14 +310,14 @@ export default function CombinedReportPage() {
   /* All categories sorted worst â†’ best */
   type CatWithPhase = CategoryScore & { phase: string };
   const allCategories: CatWithPhase[] = completedPhases
-    .flatMap((p) => (p.category_scores ?? []).map((c) => ({ ...c, phase: p.survey_name })))
+    .flatMap((p) => (p.category_scores ?? []).map((c) => ({ ...c, phase: surveyLabel(p, lang) })))
     .sort((a, b) => a.percentage - b.percentage);
 
   /* All recommendations sorted High â†’ Medium â†’ Low */
   const priorityOrder: Record<string, number> = { high: 0, medium: 1, low: 2 };
   type RecWithPhase = Recommendation & { phase: string };
   const allRecs: RecWithPhase[] = completedPhases
-    .flatMap((p) => (p.recommendations ?? []).map((r) => ({ ...r, phase: p.survey_name })))
+    .flatMap((p) => (p.recommendations ?? []).map((r) => ({ ...r, phase: surveyLabel(p, lang) })))
     .sort((a, b) =>
       (priorityOrder[a.priority?.toLowerCase() ?? 'low'] ?? 2) -
       (priorityOrder[b.priority?.toLowerCase() ?? 'low'] ?? 2)
@@ -329,7 +331,7 @@ export default function CombinedReportPage() {
   const allEvidence: AnsWithPhase[] = completedPhases
     .flatMap((p) => (p.answers ?? [])
       .filter((a) => a.notes || (a.documents?.length ?? 0) > 0)
-      .map((a) => ({ ...a, phase: p.survey_name }))
+      .map((a) => ({ ...a, phase: surveyLabel(p, lang) }))
     );
 
   const totalQsAnswered = completedPhases.reduce((s, p) => s + (p.answered_count ?? 0), 0);
@@ -349,7 +351,7 @@ export default function CombinedReportPage() {
   };
 
   const shortPhaseName = (name: string) =>
-    name.replace(/GRI \d+:\s*/, '').replace(/GRI Sector:\s*/, '').substring(0, 28);
+    name.replace(/GRI \d+:\s*/, '').replace(/GRI (Sector|Sektörü):\s*/, '').substring(0, 28);
 
   return (
     <div style={{ background: 'var(--cream)', minHeight: '100vh' }}>

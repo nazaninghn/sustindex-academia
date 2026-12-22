@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { surveyAPI, attemptAPI } from '@/lib/api';
 import { PHASES, buildModel, isInProgress, phaseOf } from '@/lib/dashboard-data';
 import type { DashAttempt, PhaseState, PhaseStatus } from '@/lib/dashboard-data';
+import { surveyLabel } from '@/lib/survey-names';
 import { Ic } from '@/components/dashboard/icons';
 import type { IconName } from '@/components/dashboard/icons';
 import './surveys.css';
@@ -648,7 +649,7 @@ export default function SurveysPage() {
                 <div key={a.id} className="ac-tr" role="row">
                   <span role="cell" className="c-name">
                     <b>{phaseTitle(phase, lang)}</b>
-                    <small>{a.survey_name}</small>
+                    <small>{surveyLabel(a, lang)}</small>
                   </span>
                   <span role="cell" className="c-cycle" data-label={T(lang, 'Cycle', 'Dönem')}>{cycleLabel(a.cycle_name, lang)}</span>
                   <span role="cell" className="c-created" data-label={T(lang, 'Created', 'Oluşturulma')}>{fmtDate(a.started_at, lang)}</span>
