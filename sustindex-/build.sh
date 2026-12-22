@@ -21,6 +21,8 @@
 # 8. Switches off the project's old surveys (ids 1-17) and gives rows made
 #    in the admin ids from 1,000,001, clear of the fixture's ids
 #    (7 and 8: manage.py reconcile_questionnaire_fixture)
+# 9. Brings the stored scores of completed attempts up to date with the
+#    questionnaire; every changed score is listed in the deploy log
 # ============================================================
 
 set -o errexit
@@ -72,6 +74,10 @@ python manage.py loaddata "$SCRIPT_DIR/data/fixtures/questionnaire_v5.json"
 echo ""
 echo "=== Reconciling questionnaire with fixture (choices, answers, old surveys, ids) ==="
 python manage.py reconcile_questionnaire_fixture "$SCRIPT_DIR/data/fixtures/questionnaire_v5.json"
+
+echo ""
+echo "=== Bringing the scores of completed attempts up to date ==="
+python manage.py recalculate_scores --apply
 
 echo ""
 echo "=== FINAL VALIDATION ==="

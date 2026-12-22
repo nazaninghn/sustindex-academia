@@ -21,10 +21,10 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
-        value: True
+        value: "False"
       - key: DJANGO_SETTINGS_MODULE
         value: sustindex.settings
       - key: WEB_CONCURRENCY
-        value: 2
+        value: "2"
       - key: ALLOWED_HOSTS
         value: sustindex-backend.onrender.com

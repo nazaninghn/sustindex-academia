@@ -4,8 +4,9 @@ recalculate_scores.py
 Recalculates and saves total_score / environmental_score / social_score /
 governance_score / overall_grade for every completed QuestionnaireAttempt.
 
-Run this once after fix_choice_scores --apply to bring stored scores in sync
-with the corrected choice.score values.
+Scores are stored when an attempt is completed, so they go stale when the
+questionnaire's points or rules change later.  build.sh runs this on every deploy,
+after loading the questionnaire; attempts that are up to date are not written.
 
 Usage:
     python manage.py recalculate_scores           # dry-run (shows changes, saves nothing)
@@ -15,9 +16,11 @@ Usage:
 from django.core.management.base import BaseCommand
 from questionnaire.models import QuestionnaireAttempt
 
+SCORE_FIELDS = ('total_score', 'environmental_score', 'social_score', 'governance_score', 'overall_grade')
+
 
 class Command(BaseCommand):
-    help = 'Recalculate stored scores for all completed attempts after choice score fix'
+    help = 'Bring the stored scores of all completed attempts up to date with the questionnaire'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -35,12 +38,13 @@ class Command(BaseCommand):
         attempts = (
             QuestionnaireAttempt.objects
             .filter(is_completed=True)
-            .select_related('survey', 'user')
+            .select_related('survey')
             .prefetch_related(
                 'answers',
                 'answers__choice',
                 'answers__choices',
                 'answers__question__choices',
+                'survey__categories',
             )
         )
 
@@ -51,28 +55,24 @@ class Command(BaseCommand):
 
         self.stdout.write(f'Processing {total} completed attempts...\n')
 
-        for attempt in attempts:
+        for attempt in attempts.iterator(chunk_size=100):
             try:
-                old_total = attempt.total_score
-                old_grade = attempt.overall_grade
-
-                # calculate_scores(save=False) computes new values without saving.
-                attempt.calculate_scores(save=False)
-                new_total = attempt.total_score
-                new_grade = attempt.overall_grade
-
-                if old_total != new_total or old_grade != new_grade:
-                    changed += 1
-                    user_label = getattr(attempt.user, 'username', str(attempt.user_id))
-                    survey_label = attempt.survey.name if attempt.survey else '?'
-                    self.stdout.write(
-                        f'  Attempt #{attempt.id}  user={user_label}  survey={survey_label}\n'
-                        f'    Score: {old_total} -> {new_total}  |  Grade: {old_grade} -> {new_grade}\n'
-                    )
-                    if apply:
-                        attempt.calculate_scores(save=True)
-                else:
+                old = {field: getattr(attempt, field) for field in SCORE_FIELDS}
+                attempt.calculate_scores(save=False)   # sets the new values on `attempt`
+                changes = [
+                    f'{field} {old[field]} -> {getattr(attempt, field)}'
+                    for field in SCORE_FIELDS if getattr(attempt, field) != old[field]
+                ]
+                if not changes:
                     unchanged += 1
+                    continue
+                if apply:
+                    # Not calculate_scores(save=True): it compares with the values set
+                    # above, finds no difference and writes nothing.
+                    attempt.save(update_fields=SCORE_FIELDS)
+                changed += 1
+                survey_label = attempt.survey.name if attempt.survey else '?'
+                self.stdout.write(f'  Attempt #{attempt.id}  {survey_label}: {", ".join(changes)}')
 
             except Exception as exc:
                 errors += 1

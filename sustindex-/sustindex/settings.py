@@ -21,12 +21,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
+# Render sets RENDER=true at build time and at runtime, so a live server can be
+# recognised without relying on a setting somebody has to remember.
+ON_RENDER = os.environ.get('RENDER', '').lower() == 'true'
+
 # SECURITY WARNING: keep the secret key used in production secret!
 # Fix BUG-19: raise hard error if SECRET_KEY is missing in production so the
 # insecure default never silently reaches a live server.
 _secret = os.environ.get('SECRET_KEY', '')
 if not _secret:
-    if os.environ.get('DEBUG', 'True').lower() != 'true':
+    if ON_RENDER or os.environ.get('DEBUG', 'True').lower() != 'true':
         from django.core.exceptions import ImproperlyConfigured
         raise ImproperlyConfigured("SECRET_KEY environment variable must be set in production.")
     _secret = 'django-insecure-mk-g2ptinu4*8ojldf$f*&umb_2zn&roo5de_nw9mshcnah^2a'
@@ -34,7 +38,9 @@ SECRET_KEY = _secret
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # Fix CRITICAL: default is now 'False'. Set DEBUG=True in your .env for local development.
-DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+# On Render the variable is ignored: with debug on, uploaded documents under
+# /media/ open without a login and error pages show internals to everyone.
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true' and not ON_RENDER
 
 # Fix BA: scope hosts instead of wildcard.
 # Set ALLOWED_HOSTS env var as comma-separated list in production,
@@ -45,6 +51,10 @@ ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()] if _allowe
 # Wildcard would negate the ALLOWED_HOSTS hardening in production.
 if DEBUG:
     ALLOWED_HOSTS += ['.ngrok.io', '.ngrok-free.app', '.onrender.com', 'localhost', '127.0.0.1']
+# The service's own *.onrender.com name, whether or not ALLOWED_HOSTS lists it.
+_render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
 
 
 # Application definition
