@@ -287,6 +287,15 @@ class Question(models.Model):
         help_text=_('For numerical questions: list of {min, max, score} bands. Evaluated top-to-bottom; first match wins.'),
     )
 
+    # Same band format, matched against the NUMBER of options selected (GRI
+    # master bank, G2 I: "4+ fonksiyon=6, 2–3=4, 1=2, 0=0").
+    selection_bands = models.JSONField(
+        null=True, blank=True,
+        verbose_name=_('Selection Count Bands'),
+        help_text=_('For multi-select questions scored by how many options are selected: list of '
+                    '{min, max, score} bands. Empty = the scores of the selected options are added up.'),
+    )
+
     # Conditional follow-up logic
     conditional_on_question = models.ForeignKey(
         'self',
@@ -375,10 +384,17 @@ class Question(models.Model):
         if not choices:
             return 0
         if self.is_multi_select:
-            total = sum(c.score for c in choices if c.score > 0)
-            cap = self.multi_select_cap()
-            return min(total, cap) if cap is not None else total
+            return self.score_selection([c for c in choices if c.score > 0])
         return max((c.score for c in choices), default=0)
+
+    def score_selection(self, selected):
+        """Points for a multi-select answer, given the selected choices."""
+        if self.selection_bands:
+            # "None of these" options score 0 and do not count as a selection.
+            return score_numerical(self.selection_bands, sum(1 for c in selected if c.score > 0))
+        total = sum(c.score for c in selected)
+        cap = self.multi_select_cap()
+        return min(total, cap) if cap is not None else total
 
     @property
     def is_multi_select(self):
@@ -821,9 +837,7 @@ class Answer(models.Model):
             if not selected and self.choice_id:
                 # saved before the question became multi-select
                 selected = [self.choice]
-            total = sum(c.score for c in selected)
-            cap = q.multi_select_cap()
-            return min(total, cap) if cap is not None else total
+            return q.score_selection(selected)
         # binary / single / choice / mixed / text
         return self.choice.score if self.choice else 0
 

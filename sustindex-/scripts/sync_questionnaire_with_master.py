@@ -254,6 +254,24 @@ def document_bonus(sq):
     return None
 
 
+SUM_RULE_RE = re.compile(r'^Toplam max \d+ pt\.\s*')
+
+
+def selection_bands(sq):
+    """Bands from a multi-select question scored by the number of selections, or None.
+
+    The note under such a question reads "Toplam max 6 pt. 4+ fonksiyon=6, 2–3=4,
+    1=2, 0=0"; under every other one it says that the option scores are added up.
+    """
+    for note in sq.get('notes') or []:
+        if not SUM_RULE_RE.match(note):
+            continue
+        parts = [re.match(r'^(.+?)\s*=\s*(\d+)$', p.strip()) for p in SUM_RULE_RE.sub('', note).split(',')]
+        if len(parts) > 1 and all(parts):
+            return bands_from_labels([(m.group(1), int(m.group(2))) for m in parts])
+    return None
+
+
 def source_options(sq):
     """Return [(text, score or None)] for a source question."""
     if sq['options']:
@@ -428,6 +446,17 @@ def main():
         elif f['numerical_thresholds']:
             f['numerical_thresholds'] = None
 
+        # ── multi-select scored by the number of selections ──
+        bands = selection_bands(sq) if new_type == 'multi' else None
+        if bands != f.get('selection_bands'):
+            report['Selection count bands'].append(
+                f'- **{where}**: '
+                + (', '.join(f'{b["range"]} → {b["score"]} pt' for b in bands) if bands else 'removed'))
+        if bands:
+            f['selection_bands'] = bands
+        else:
+            f.pop('selection_bands', None)
+
         # ── choices ──
         existing = choices_by_q.get(pk, [])
         if new_type == 'numerical':
@@ -599,7 +628,7 @@ def write_report(report, original, data):
     (c0, a0), (c1, a1) = counts(original), counts(data)
     order = ['Question text', 'Answer options', 'Answer options added', 'Answer options removed', 'Scores',
              'Question type', 'Multi-select flag', 'Numerical thresholds', 'Numerical thresholds (bounds added)',
-             'Question order', 'Questions added', 'Deactivated (not in the master bank)',
+             'Selection count bands', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
              'Document bonus', 'Unused bonus_points cleared',
              'In the master bank but not in the fixture']
     lines = [
@@ -633,8 +662,9 @@ def write_report(report, original, data):
         '  (E14, S24 and EC9 conditionals). Their saved answers stay in the database.',
         '- **Multi-select scores** of core P/I/M/R questions are capped at the layer maximum',
         '  (P 4, I 6, M 6, R 4) when scored; G11 P options add up to 8.',
-        '- **Not expressible**: G2 I is scored per selected function (1 pt each) instead of the',
-        '  banded rule in the source ("4+ fonksiyon = 6, 2–3 = 4, 1 = 2").',
+        '- **Selection count bands**: G2 I is the one question the source scores by the number of',
+        '  selected options ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0"), not by adding up option scores.',
+        '  The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.',
         '- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every',
         '  active question and answer option.',
         '- **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start',

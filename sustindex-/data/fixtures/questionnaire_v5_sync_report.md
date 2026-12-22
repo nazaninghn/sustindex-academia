@@ -28,8 +28,9 @@ fixture match the master document; review it before deploying.
   (E14, S24 and EC9 conditionals). Their saved answers stay in the database.
 - **Multi-select scores** of core P/I/M/R questions are capped at the layer maximum
   (P 4, I 6, M 6, R 4) when scored; G11 P options add up to 8.
-- **Not expressible**: G2 I is scored per selected function (1 pt each) instead of the
-  banded rule in the source ("4+ fonksiyon = 6, 2–3 = 4, 1 = 2").
+- **Selection count bands**: G2 I is the one question the source scores by the number of
+  selected options ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0"), not by adding up option scores.
+  The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
   active question and answer option.
 - **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start
@@ -488,6 +489,10 @@ fixture match the master document; review it before deploying.
 - EC7 I (q2143)
 - EC8 I (q2148)
 - EC9 I (q2153)
+
+## Selection count bands (1)
+
+- **G2 I (q1846)**: 4+ fonksiyon → 6 pt, 2–3 → 4 pt, 1 → 2 pt, 0 → 0 pt
 
 ## Question order (13)
 
