@@ -1,12 +1,11 @@
-import os
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from django.db import transaction
-from django.http import FileResponse, Http404 as DjangoHttp404
 from django.utils import timezone
+from filestore.downloads import file_download
 from .models import Course, Lesson, LessonAttachment, LessonProgress
 from .serializers import CourseSerializer, LessonSerializer, LessonAttachmentSerializer, LessonProgressSerializer
 
@@ -93,25 +92,7 @@ class LessonAttachmentViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=['get'], url_path='download')
     def download(self, request, pk=None):
         """Stream the attachment file after ownership verification."""
-        att = self.get_object()
-        if not att.file:
-            raise DjangoHttp404
-        try:
-            file_path = att.file.path
-        except (ValueError, NotImplementedError):
-            # Cloud storage (e.g. S3) — return the signed URL directly.
-            return Response({'url': att.file.url})
-        if not os.path.exists(file_path):
-            raise DjangoHttp404
-        try:
-            fh = open(file_path, 'rb')
-        except OSError:
-            raise DjangoHttp404
-        return FileResponse(
-            fh,
-            as_attachment=True,
-            filename=os.path.basename(att.file.name),
-        )
+        return file_download(self.get_object().file)
 
 
 class LessonProgressViewSet(viewsets.ReadOnlyModelViewSet):
