@@ -28,14 +28,18 @@ fixture match the master document; review it before deploying.
   (E14, S24 and EC9 conditionals). Their saved answers stay in the database.
 - **Multi-select scores** of core P/I/M/R questions are capped at the layer maximum
   (P 4, I 6, M 6, R 4) when scored; G11 P options add up to 8.
-- **Selection count bands**: G2 I is the one question the source scores by the number of
-  selected options ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0"), not by adding up option scores.
+- **Selection count bands**: the source scores two questions by the number of selected
+  options, not by adding up option scores: G2 I ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0") and
+  the follow-up of G4 ("3+ paydaş grubu dahil edilmişse +1 puan bonus").
   The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.
 - **Follow-up conditions** come from the line above each follow-up: a number ("≥60%",
   "LTIR > 0") is compared with the number entered, "A veya B" opens it for those two
   options only and "Her durumda" always asks it. Four conditions cannot be told from
   another answer (E7, S8, EC7, EC9); those questions are always shown, with a note that
-  others should mark them N/A. A follow-up that is not asked is not part of the maximum.
+  others should mark them N/A.
+- **Follow-up points** go on top of the maximum, like the document bonus: a criterion is
+  worth 20 pt (P 4 + I 6 + M 6 + R 4) and its follow-up "+1 bonus". A category never goes
+  past 100%.
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
   active question and answer option.
 - **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start
@@ -317,7 +321,7 @@ fixture match the master document; review it before deploying.
 - **EN-12 SEC (q2182)** c7551: "Option 4"
 - **RET-12 SEC (q2259)** c7597: "Option 4"
 
-## Scores (34)
+## Scores (40)
 
 - **G16 P (q1909)** c6546 "Bağımsız bölüm olarak yayımlanmış; kartel davranışına sıfır tolerans; YK onaylı": 2 → 4
 - **G16 P (q1909)** c6547 "Daha geniş bir etik kodun içinde yayımlanmış": 2 → 3
@@ -353,6 +357,12 @@ fixture match the master document; review it before deploying.
 - **RET-12 SEC (q2259)** c7528 "Yüksek riskli fabrikalar denetlendi; boşluk belirlendi; plan devrede": 12 → 7
 - **RET-12 SEC (q2259)** c7529 "Fabrika denetimleri yasal ücret uyumunu kapsıyor; yaşam ücreti analizi yok": 7 → 3
 - **RET-12 SEC (q2259)** c7530 "Ücret denetimi yok": 3 → 0
+- **G4 COND:I:0 (q1857)** c6363 "Çalışanlar": 0 → 1
+- **G4 COND:I:0 (q1857)** c6364 "Müşteriler / son kullanıcılar": 0 → 1
+- **G4 COND:I:0 (q1857)** c6365 "Tedarikçiler": 0 → 1
+- **G4 COND:I:0 (q1857)** c6366 "Yatırımcılar / finansörler": 0 → 1
+- **G4 COND:I:0 (q1857)** c6367 "STK / topluluk temsilcileri": 0 → 1
+- **G4 COND:I:0 (q1857)** c6368 "Düzenleyici kurumlar": 0 → 1
 
 ## Question type (28)
 
@@ -495,9 +505,10 @@ fixture match the master document; review it before deploying.
 - EC8 I (q2148)
 - EC9 I (q2153)
 
-## Selection count bands (1)
+## Selection count bands (2)
 
 - **G2 I (q1846)**: 4+ fonksiyon → 6 pt, 2–3 → 4 pt, 1 → 2 pt, 0 → 0 pt
+- **G4 COND:I:0 (q1857)**: ≥3 → 1 pt, <3 → 0 pt
 
 ## Follow-up conditions (43)
 

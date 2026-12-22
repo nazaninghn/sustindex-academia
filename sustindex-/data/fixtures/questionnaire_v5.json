@@ -2088,7 +2088,21 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "selection_bands": [
+        {
+          "range": "≥3",
+          "min": 3.0,
+          "max": null,
+          "score": 1
+        },
+        {
+          "range": "<3",
+          "min": null,
+          "max": null,
+          "score": 0
+        }
+      ]
     }
   },
   {
@@ -15544,7 +15558,7 @@
       "text": "Çalışanlar",
       "text_tr": "Çalışanlar",
       "text_en": "Employees",
-      "score": 0,
+      "score": 1,
       "order": 0
     }
   },
@@ -15556,7 +15570,7 @@
       "text": "Müşteriler / son kullanıcılar",
       "text_tr": "Müşteriler / son kullanıcılar",
       "text_en": "Customers / end users",
-      "score": 0,
+      "score": 1,
       "order": 1
     }
   },
@@ -15568,7 +15582,7 @@
       "text": "Tedarikçiler",
       "text_tr": "Tedarikçiler",
       "text_en": "Suppliers",
-      "score": 0,
+      "score": 1,
       "order": 2
     }
   },
@@ -15580,7 +15594,7 @@
       "text": "Yatırımcılar / finansörler",
       "text_tr": "Yatırımcılar / finansörler",
       "text_en": "Investors / financiers",
-      "score": 0,
+      "score": 1,
       "order": 3
     }
   },
@@ -15592,7 +15606,7 @@
       "text": "STK / topluluk temsilcileri",
       "text_tr": "STK / topluluk temsilcileri",
       "text_en": "NGOs / community representatives",
-      "score": 0,
+      "score": 1,
       "order": 4
     }
   },
@@ -15604,7 +15618,7 @@
       "text": "Düzenleyici kurumlar",
       "text_tr": "Düzenleyici kurumlar",
       "text_en": "Regulatory bodies",
-      "score": 0,
+      "score": 1,
       "order": 5
     }
   },

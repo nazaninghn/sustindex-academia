@@ -258,6 +258,8 @@ def document_bonus(sq):
 
 
 SUM_RULE_RE = re.compile(r'^Toplam max \d+ pt\.\s*')
+# Under G4's follow-up: "3+ paydaş grubu dahil edilmişse +1 puan bonus"
+COUNT_BONUS_RE = re.compile(r'^(\d+)\+ .+ \+(\d+) puan bonus$')
 
 
 def selection_bands(sq):
@@ -265,8 +267,13 @@ def selection_bands(sq):
 
     The note under such a question reads "Toplam max 6 pt. 4+ fonksiyon=6, 2–3=4,
     1=2, 0=0"; under every other one it says that the option scores are added up.
+    A follow-up may give a bonus from a number of selections on (COUNT_BONUS_RE).
     """
     for note in sq.get('notes') or []:
+        m = COUNT_BONUS_RE.match(note)
+        if m:
+            least = int(m.group(1))
+            return bands_from_labels([(f'≥{least}', int(m.group(2))), (f'<{least}', 0)])
         if not SUM_RULE_RE.match(note):
             continue
         parts = [re.match(r'^(.+?)\s*=\s*(\d+)$', p.strip()) for p in SUM_RULE_RE.sub('', note).split(',')]
@@ -562,7 +569,9 @@ def main():
                 old_ctr, old_cen, old_score = cf['text_tr'], cf['text_en'], cf['score']
                 # Sector multi-select scores were scaled so each question reaches
                 # its documented maximum (see seed_gri_master); keep them.
-                if score is None or (is_sector and new_type == 'multi'):
+                if score is None and bands:
+                    new_score = 1   # no points of its own: it counts as one selection
+                elif score is None or (is_sector and new_type == 'multi'):
                     new_score = old_score
                 else:
                     new_score = score
@@ -753,14 +762,18 @@ def write_report(report, original, data):
         '  (E14, S24 and EC9 conditionals). Their saved answers stay in the database.',
         '- **Multi-select scores** of core P/I/M/R questions are capped at the layer maximum',
         '  (P 4, I 6, M 6, R 4) when scored; G11 P options add up to 8.',
-        '- **Selection count bands**: G2 I is the one question the source scores by the number of',
-        '  selected options ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0"), not by adding up option scores.',
+        '- **Selection count bands**: the source scores two questions by the number of selected',
+        '  options, not by adding up option scores: G2 I ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0") and',
+        '  the follow-up of G4 ("3+ paydaş grubu dahil edilmişse +1 puan bonus").',
         '  The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.',
         '- **Follow-up conditions** come from the line above each follow-up: a number ("≥60%",',
         '  "LTIR > 0") is compared with the number entered, "A veya B" opens it for those two',
         '  options only and "Her durumda" always asks it. Four conditions cannot be told from',
         '  another answer (E7, S8, EC7, EC9); those questions are always shown, with a note that',
-        '  others should mark them N/A. A follow-up that is not asked is not part of the maximum.',
+        '  others should mark them N/A.',
+        '- **Follow-up points** go on top of the maximum, like the document bonus: a criterion is',
+        '  worth 20 pt (P 4 + I 6 + M 6 + R 4) and its follow-up "+1 bonus". A category never goes',
+        '  past 100%.',
         '- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every',
         '  active question and answer option.',
         '- **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start',
