@@ -108,6 +108,13 @@ class FixtureIntegrityTest(SimpleTestCase):
             self.assertTrue(any(score_numerical(bands, v) == top for v in (0, 100, 1000)),
                             f'question {pk}: top score unreachable')
 
+    def test_only_g2_is_scored_by_number_of_selections(self):
+        """Source, G2 I: "Toplam max 6 pt. 4+ fonksiyon=6, 2–3=4, 1=2, 0=0"."""
+        banded = {pk: q for pk, q in self.questions.items() if q.get('selection_bands')}
+        self.assertEqual([(q['criterion_code'], q['layer']) for q in banded.values()], [('G2', 'I')])
+        bands = next(iter(banded.values()))['selection_bands']
+        self.assertEqual([score_numerical(bands, n) for n in range(7)], [0, 2, 4, 4, 6, 6, 6])
+
     def test_follow_ups_come_after_their_parent(self):
         for pk, f in self.active().items():
             parent = f['conditional_on_question']
@@ -205,6 +212,19 @@ class MultiSelectScoringTest(TestCase):
         ans = Answer.objects.create(attempt=self.attempt, question=q)
         ans.choices.set(opts[:3])
         self.assertEqual(ans.get_total_score(), 10)
+
+    def test_scored_by_number_of_selections(self):
+        q = _q(self.survey, self.cat, question_type='multi', allow_multiple=True, layer='I',
+               selection_bands=bands_from_labels([('4+ fonksiyon', 6), ('2–3', 4), ('1', 2), ('0', 0)]))
+        options = [Choice.objects.create(question=q, text=f'F{i}', score=1, order=i) for i in range(6)]
+        none = Choice.objects.create(question=q, text='Hiçbiri', score=0, order=9)
+        self.assertEqual(q.get_max_possible_score(), 6)
+        ans = Answer.objects.create(attempt=self.attempt, question=q)
+        for n, points in enumerate([0, 2, 4, 4, 6, 6, 6]):
+            ans.choices.set(options[:n])
+            self.assertEqual(Answer.objects.get(pk=ans.pk).get_total_score(), points, f'{n} selected')
+        ans.choices.set([none])
+        self.assertEqual(Answer.objects.get(pk=ans.pk).get_total_score(), 0)
 
     def test_answer_saved_as_single_choice_still_scores(self):
         q = _q(self.survey, self.cat, question_type='multi', allow_multiple=True, layer='I')

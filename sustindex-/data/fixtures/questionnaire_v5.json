@@ -1727,7 +1727,33 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "selection_bands": [
+        {
+          "range": "4+ fonksiyon",
+          "min": 4.0,
+          "max": null,
+          "score": 6
+        },
+        {
+          "range": "2–3",
+          "min": 2.0,
+          "max": null,
+          "score": 4
+        },
+        {
+          "range": "1",
+          "min": 1.0,
+          "max": null,
+          "score": 2
+        },
+        {
+          "range": "0",
+          "min": null,
+          "max": null,
+          "score": 0
+        }
+      ]
     }
   },
   {
