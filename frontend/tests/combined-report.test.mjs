@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { indexStatus, mergeRecommendations } from '../lib/combined-report.ts';
+import { indexStatus, mergeRecommendations, shortList } from '../lib/combined-report.ts';
 import { CORE_INDEX, SECTOR_STANDARDS } from '../lib/gri-content-index.ts';
 import { PHASES, phaseOf } from '../lib/dashboard-data.ts';
 
@@ -50,4 +50,21 @@ test('mergeRecommendations lists an action once, with all its categories', () =>
 test('the report page has no double-encoded text', () => {
   const page = readFileSync(new URL('../app/results/combined/page.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /[ÃÂÄÅ][\u0080-\u00bf]|â€|\uFEFF/);
+});
+
+test('mergeRecommendations keeps the score of each category, lowest first', () => {
+  const [card] = mergeRecommendations([
+    { title: 'A', category: 'G4', priority: 'Low', score_pct: 70 },
+    { title: 'A', category: 'G1', priority: 'Medium', score_pct: 43 },
+    { title: 'A', category: 'G2', priority: 'Medium', score_pct: 55 },
+  ]);
+  assert.deepEqual(card.applies_to, [
+    { category: 'G1', score_pct: 43 }, { category: 'G2', score_pct: 55 }, { category: 'G4', score_pct: 70 },
+  ]);
+  assert.deepEqual([card.priority, card.score_pct, card.phases], ['Medium', 43, []]);
+});
+
+test('shortList names the first three and counts the rest', () => {
+  assert.equal(shortList(['A', 'B']), 'A · B');
+  assert.equal(shortList(['A', 'B', 'C', 'D', 'E']), 'A · B · C +2');
 });

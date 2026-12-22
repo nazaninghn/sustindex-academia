@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { actionTaskAPI } from '@/lib/api';
 import type { ActionTask } from '@/lib/api';
 import {
-  PHASES, bandCounts, bandOf, categoriesOf, hasTrend, inActionPlan, rankCategories, strongest, weakest,
+  PHASES, bandCounts, bandOf, categoriesOf, hasTrend, inActionPlan, rankCategories, strongest, weakest, questionsShown,
 } from '@/lib/dashboard-data';
 import type { Band, DashModel, PhaseState, RankedCategory, ResultPoint } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
@@ -683,11 +683,11 @@ export function RecentCard({ m, lang }: P) {
   const rows: Row[] = useMemo(() => {
     const live: Row[] = m.phases.filter((p) => p.status === 'in_progress' && p.attempt).map((p) => ({
       key: `live-${p.attempt!.id}`, phase: p.num, name: surveyLabel(p.attempt, lang), cycle: p.attempt!.cycle_name, status: 'in_progress', iso: p.attempt!.started_at,
-      score: null, grade: null, answered: p.answered, total: p.attempt!.total_questions, href: `/questionnaire/${p.attempt!.id}`,
+      score: null, grade: null, answered: p.answered, total: questionsShown(p.attempt!), href: `/questionnaire/${p.attempt!.id}`,
     }));
     const done: Row[] = m.results.slice().reverse().map((r) => ({
       key: `res-${r.id}`, phase: r.phase, name: surveyLabel(r.attempt, lang), cycle: r.cycle, status: 'completed', iso: r.iso, score: r.score, grade: r.grade,
-      answered: r.attempt.answered_count, total: r.attempt.total_questions, href: `/results/${r.id}`,
+      answered: r.attempt.answered_count, total: questionsShown(r.attempt), href: `/results/${r.id}`,
     }));
     return [...live, ...done];
   }, [m, lang]);

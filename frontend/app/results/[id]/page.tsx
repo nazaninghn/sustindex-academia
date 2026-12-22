@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import DocumentCard from '@/components/DocumentCard';
 import { attemptAPI, actionTaskAPI } from '@/lib/api';
+import { mergeRecommendations, shortList } from '@/lib/combined-report';
 // Fix M-04/M-05: import gradeColor and priorityColor from the single source of
 // truth in utils.ts so colours are consistent across dashboard, history, and
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
@@ -74,6 +75,7 @@ interface Attempt {
   pillar_scores?: PillarScores;
   maturity?: Maturity;
   answered_count?: number;
+  shown_questions?: number;   // missing from an older backend
   total_questions?: number;
 }
 
@@ -207,12 +209,13 @@ export default function ResultsPage() {
   const score       = Math.round(attempt.total_score ?? 0);
   const grade       = attempt.overall_grade ?? '—';
   const categories  = attempt.category_scores ?? [];
-  const recs        = attempt.recommendations ?? [];
+  // One card per action: many categories share the same advice.
+  const recs        = mergeRecommendations(attempt.recommendations ?? []);
   const answersArr  = attempt.answers ?? [];
   const pillars     = attempt.pillar_scores;
   const maturity    = attempt.maturity;
   const answeredCnt = attempt.answered_count ?? answersArr.length;
-  const totalQ      = attempt.total_questions ?? 0;
+  const totalQ      = attempt.shown_questions ?? attempt.total_questions ?? 0;
   const companyName = (user as { company_name?: string; username?: string })?.company_name || user?.username || '';
   const surveyName  = surveyLabel(attempt, lang) || (lang === 'tr' ? 'Değerlendirme' : 'Assessment');
   const completedAt = attempt.completed_at
@@ -436,7 +439,7 @@ export default function ResultsPage() {
         {/* Fix A-3: full ARIA tab pattern — role="tablist" on container,
             role="tab" + aria-selected on each button, tabpanels below */}
         <div role="tablist" aria-label={lang === 'tr' ? 'Sonuç sekmeleri' : 'Result tabs'}
-          className="no-print" style={{
+          className="no-print rp-tabs" style={{
             display: 'flex', gap: 0, marginTop: 28, marginBottom: 0,
             borderBottom: '1px solid var(--line)',
           }}>
@@ -494,11 +497,8 @@ export default function ResultsPage() {
                     const color = scoreColor(pct);
                     const label = scoreLabel(pct, lang);
                     return (
-                      <div key={cat.id} style={{
-                        padding: '18px 24px',
+                      <div key={cat.id} className="rp-row rp-cat" style={{
                         borderBottom: i < categories.length - 1 ? '1px solid var(--line)' : 'none',
-                        display: 'grid', gridTemplateColumns: '1fr 80px 64px 80px',
-                        gap: 16, alignItems: 'center',
                       }}>
                         {/* Category name + bar */}
                         <div>
@@ -652,9 +652,6 @@ export default function ResultsPage() {
                                r.priority === 'Medium' ? (lang === 'tr' ? 'Orta' : 'Medium') :
                                (lang === 'tr' ? 'Düşük' : 'Low')}
                             </span>
-                            <span style={{ fontSize: 10, color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                              {r.category}
-                            </span>
                             {r.gri_standard && (
                               <span style={{
                                 fontSize: 9.5, color: 'var(--olive-deep)',
@@ -672,7 +669,7 @@ export default function ResultsPage() {
                                 fontSize: 9.5, fontFamily: "'IBM Plex Mono', monospace",
                                 color: scoreColor(r.score_pct), letterSpacing: '0.04em',
                               }}>
-                                {r.score_pct}% {lang === 'tr' ? 'mevcut' : 'current'}
+                                {r.applies_to.length > 1 ? (lang === 'tr' ? 'en düşük ' : 'lowest ') : ''}{r.score_pct}%{r.applies_to.length > 1 ? '' : (lang === 'tr' ? ' mevcut' : ' current')}
                               </span>
                             )}
                             {r.effort && (
@@ -731,6 +728,16 @@ export default function ResultsPage() {
                           </div>
                         )}
 
+                        {/* The categories this action improves, lowest score first */}
+                        <div className="rp-applies">
+                          <span className="rp-applies-label">{lang === 'tr' ? 'İlgili kategoriler' : 'Applies to'}</span>
+                          {r.applies_to.map(({ category, score_pct }) => (
+                            <span key={category} className="rp-chip">
+                              {category}{score_pct !== undefined && <b style={{ color: scoreColor(score_pct) }}> {score_pct}%</b>}
+                            </span>
+                          ))}
+                        </div>
+
                         {/* Track button — adds this recommendation to the action plan */}
                         <div className="no-print" style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                           {trackedRecs.has(i) ? (
@@ -747,7 +754,7 @@ export default function ResultsPage() {
                                     attempt:     attempt ? attempt.id : undefined,
                                     title:       title ?? r.category,
                                     description: desc ?? '',
-                                    category:    r.category ?? '',
+                                    category:    shortList(r.categories).slice(0, 200),
                                     priority:    r.priority ?? '',
                                     status:      'todo',
                                   });
@@ -772,7 +779,7 @@ export default function ResultsPage() {
                   }}>
                     {lang === 'tr' ? 'Uygulama Zaman Çizelgesi' : 'Implementation Timeline'}
                   </span>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+                  <div className="rp-timeline">
                     {[
                       { days: 90,  label: lang === 'tr' ? '90 Gün'  : '90 Days'  },
                       { days: 180, label: lang === 'tr' ? '180 Gün' : '180 Days' },
