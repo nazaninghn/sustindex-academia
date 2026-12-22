@@ -763,7 +763,12 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, SurveyNamesMixin
         """Effective question count for this attempt's survey (sector-aware)."""
         if not obj.survey_id or not obj.survey:
             return 0
-        return _effective_question_count(obj.survey)
+        # Count once per survey, not once per attempt: a list holds many
+        # attempts of the same few surveys (N+1 otherwise).
+        counts = self.__dict__.setdefault('_question_counts', {})
+        if obj.survey_id not in counts:
+            counts[obj.survey_id] = _effective_question_count(obj.survey)
+        return counts[obj.survey_id]
 
 
 class QuestionnaireAttemptCreateSerializer(serializers.ModelSerializer):

@@ -103,7 +103,7 @@ class LessonCompleteActionTests(TestCase):
         )
 
     def test_complete_lesson_returns_200_and_creates_progress(self):
-        url = f'/api/elearning/lessons/{self.lesson.id}/complete/'
+        url = f'/api/v1/lessons/{self.lesson.id}/complete/'
         resp = self.client.post(url)
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertTrue(
@@ -113,7 +113,7 @@ class LessonCompleteActionTests(TestCase):
         )
 
     def test_completing_lesson_twice_is_idempotent(self):
-        url = f'/api/elearning/lessons/{self.lesson.id}/complete/'
+        url = f'/api/v1/lessons/{self.lesson.id}/complete/'
         self.client.post(url)
         resp = self.client.post(url)
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
@@ -124,6 +124,6 @@ class LessonCompleteActionTests(TestCase):
 
     def test_unauthenticated_cannot_complete_lesson(self):
         self.client.force_authenticate(user=None)
-        url = f'/api/elearning/lessons/{self.lesson.id}/complete/'
+        url = f'/api/v1/lessons/{self.lesson.id}/complete/'
         resp = self.client.post(url)
         self.assertEqual(resp.status_code, status.HTTP_401_UNAUTHORIZED)

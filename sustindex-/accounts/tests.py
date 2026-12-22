@@ -5,13 +5,13 @@ Covers:
   - User registration via API (success, duplicate username, duplicate email,
     password mismatch, weak password)
   - JWT token issuance on registration
-  - /api/users/me/ returns the authenticated user
-  - Non-staff cannot create users via POST /api/users/ (Fix R)
-  - Non-staff cannot delete users via DELETE /api/users/{id}/ (Fix R)
+  - /api/v1/users/me/ returns the authenticated user
+  - Non-staff cannot create users via POST /api/v1/users/ (Fix R)
+  - Non-staff cannot delete users via DELETE /api/v1/users/{id}/ (Fix R)
 """
 
+from django.core.cache import cache
 from django.test import TestCase
-from django.urls import reverse
 from rest_framework.test import APIClient
 from rest_framework import status
 from django.contrib.auth import get_user_model
@@ -21,8 +21,9 @@ User = get_user_model()
 
 class UserRegistrationTests(TestCase):
     def setUp(self):
+        cache.clear()   # registration is limited to 5 per hour per IP; count each test on its own
         self.client = APIClient()
-        self.register_url = '/api/users/register/'
+        self.register_url = '/api/v1/users/register/'
 
     def _payload(self, **overrides):
         base = {
@@ -48,6 +49,7 @@ class UserRegistrationTests(TestCase):
         User.objects.create_user(username='testuser', password='x', email='other@example.com')
         resp = self.client.post(self.register_url, self._payload(), format='json')
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('username', resp.data)
 
     def test_duplicate_email_returns_400(self):
         """Fix F (Round 2): unique email enforced at serializer level."""
@@ -97,13 +99,13 @@ class UserMeEndpointTests(TestCase):
         self.client.force_authenticate(user=self.user)
 
     def test_me_returns_authenticated_user(self):
-        resp = self.client.get('/api/users/me/')
+        resp = self.client.get('/api/v1/users/me/')
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertEqual(resp.data['username'], 'meuser')
 
     def test_unauthenticated_me_returns_401(self):
         self.client.force_authenticate(user=None)
-        resp = self.client.get('/api/users/me/')
+        resp = self.client.get('/api/v1/users/me/')
         self.assertEqual(resp.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
@@ -118,13 +120,15 @@ class UserViewSetRestrictionTests(TestCase):
         self.client.force_authenticate(user=self.user)
 
     def test_non_staff_cannot_post_to_users_list(self):
-        resp = self.client.post('/api/users/', {
+        resp = self.client.post('/api/v1/users/', {
             'username': 'hacker', 'email': 'h@h.com',
             'password': 'x', 'password_confirm': 'x'
         }, format='json')
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertIn('/api/v1/users/register/', str(resp.data['detail']))
+        self.assertFalse(User.objects.filter(username='hacker').exists())
 
     def test_non_staff_cannot_delete_own_account(self):
-        resp = self.client.delete(f'/api/users/{self.user.id}/')
+        resp = self.client.delete(f'/api/v1/users/{self.user.id}/')
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(User.objects.filter(id=self.user.id).exists())
