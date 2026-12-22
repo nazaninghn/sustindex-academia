@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   isMultiSelect, isExclusiveChoice, toggleSelection, parseNumberInput,
   normaliseNumberInput, splitBilingual, localText, isYesChoice,
-  phaseMatchName, griPhaseOf,
+  phaseMatchName, griPhaseOf, allowsNotApplicable,
 } from '../lib/questionnaire-answers.ts';
 
 test('a question typed multi is multi-select even when allow_multiple is false', () => {
@@ -13,6 +13,13 @@ test('a question typed multi is multi-select even when allow_multiple is false',
   assert.equal(isMultiSelect({ question_type: 'single', allow_multiple: true }), true);
   assert.equal(isMultiSelect({ question_type: 'single', allow_multiple: false }), false);
   assert.equal(isMultiSelect(null), false);
+});
+
+test('N/A is offered unless the backend says the question has to be answered', () => {
+  assert.equal(allowsNotApplicable({ allow_not_applicable: false }), false);
+  assert.equal(allowsNotApplicable({ allow_not_applicable: true }), true);
+  assert.equal(allowsNotApplicable({}), true, 'an older backend');
+  assert.equal(allowsNotApplicable(undefined), true);
 });
 
 test('multi-select keeps several options and toggles them off again', () => {

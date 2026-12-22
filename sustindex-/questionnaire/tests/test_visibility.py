@@ -2,7 +2,9 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from questionnaire.models import Answer, Category, Choice, Question, QuestionnaireAttempt, Survey
@@ -159,6 +161,40 @@ class ShownQuestionsTest(TestCase):
         self.assertEqual(self.counts(), (0, 3, 4))
         self.answer(self.gate, None, not_applicable=True)
         self.assertEqual(self.counts(), (1, 2, 4))
+
+    def test_not_applicable_is_no_way_around_a_gate_that_scores_zero(self):
+        def save(question, **fields):
+            return self.client.post('/api/v1/answers/', {'attempt': self.attempt.pk, 'question': question.pk, **fields},
+                                    format='json')
+        def offered():
+            rows = self.client.get(f'/api/v1/surveys/{self.survey.pk}/questions/').data
+            return {r['id']: r['allow_not_applicable'] for r in rows}
+        self.assertEqual(set(offered().values()), {True})
+        Question.objects.filter(pk=self.gate.pk).update(gate_no_effect='zero')
+        self.assertEqual([pk for pk, allowed in offered().items() if not allowed], [self.gate.pk])
+
+        refused = save(self.gate, not_applicable=True)
+        self.assertEqual((refused.status_code, list(refused.data)), (400, ['not_applicable']))
+        self.assertFalse(self.attempt.answers.exists())
+        saved = save(self.gate, choice=self.gate.choices.get(text='No').pk)
+        self.assertEqual(saved.status_code, 201)
+        changed = self.client.patch(f'/api/v1/answers/{saved.data["id"]}/', {'not_applicable': True}, format='json')
+        self.assertEqual(changed.status_code, 400)
+        self.assertEqual(save(self.behind_gate, not_applicable=True).status_code, 201)
+        Question.objects.filter(pk=self.gate.pk).update(gate_no_effect='skip')
+        self.assertEqual(save(self.gate, not_applicable=True).status_code, 201)
+
+    def test_more_gates_do_not_cost_more_queries(self):
+        def queries():
+            with CaptureQueriesContext(connection) as ctx:
+                self.assertEqual(self.client.get('/api/v1/attempts/my_attempts/').status_code, 200)
+            return len(ctx)
+        before = queries()
+        for code in ('X1', 'X2', 'X3'):
+            for gate in (True, False):
+                Question.objects.create(survey=self.survey, category=self.gate.category, text=code, is_gate=gate,
+                                        question_type='binary', criterion_code=code)
+        self.assertEqual(queries(), before)
 
     def test_a_category_that_does_not_apply_is_not_zero_percent(self):
         """It is left out of the pillar scores and gets no recommendations."""

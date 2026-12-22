@@ -14,7 +14,8 @@ Usage:
 """
 
 from django.core.management.base import BaseCommand
-from questionnaire.models import QuestionnaireAttempt
+from questionnaire.models import Answer, QuestionnaireAttempt
+from questionnaire.visibility import GATE_NO_ZERO
 
 SCORE_FIELDS = ('total_score', 'environmental_score', 'social_score', 'governance_score', 'overall_grade')
 
@@ -79,6 +80,20 @@ class Command(BaseCommand):
                 self.stderr.write(
                     self.style.ERROR(f'  ERROR on attempt #{attempt.id}: {exc}')
                 )
+
+        # Marked before these gates stopped offering N/A. Their criterion stays out of
+        # the score; listed here so that someone can decide about them.
+        old_na = sorted(set(
+            Answer.objects
+            .filter(attempt__is_completed=True, not_applicable=True,
+                    question__is_gate=True, question__gate_no_effect=GATE_NO_ZERO)
+            .values_list('attempt_id', flat=True)
+        ))
+        if old_na:
+            self.stdout.write(
+                f'\n  N/A at a gate that needs Yes or No, score not changed for it: {len(old_na)} attempt(s): '
+                + ', '.join(f'#{pk}' for pk in old_na)
+            )
 
         self.stdout.write('\n' + '-' * 60)
         self.stdout.write(f'  Total attempts:    {total}')

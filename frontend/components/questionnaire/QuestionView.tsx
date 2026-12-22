@@ -10,7 +10,7 @@ import DownloadButton from '@/components/DownloadButton';
 import { questionAttachmentPath } from '@/lib/api';
 import { getGriRef } from '@/lib/gri-references';
 import { Ic } from '@/components/dashboard/icons';
-import { isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
+import { allowsNotApplicable, isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
 import { LETTERS, loc, PaperclipIcon } from './utils';
 import type { Question, GriPhase } from './types';
 import './questionnaire.css';
@@ -292,15 +292,17 @@ export function QuestionView({
               : (lang === 'tr' ? 'İşaretle' : 'Flag')}
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleNA}
-            aria-pressed={isNA}
-            className={`qx-tool${isNA ? ' is-na' : ''}`}
-          >
-            <span className="qx-tool-box">{isNA && <Ic name="check" size={10} />}</span>
-            {lang === 'tr' ? 'Bu soru geçerli değil (N/A)' : 'Not applicable to my organisation'}
-          </button>
+          {allowsNotApplicable(q) && (
+            <button
+              type="button"
+              onClick={onToggleNA}
+              aria-pressed={isNA}
+              className={`qx-tool${isNA ? ' is-na' : ''}`}
+            >
+              <span className="qx-tool-box">{isNA && <Ic name="check" size={10} />}</span>
+              {lang === 'tr' ? 'Bu soru geçerli değil (N/A)' : 'Not applicable to my organisation'}
+            </button>
+          )}
           {isNA && (
             <span className="qx-tool-note">
               {lang === 'tr' ? '— puandan muaf tutulacak' : '— excluded from score'}

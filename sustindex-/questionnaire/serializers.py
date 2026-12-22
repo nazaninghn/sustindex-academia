@@ -147,7 +147,7 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'text', 'text_tr', 'text_en',
                   'question_type', 'order', 'is_active', 'allow_multiple', 'attachment',
                   'sector', 'choices',
-                  'is_gate', 'criterion_code', 'layer',
+                  'is_gate', 'allow_not_applicable', 'criterion_code', 'layer',
                   'numerical_thresholds',
                   'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
                   'condition_note', 'bonus_points',
@@ -441,7 +441,7 @@ class AttemptBreakdownMixin:
         if survey_id not in surveys:
             surveys[survey_id] = list(
                 Question.objects.filter(survey_id=survey_id, is_active=True).only(
-                    'sector', 'criterion_code', 'layer', 'is_gate',
+                    'sector', 'criterion_code', 'layer', 'is_gate', 'gate_no_effect',
                     'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
                 )
             )
@@ -486,6 +486,13 @@ class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
             return None
 
 
+def reject_not_applicable(question, not_applicable):
+    if not_applicable and question and not question.allow_not_applicable:
+        raise serializers.ValidationError(
+            {'not_applicable': 'This question cannot be marked as not applicable; answer Yes or No.'}
+        )
+
+
 class AnswerSerializer(serializers.ModelSerializer):
     question_text = serializers.CharField(source='question.text', read_only=True)
     choice_text = serializers.SerializerMethodField()
@@ -501,6 +508,10 @@ class AnswerSerializer(serializers.ModelSerializer):
                   'choices', 'choices_display', 'text_answer', 'notes', 'not_applicable',
                   'numerical_value', 'answered_at', 'total_score', 'document_bonus', 'documents']
     
+    def validate(self, data):
+        reject_not_applicable(data.get('question') or getattr(self.instance, 'question', None), data.get('not_applicable'))
+        return data
+
     def get_choice_text(self, obj):
         if obj.choice:
             return obj.choice.text
@@ -564,6 +575,7 @@ class AnswerCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {'choice': 'The selected choice does not belong to this question.'}
             )
+        reject_not_applicable(question, data.get('not_applicable'))
         # N/A answers must not carry any choice selection — clear them so the
         # DB is consistent and scoring logic can rely solely on not_applicable=True.
         if data.get('not_applicable'):

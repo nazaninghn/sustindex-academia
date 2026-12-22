@@ -384,6 +384,11 @@ class Question(models.Model):
         return max((c.score for c in choices), default=0)
 
     @property
+    def allow_not_applicable(self):
+        """False for a gate whose "No" scores 0: N/A would be a way around the zero."""
+        return not (self.is_gate and self.gate_no_effect == GATE_NO_ZERO)
+
+    @property
     def is_follow_up(self):
         """A follow-up gives points on top of the maximum: in the GRI master bank a
         criterion is worth 20 pt (P 4 + I 6 + M 6 + R 4) and its follow-up "+1 bonus".

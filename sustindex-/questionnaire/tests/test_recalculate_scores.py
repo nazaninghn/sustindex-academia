@@ -47,6 +47,15 @@ class RecalculateScoresCommandTest(TestCase):
         self.run_command('--apply')
         self.assertEqual(self.stored()[:2], (25, 25.0))
 
+    def test_lists_old_not_applicable_answers_at_a_gate_that_needs_yes_or_no(self):
+        self.assertNotIn('needs Yes or No', self.run_command('--apply'))
+        gate = Question.objects.create(survey=self.question.survey, category=self.question.category, text='Gate',
+                                       question_type='binary', is_gate=True, criterion_code='G1', gate_no_effect='zero')
+        Answer.objects.create(attempt=self.attempt, question=gate, not_applicable=True)
+        output = self.run_command('--apply')
+        self.assertIn(f'1 attempt(s): #{self.attempt.pk}', output)
+        self.assertIn('Updated and saved: 0', output)
+
     def test_answers_and_open_attempts_are_left_alone(self):
         open_attempt = self.attempt_with(self.high)
         QuestionnaireAttempt.objects.filter(pk=open_attempt.pk).update(total_score=7)
