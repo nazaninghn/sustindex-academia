@@ -21,6 +21,15 @@ def _make_category(survey):
     return Category.objects.create(survey=survey, name='Cat', order=0)
 
 
+def _make_question(**fields):
+    """Create a Question without model validation (``skip_validation`` is a
+    ``save()`` option, so it cannot go through ``objects.create()``)."""
+    fields.pop('skip_validation', None)
+    q = Question(**fields)
+    q.save(skip_validation=True)
+    return q
+
+
 def _make_user(username='testuser'):
     return User.objects.create_user(username=username, password='pw')
 
@@ -38,7 +47,7 @@ class GateSkipTest(TestCase):
         )
 
         # Gate question: binary (Yes=2, No=0)
-        self.gate_q = Question.objects.create(
+        self.gate_q = _make_question(
             survey=self.survey, category=self.cat,
             text='Gate Q', question_type='binary',
             is_gate=True, criterion_code='G1', order=1,
@@ -48,7 +57,7 @@ class GateSkipTest(TestCase):
         self.no_choice  = Choice.objects.create(question=self.gate_q, text='No',  score=0, order=2)
 
         # Non-gate question in same criterion
-        self.non_gate_q = Question.objects.create(
+        self.non_gate_q = _make_question(
             survey=self.survey, category=self.cat,
             text='Non-gate Q', question_type='single',
             is_gate=False, criterion_code='G1', order=2,
@@ -118,7 +127,7 @@ class NumericalScoringTest(TestCase):
         self.attempt = QuestionnaireAttempt.objects.create(
             user=self.user, survey=self.survey
         )
-        self.q = Question.objects.create(
+        self.q = _make_question(
             survey=self.survey, category=self.cat,
             text='Num Q', question_type='numerical',
             numerical_thresholds=[
@@ -191,7 +200,7 @@ class MultiSelectTest(TestCase):
         )
 
     def _make_multi_q(self, qt='multi', allow_multiple=False):
-        q = Question.objects.create(
+        q = _make_question(
             survey=self.survey, category=self.cat,
             text='Multi Q', question_type=qt,
             allow_multiple=allow_multiple, order=1,
@@ -238,7 +247,7 @@ class ConditionalBonusTest(TestCase):
         )
 
         # Parent question
-        self.parent_q = Question.objects.create(
+        self.parent_q = _make_question(
             survey=self.survey, category=self.cat,
             text='Parent Q', question_type='single', order=1,
             skip_validation=True,
@@ -247,7 +256,7 @@ class ConditionalBonusTest(TestCase):
         self.bad_choice  = Choice.objects.create(question=self.parent_q, text='Bad',  score=0, order=2)
 
         # Conditional follow-up (bonus=5, visible when parent scores ≥ 2)
-        self.cond_q = Question.objects.create(
+        self.cond_q = _make_question(
             survey=self.survey, category=self.cat,
             text='Conditional Q', question_type='single',
             conditional_on_question=self.parent_q,

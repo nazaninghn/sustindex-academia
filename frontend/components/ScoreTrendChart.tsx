@@ -10,10 +10,13 @@
  */
 
 import { useMemo, useState } from 'react';
+import { surveyLabel } from '@/lib/survey-names';
 
 export interface TrendAttempt {
   id: number;
   survey_name: string;
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   completed_at: string | null;
   total_score: number;
   overall_grade: string;
@@ -259,7 +262,7 @@ export default function ScoreTrendChart({
                 fontSize: 10, color: 'var(--ink-3)',
                 fontFamily: "'IBM Plex Mono', monospace",
                 letterSpacing: '0.03em',
-              }}>{name}</span>
+              }}>{surveyLabel(grouped[name][0], lang) || name}</span>
             </div>
           ))}
         </div>

@@ -70,7 +70,7 @@ export default function ComparePage() {
       finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  }, [user]);
+  }, [user, lang]);   // category names come in the UI language
 
   /* Build unique, sorted cycle name list from completed attempts */
   const cycleNames = useMemo(() => {

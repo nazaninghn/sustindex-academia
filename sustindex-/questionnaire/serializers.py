@@ -1,4 +1,8 @@
+import re
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
 from rest_framework import serializers
+from .thresholds import normalise_number_input
 from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
@@ -42,25 +46,32 @@ class LocalisedRepresentationMixin:
         # crafted ?lang=../../etc/passwd never reaches downstream code.
         return raw if raw in ('tr', 'en') else ''
 
+    # English half of a legacy two-language answer such as "Evet / Yes".
+    _EN_ANSWER_RE = re.compile(
+        r'^(yes|no|partially|partly|unknown|not applicable|n/a|none|planned|in progress)\b', re.I)
+
     @staticmethod
     def _split_bilingual(text: str, lang: str) -> str:
         """
-        Split combined "Turkish part / English part" stored by the v5 importer.
-        The separator is always ' / ' (space-slash-space).
-        Internal slashes like "ISO 27001/NIST" have no surrounding spaces and
-        are therefore never mistaken for language separators.
+        Split a legacy "Turkish / English" pair ("Evet / Yes", "Hayır / No").
+
+        Only such pairs are split.  A " / " inside one language
+        ("Hayır / Uygulanamaz", "Müşteriler / son kullanıcılar",
+        "Yes / We have a policy") is part of the text: splitting it showed
+        users only the first word.  Mirrors splitBilingual in
+        frontend/lib/questionnaire-answers.ts.
         Returns the language-appropriate half, or the original string unchanged.
         """
         if not text:
             return text
-        sep = text.find(' / ')
-        if sep == -1:
+        parts = text.split(' / ')
+        if len(parts) != 2:
             return text
-        tr_part = text[:sep].strip()
-        en_part = text[sep + 3:].strip()
-        if tr_part and en_part:
-            return tr_part if lang == 'tr' else en_part
-        return text
+        tr_part, en_part = parts[0].strip(), parts[1].strip()
+        en_re = LocalisedRepresentationMixin._EN_ANSWER_RE
+        if not tr_part or not en_part or not en_re.match(en_part) or en_re.match(tr_part):
+            return text
+        return tr_part if lang == 'tr' else en_part
 
     @staticmethod
     def _localise(representation: dict, instance, lang: str, mapping: dict) -> dict:
@@ -136,7 +147,19 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'sector', 'choices',
                   'is_gate', 'criterion_code', 'layer',
                   'numerical_thresholds',
-                  'conditional_on_question', 'conditional_on_min_score', 'bonus_points']
+                  'conditional_on_question', 'conditional_on_min_score', 'bonus_points',
+                  'document_bonus_points', 'document_bonus_label',
+                  'document_bonus_label_tr', 'document_bonus_label_en']
+
+    # Expected supporting document for the "📎 Belge (+N pt)" bonus, in the
+    # requested language (Turkish when no English label is set).
+    document_bonus_label = serializers.SerializerMethodField()
+
+    def get_document_bonus_label(self, obj):
+        lang = self._get_lang(self.context.get('request'))
+        if lang == 'en' and obj.document_bonus_label_en:
+            return obj.document_bonus_label_en
+        return obj.document_bonus_label_tr
 
     def to_representation(self, instance):
         # Fix P: super() already serializes `choices` via the field definition AND
@@ -320,6 +343,35 @@ class SurveySerializer(LocalisedRepresentationMixin, serializers.ModelSerializer
 
 
 # ── Shared mixin ────────────────────────────────────────────────────────────
+class SurveyNamesMixin(serializers.Serializer):
+    """
+    Survey name of a row that belongs to a survey (attempt, document).
+
+    `survey_name` is the untranslated name: the clients match phases against it
+    ("GRI Sector:", "Ekonomik", …), so it stays the same in every language.
+    `survey_name_tr` / `survey_name_en` are the names to show.
+    """
+    survey_name    = serializers.SerializerMethodField()
+    survey_name_tr = serializers.SerializerMethodField()
+    survey_name_en = serializers.SerializerMethodField()
+
+    def _survey_of(self, obj):
+        # Fix #10: the FK may be null.
+        return obj.survey if obj.survey_id else None
+
+    def get_survey_name(self, obj):
+        survey = self._survey_of(obj)
+        return survey.name if survey else None
+
+    def get_survey_name_tr(self, obj):
+        survey = self._survey_of(obj)
+        return (survey.name_tr or survey.name) if survey else None
+
+    def get_survey_name_en(self, obj):
+        survey = self._survey_of(obj)
+        return (survey.name_en or survey.name) if survey else None
+
+
 class AttemptBreakdownMixin:
     """
     Caches the expensive get_category_breakdown() result per attempt instance
@@ -344,14 +396,19 @@ class AttemptBreakdownMixin:
         setattr(self, cache_attr, result)
         return result
 
+    def _category_label(self, cat: dict) -> str:
+        """Name of a breakdown category in the request's language (English by
+        default).  `key` stays the untranslated name, for matching."""
+        language = LocalisedRepresentationMixin._get_lang(self.context.get('request')) or 'en'
+        return cat.get(f'name_{language}') or cat['name']
 
-class UserDocumentSerializer(serializers.ModelSerializer):
+
+class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
     file_size_display = serializers.CharField(source='get_file_size_display', read_only=True)
     # Contextual fields for the document library view
     answer_id         = serializers.IntegerField(source='answer.id', read_only=True)
     question_text     = serializers.CharField(source='answer.question.text', read_only=True)
     criterion_code    = serializers.CharField(source='answer.question.criterion_code', read_only=True)
-    survey_name       = serializers.SerializerMethodField()
     attempt_id        = serializers.IntegerField(source='answer.attempt.id', read_only=True)
 
     class Meta:
@@ -360,12 +417,12 @@ class UserDocumentSerializer(serializers.ModelSerializer):
             'id', 'title', 'description', 'file', 'uploaded_at',
             'file_size', 'file_size_display',
             'answer_id', 'question_text', 'criterion_code',
-            'survey_name', 'attempt_id',
+            'survey_name', 'survey_name_tr', 'survey_name_en', 'attempt_id',
         ]
 
-    def get_survey_name(self, obj):
+    def _survey_of(self, obj):
         try:
-            return obj.answer.attempt.survey.name
+            return obj.answer.attempt.survey
         except AttributeError:
             return None
 
@@ -376,12 +433,14 @@ class AnswerSerializer(serializers.ModelSerializer):
     choices_display = serializers.CharField(source='get_selected_choices_display', read_only=True)
     documents = UserDocumentSerializer(many=True, read_only=True)
     total_score = serializers.IntegerField(source='get_total_score', read_only=True)
+    # "📎 Belge (+N pt)" points this answer earns with its attached documents
+    document_bonus = serializers.IntegerField(source='get_document_bonus', read_only=True)
     
     class Meta:
         model = Answer
         fields = ['id', 'question', 'question_text', 'choice', 'choice_text',
                   'choices', 'choices_display', 'text_answer', 'notes', 'not_applicable',
-                  'numerical_value', 'answered_at', 'total_score', 'documents']
+                  'numerical_value', 'answered_at', 'total_score', 'document_bonus', 'documents']
     
     def get_choice_text(self, obj):
         if obj.choice:
@@ -418,6 +477,24 @@ class AnswerCreateSerializer(serializers.ModelSerializer):
         # final safety net.
         validators = []
     
+    def to_internal_value(self, data):
+        # Accept numbers as users type them ("12,5" with a Turkish decimal
+        # comma, "45 %"): DecimalField alone rejects them.
+        raw = data.get('numerical_value') if hasattr(data, 'get') else None
+        if isinstance(raw, str):
+            data = data.copy()
+            value = normalise_number_input(raw)
+            if value is None:
+                data.pop('numerical_value', None)
+            else:
+                try:
+                    # the column keeps 2 decimals
+                    value = str(Decimal(value).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+                except InvalidOperation:
+                    pass
+                data['numerical_value'] = value
+        return super().to_internal_value(data)
+
     def validate(self, data):
         # Fix R4-M-01: verify the single `choice` FK belongs to the `question`
         # being answered.  Without this check a client could submit any choice ID
@@ -449,12 +526,11 @@ class AnswerCreateSerializer(serializers.ModelSerializer):
         return answer
 
 
-class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakdownMixin, serializers.ModelSerializer):
+class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakdownMixin, SurveyNamesMixin, serializers.ModelSerializer):
     answers = AnswerSerializer(many=True, read_only=True)
     user_name = serializers.CharField(source='user.username', read_only=True)
     # Fix #10: CharField(source='x.name') crashes when FK is null.
     # Use SerializerMethodField so we can guard against None gracefully.
-    survey_name  = serializers.SerializerMethodField()
     session_name = serializers.SerializerMethodField()
     recommendations = serializers.SerializerMethodField()
     category_scores = serializers.SerializerMethodField()
@@ -469,6 +545,7 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         model = QuestionnaireAttempt
         fields = [
             'id', 'user', 'user_name', 'survey', 'survey_name',
+            'survey_name_tr', 'survey_name_en',
             'session', 'session_name', 'started_at', 'completed_at',
             'is_completed', 'total_score', 'overall_grade',
             'selected_sector', 'cycle_name', 'bookmarked_questions',
@@ -482,9 +559,6 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
     # sanitises the value to 'tr' | 'en' | '' (Fix API-6).
 
     # ---- Fix #10: null-safe FK fields ----
-
-    def get_survey_name(self, obj):
-        return obj.survey.name if obj.survey_id and obj.survey else None
 
     def get_session_name(self, obj):
         return obj.session.name if obj.session_id and obj.session else None
@@ -507,10 +581,14 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
             return []
         from .gri_recommendations import get_recommendations_for_category
         breakdown = self._breakdown(obj)
+        language = self._get_lang(self.context.get('request')) or 'en'
         recs = []
         for cat in breakdown.get('categories', []):
             if cat['percentage'] < 80:
-                recs.extend(get_recommendations_for_category(cat['name'], cat['percentage']))
+                # Rules are picked by the untranslated name; only the label is translated.
+                label = self._category_label(cat)
+                recs.extend({**rec, 'category': label}
+                            for rec in get_recommendations_for_category(cat['name'], cat['percentage'], language))
         priority_order = {'High': 0, 'Medium': 1, 'Low': 2}
         recs.sort(key=lambda r: (
             priority_order.get(r.get('priority', 'Low'), 2),
@@ -592,31 +670,12 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
     def get_category_scores(self, obj):
         breakdown = self._breakdown(obj)
         categories = breakdown.get('categories', [])
-        # Fix R7-08: default to 'en' when no request context is present
-        # (e.g. admin views, management commands) so category names are always
-        # localised rather than falling back to the raw `name` field only.
-        language = self._get_lang(self.context.get('request')) or 'en'
-
-        # Single bulk query instead of one per category (fixes N+1)
-        cat_map: dict = {}
-        if language in ('tr', 'en') and categories:
-            from .models import Category as CatModel
-            ids = [item['id'] for item in categories]
-            cat_map = {c.id: c for c in CatModel.objects.filter(pk__in=ids)}
-
         localized = []
         for item in categories:
-            name = item['name']
-            cat_obj = cat_map.get(item['id'])
-            if cat_obj and language == 'tr' and cat_obj.name_tr:
-                name = cat_obj.name_tr
-            elif cat_obj and language == 'en' and cat_obj.name_en:
-                name = cat_obj.name_en
-
             localized.append({
                 'id':        item['id'],
                 'key':       item['key'],
-                'name':      name,
+                'name':      self._category_label(item),
                 'score':     item['score'],
                 'max_score': item['max_score'],
                 'percentage':item['percentage'],
@@ -625,11 +684,10 @@ class QuestionnaireAttemptSerializer(LocalisedRepresentationMixin, AttemptBreakd
         return localized
 
 
-class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, serializers.ModelSerializer):
+class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, SurveyNamesMixin, serializers.ModelSerializer):
     """Lightweight serializer for listing attempts — delegates to model."""
     user_name    = serializers.CharField(source='user.username', read_only=True)
     # Fix #10: guard against null FK (survey/session may be null)
-    survey_name  = serializers.SerializerMethodField()
     session_name = serializers.SerializerMethodField()
     category_scores  = serializers.SerializerMethodField()
     total_score      = serializers.SerializerMethodField()
@@ -644,6 +702,7 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, serializers.Mode
         model = QuestionnaireAttempt
         fields = [
             'id', 'user', 'user_name', 'survey', 'survey_name',
+            'survey_name_tr', 'survey_name_en',
             'session', 'session_name', 'started_at', 'completed_at',
             'is_completed', 'total_score', 'overall_grade',
             'selected_sector', 'cycle_name',
@@ -680,9 +739,6 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, serializers.Mode
         ]
 
     # Fix #10: null-safe FK accessors for list serializer
-    def get_survey_name(self, obj):
-        return obj.survey.name if obj.survey_id and obj.survey else None
-
     def get_session_name(self, obj):
         return obj.session.name if obj.session_id and obj.session else None
 
@@ -697,7 +753,7 @@ class QuestionnaireAttemptListSerializer(AttemptBreakdownMixin, serializers.Mode
         return QuestionnaireAttempt._grade_for_score(score)
 
     def get_category_scores(self, obj):
-        return self._breakdown(obj)['categories']
+        return [{**cat, 'name': self._category_label(cat)} for cat in self._breakdown(obj)['categories']]
 
     def get_answered_count(self, obj):
         """How many questions have been answered (or marked N/A) in this attempt."""

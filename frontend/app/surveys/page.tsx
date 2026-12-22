@@ -13,6 +13,8 @@ import { useAuth } from '@/lib/auth';
 import { surveyAPI, attemptAPI } from '@/lib/api';
 import { PHASES, buildModel, isInProgress, phaseOf } from '@/lib/dashboard-data';
 import type { DashAttempt, PhaseState, PhaseStatus } from '@/lib/dashboard-data';
+import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
+import { surveyLabel } from '@/lib/survey-names';
 import { Ic } from '@/components/dashboard/icons';
 import type { IconName } from '@/components/dashboard/icons';
 import './surveys.css';
@@ -37,27 +39,7 @@ interface Survey {
 }
 type Attempt = DashAttempt;
 
-/** Titles and descriptions of the five GRI phases (order and survey-name keys come from PHASES). */
-const PHASE_COPY: Record<number, { labelEn: string; labelTr: string; descEn: string; descTr: string }> = {
-  1: { labelEn: 'Governance & Strategy',     labelTr: 'Yönetişim ve Strateji',
-       descEn: 'Corporate governance, ethics, board oversight and strategic sustainability commitments (G1–G16)',
-       descTr: 'Kurumsal yönetişim, etik, yönetim kurulu gözetimi ve stratejik sürdürülebilirlik taahhütleri (G1–G16)' },
-  2: { labelEn: 'Environmental Performance', labelTr: 'Çevre Performansı',
-       descEn: 'Climate, energy, water, biodiversity and circular economy (E1–E14)',
-       descTr: 'İklim, enerji, su, biyoçeşitlilik ve döngüsel ekonomi (E1–E14)' },
-  3: { labelEn: 'Social Performance',        labelTr: 'Sosyal Performans',
-       descEn: 'Workforce, health & safety, community, human rights and diversity (S1–S24)',
-       descTr: 'İşgücü, iş sağlığı güvenliği, toplum, insan hakları ve çeşitlilik (S1–S24)' },
-  4: { labelEn: 'Economic Performance',      labelTr: 'Ekonomik Performans',
-       descEn: 'Economic value, procurement, tax transparency and anti-corruption (EC1–EC9)',
-       descTr: 'Ekonomik değer, tedarik, vergi şeffaflığı ve yolsuzlukla mücadele (EC1–EC9)' },
-  5: { labelEn: 'Sector Standard',           labelTr: 'Sektör Standardı',
-       descEn: 'Industry-specific sustainability topics for the sector you choose',
-       descTr: 'Seçtiğiniz sektöre özgü sürdürülebilirlik konuları' },
-};
-
 const T = (lang: string, en: string, tr: string) => (lang === 'tr' ? tr : en);
-const phaseTitle = (num: number, lang: string) => (lang === 'tr' ? PHASE_COPY[num].labelTr : PHASE_COPY[num].labelEn);
 const fmtDate = (iso: string | null | undefined, lang: string) =>
   (iso ? new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 const cycleLabel = (c: string | null | undefined, lang: string) => (c ? c : T(lang, 'Unnamed cycle', 'Adsız dönem'));
@@ -648,7 +630,7 @@ export default function SurveysPage() {
                 <div key={a.id} className="ac-tr" role="row">
                   <span role="cell" className="c-name">
                     <b>{phaseTitle(phase, lang)}</b>
-                    <small>{a.survey_name}</small>
+                    <small>{surveyLabel(a, lang)}</small>
                   </span>
                   <span role="cell" className="c-cycle" data-label={T(lang, 'Cycle', 'Dönem')}>{cycleLabel(a.cycle_name, lang)}</span>
                   <span role="cell" className="c-created" data-label={T(lang, 'Created', 'Oluşturulma')}>{fmtDate(a.started_at, lang)}</span>

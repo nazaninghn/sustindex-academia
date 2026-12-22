@@ -8,9 +8,11 @@ import Link from 'next/link';
 import { actionTaskAPI } from '@/lib/api';
 import type { ActionTask } from '@/lib/api';
 import {
-  PHASES, bandCounts, bandOf, categoriesOf, hasTrend, rankCategories, strongest, weakest,
+  PHASES, bandCounts, bandOf, categoriesOf, hasTrend, inActionPlan, rankCategories, strongest, weakest,
 } from '@/lib/dashboard-data';
 import type { Band, DashModel, PhaseState, RankedCategory, ResultPoint } from '@/lib/dashboard-data';
+import { surveyLabel } from '@/lib/survey-names';
+import { levelLabel } from '@/lib/utils';
 import {
   HBars, Hint, Legend, PHASE_COLORS, PhaseColumns, Radar, RingStat, StackBar, TipRows, TrendChart, fmtFull, fmtShort, phaseLabel, useTooltip,
 } from './charts';
@@ -22,6 +24,7 @@ import { Reveal, useInView } from './motion';
 /* ─── Shared types / helpers ─────────────────────────────────── */
 export interface Rec {
   category: string; priority: 'High' | 'Medium' | 'Low'; gri_standard?: string; title: string;
+  title_tr?: string; title_en?: string;
   description?: string; quick_win?: string; timeline_days?: number; effort?: string; score_pct: number;
 }
 export interface Detail {
@@ -39,7 +42,6 @@ export const scoreColor = (pct: number) => BAND_COLOR[bandOf(pct)];
 export const fmtDate = (iso: string | null, lang: string) => (iso ? fmtFull(iso, lang) : '—');
 export const cycleLabel = (c: string | null | undefined, lang: string) => (c ? c : T(lang, 'Unnamed cycle', 'Adsız dönem'));
 const bandLabel = (b: Band, lang: string) => ({ strong: T(lang, 'Strong', 'Güçlü'), developing: T(lang, 'Developing', 'Gelişen'), gap: T(lang, 'Gap', 'Açık') }[b]);
-const prioLabel = (p: string, lang: string) => ({ High: T(lang, 'High', 'Yüksek'), Medium: T(lang, 'Medium', 'Orta'), Low: T(lang, 'Low', 'Düşük') }[p] ?? p);
 
 export function timeAgo(isoDate: string | null, lang: string): string {
   if (!isoDate) return '';
@@ -101,7 +103,7 @@ export function KpiRow({ m, lang }: P) {
       <article className="da-card da-kpi da-kpi-hero">
         <div className="da-kpi-top">
           <span className="da-kpi-label">{T(lang, 'Overall sustainability score', 'Genel sürdürülebilirlik skoru')}</span>
-          <Hint text={T(lang, 'Plain average of the latest completed score of each assessed phase. Phases that are not assessed yet are left out, not counted as 0.', 'Değerlendirilen her aşamanın son tamamlanan skorunun düz ortalaması. Henüz değerlendirilmeyen aşamalar 0 sayılmaz, hesaba katılmaz.')} />
+          <Hint text={T(lang, 'Average of the latest completed score of each assessed phase, weighted by its number of questions, as in the combined report. Phases that are not assessed yet are left out, not counted as 0.', 'Değerlendirilen her aşamanın son tamamlanan skorunun, soru sayısına göre ağırlıklı ortalaması; birleşik raporla aynıdır. Henüz değerlendirilmeyen aşamalar 0 sayılmaz, hesaba katılmaz.')} />
         </div>
         <div className="da-kpi-hero-body">
           <div className="da-kpi-hero-main">
@@ -424,7 +426,7 @@ export function PhaseProgress({ m, lang }: P) {
             {openAtt && openState && (
               <dl className="da-dl">
                 <div><dt>{T(lang, 'Phase', 'Aşama')}</dt><dd>{openState.num}. {phaseLabel(openState.num, lang)}</dd></div>
-                <div><dt>{T(lang, 'Survey', 'Anket')}</dt><dd>{openAtt.survey_name}</dd></div>
+                <div><dt>{T(lang, 'Survey', 'Anket')}</dt><dd>{surveyLabel(openAtt, lang)}</dd></div>
                 <div><dt>{T(lang, 'Cycle', 'Dönem')}</dt><dd>{cycleLabel(openAtt.cycle_name, lang)}</dd></div>
                 <div><dt>{T(lang, 'Started', 'Başlangıç')}</dt><dd>{fmtDate(openAtt.started_at, lang)}</dd></div>
                 {openAtt.completed_at && <div><dt>{T(lang, 'Completed', 'Tamamlanma')}</dt><dd>{fmtDate(openAtt.completed_at, lang)}</dd></div>}
@@ -529,7 +531,7 @@ export function LatestCard({ m, details, names, go, lang }: P & { details: Recor
   );
   return (
     <section className="da-card da-fill">
-      <Head title={T(lang, 'Latest results', 'Son sonuçlar')} sub={r.name}>
+      <Head title={T(lang, 'Latest results', 'Son sonuçlar')} sub={surveyLabel(r.attempt, lang)}>
         {m.latestResult?.id === r.id && <span className="da-head-meta">{T(lang, 'Most recent', 'En yeni')}</span>}
       </Head>
       <div className="da-body">
@@ -585,7 +587,6 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  const inPlan = (r: RecWithPhase) => tasks.some((t) => t.title === r.title && t.attempt === r.attemptId);
   const shown = all ? recs : recs.slice(0, 3);
 
   const add = async (r: RecWithPhase) => {
@@ -619,13 +620,13 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
           )}
           {state !== 'loading' && shown.map((r, i) => {
             const k = `${r.attemptId}|${r.title}`;
-            const added = inPlan(r);
+            const added = inActionPlan(r, tasks);
             return (
               <div key={k + i} className="da-rec">
                 <div className="da-rec-body">
-                  <div className="da-rec-top"><span className={`da-prio ${r.priority}`}>{prioLabel(r.priority, lang)}</span><span className="da-rec-ctx">{phaseLabel(r.phase, lang)} · {r.category}{r.gri_standard ? ` · ${r.gri_standard}` : ''}</span></div>
+                  <div className="da-rec-top"><span className={`da-prio ${r.priority}`}>{levelLabel(r.priority, lang)}</span><span className="da-rec-ctx">{phaseLabel(r.phase, lang)} · {r.category}{r.gri_standard ? ` · ${r.gri_standard}` : ''}</span></div>
                   <div className="da-rec-title">{r.title}</div>
-                  <div className="da-rec-meta">{r.quick_win || r.description}{r.timeline_days ? ` · ~${r.timeline_days} ${T(lang, 'days', 'gün')}` : ''}{r.effort ? ` · ${r.effort}` : ''}</div>
+                  <div className="da-rec-meta">{r.quick_win || r.description}{r.timeline_days ? ` · ~${r.timeline_days} ${T(lang, 'days', 'gün')}` : ''}{r.effort ? ` · ${levelLabel(r.effort, lang)} ${T(lang, 'effort', 'efor')}` : ''}</div>
                 </div>
                 <button type="button" className={`da-btn da-btn-sm${added ? ' is-done' : ''}`} disabled={added || busy === k} onClick={() => add(r)}>
                   {added ? <><Ic name="check" size={12} />{T(lang, 'In plan', 'Planda')}</> : busy === k ? '…' : <><Ic name="plus" size={12} />{T(lang, 'Add to plan', 'Plana ekle')}</>}
@@ -660,7 +661,7 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
               ]} />
               {next.map((t) => (
                 <Link key={t.id} href="/action-plan" className="da-task">
-                  <span className={`da-prio ${t.priority || 'Low'}`}>{t.priority ? prioLabel(t.priority, lang) : '—'}</span>
+                  <span className={`da-prio ${t.priority || 'Low'}`}>{t.priority ? levelLabel(t.priority, lang) : '—'}</span>
                   <span className="da-task-t">{t.title}</span>
                   <small>{t.due_date ? fmtDate(t.due_date, lang) : T(lang, 'no due date', 'tarih yok')}</small>
                 </Link>
@@ -681,15 +682,15 @@ export function RecentCard({ m, lang }: P) {
   const [showAll, setShowAll] = useState(false);
   const rows: Row[] = useMemo(() => {
     const live: Row[] = m.phases.filter((p) => p.status === 'in_progress' && p.attempt).map((p) => ({
-      key: `live-${p.attempt!.id}`, phase: p.num, name: p.attempt!.survey_name, cycle: p.attempt!.cycle_name, status: 'in_progress', iso: p.attempt!.started_at,
+      key: `live-${p.attempt!.id}`, phase: p.num, name: surveyLabel(p.attempt, lang), cycle: p.attempt!.cycle_name, status: 'in_progress', iso: p.attempt!.started_at,
       score: null, grade: null, answered: p.answered, total: p.attempt!.total_questions, href: `/questionnaire/${p.attempt!.id}`,
     }));
     const done: Row[] = m.results.slice().reverse().map((r) => ({
-      key: `res-${r.id}`, phase: r.phase, name: r.name, cycle: r.cycle, status: 'completed', iso: r.iso, score: r.score, grade: r.grade,
+      key: `res-${r.id}`, phase: r.phase, name: surveyLabel(r.attempt, lang), cycle: r.cycle, status: 'completed', iso: r.iso, score: r.score, grade: r.grade,
       answered: r.attempt.answered_count, total: r.attempt.total_questions, href: `/results/${r.id}`,
     }));
     return [...live, ...done];
-  }, [m]);
+  }, [m, lang]);
   const counts = { all: rows.length, completed: rows.filter((r) => r.status === 'completed').length, in_progress: rows.filter((r) => r.status === 'in_progress').length };
   const filtered = rows.filter((r) => filter === 'all' || r.status === filter);
   const visible = showAll ? filtered : filtered.slice(0, 5);

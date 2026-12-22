@@ -412,6 +412,12 @@ class QuestionAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
             'fields': ('attachment',),
             'classes': ('collapse',)
         }),
+        (_('Document Bonus'), {
+            'fields': ('document_bonus_points', 'document_bonus_label_tr', 'document_bonus_label_en'),
+            'classes': ('collapse',),
+            'description': _('Extra points when the respondent attaches this supporting document '
+                             'to an answer that scores (GRI master bank "📎 Belge (+N pt)").'),
+        }),
     )
     
     actions = ['activate_questions', 'deactivate_questions', 'duplicate_questions']

@@ -15,6 +15,8 @@ export interface AttemptResponse {
   user_name: string;
   survey: number | null;
   survey_name: string | null;
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   session: number | null;
   session_name: string | null;
   started_at: string;
@@ -56,6 +58,9 @@ export interface Recommendation {
   recommendation?: string;
   /** Current fields */
   title?:         string;
+  /** The same title in both languages, whatever language the texts are in */
+  title_tr?:      string;
+  title_en?:      string;
   description?:   string;
   gri_standard?:  string;
   quick_win?:     string;

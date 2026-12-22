@@ -186,6 +186,9 @@
 /* ── Notes & evidence ────────────────────────────────────── */
 .qx-evidence { padding: 18px 28px 20px; display: flex; flex-direction: column; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--qx-r); box-shadow: var(--qx-shadow); }
 .qx-evidence-title { font: 600 13px/1.3 var(--qx-font); letter-spacing: 0; color: var(--ink); }
+.qx-doc-bonus { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; font: 400 12.5px/1.5 var(--qx-font); color: var(--olive-deep); background: var(--olive-wash); border-radius: var(--qx-r-sm); }
+.qx-doc-bonus svg { flex-shrink: 0; margin-top: 2px; }
+.qx-doc-bonus b { font-weight: 600; }
 .qx-evidence-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .qx-evidence-row.is-single { grid-template-columns: 1fr; }
 .qx-upload {

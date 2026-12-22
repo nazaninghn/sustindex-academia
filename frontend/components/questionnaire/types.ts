@@ -41,6 +41,10 @@ export interface Question {
   conditional_on_question?: number | null;
   conditional_on_min_score?: number;
   bonus_points?: number;
+  /** Extra points for attaching the expected supporting document (master bank "📎 Belge (+N pt)") */
+  document_bonus_points?: number;
+  /** The expected document, in the requested language */
+  document_bonus_label?: string;
 }
 
 /** GRI phase with localised display label (lang-dependent, built in useQuestionnaire) */

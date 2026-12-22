@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,9 +8,15 @@ import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import { attemptAPI, documentDownloadUrl } from '@/lib/api';
+import { indexStatus, mergeRecommendations } from '@/lib/combined-report';
+import { PHASES, phaseOf } from '@/lib/dashboard-data';
+import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
+import type { IndexRow } from '@/lib/gri-content-index';
+import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
+import { surveyLabel } from '@/lib/survey-names';
 import { sanitizeHtml, gradeColor, priorityColor } from '@/lib/utils';
 
-/* â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Types ─────────────────────────────────────────────────── */
 interface CategoryScore {
   id: number; key: string; name: string;
   score: number; max_score: number; percentage: number;
@@ -27,77 +33,21 @@ interface AttemptAnswer {
   choice_text?: string; choices_display?: string;
   notes?: string; documents?: AnswerDoc[];
 }
-interface PillarScores { environmental: number; social: number; governance: number; }
 interface Maturity { label: string; narrative: string; }
 interface FullAttempt {
   id: number; is_completed: boolean; completed_at: string | null;
   total_score: number; overall_grade: string;
-  survey_name: string; user_name: string;
+  survey_name: string; survey_name_tr?: string | null; survey_name_en?: string | null;
+  user_name: string;
   category_scores: CategoryScore[];
   recommendations: Recommendation[];
   answers: AttemptAnswer[];
-  pillar_scores?: PillarScores;
   maturity?: Maturity;
   answered_count?: number;
   total_questions?: number;
 }
-interface ListAttempt {
-  id: number; survey_name: string; is_completed: boolean;
-  completed_at: string | null; total_score: number; overall_grade: string;
-}
 
-/* â”€â”€â”€ GRI Phase definitions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-const PHASE_DEFS = [
-  { phase: 1, labelEn: 'GRI 1: Foundation',          labelTr: 'GRI 1: Temel Ä°lkeler',         match: 'GRI 1:',      standardsEn: 'GRI Universal Standards â€” Foundation', standardsTr: 'GRI Evrensel StandartlarÄ± â€” Temel' },
-  { phase: 2, labelEn: 'GRI 2: General Disclosures', labelTr: 'GRI 2: Genel AÃ§Ä±klamalar',      match: 'GRI 2:',      standardsEn: 'Governance, Strategy, Stakeholder Engagement', standardsTr: 'YÃ¶netiÅŸim, Strateji, PaydaÅŸ KatÄ±lÄ±mÄ±' },
-  { phase: 3, labelEn: 'GRI 3: Material Topics',     labelTr: 'GRI 3: Ã–nemli Konular',         match: 'GRI 3:',      standardsEn: 'Materiality Assessment, Impact Management', standardsTr: 'Ã–nemlilik DeÄŸerlendirmesi, Etki YÃ¶netimi' },
-  { phase: 4, labelEn: 'Sector Standard',             labelTr: 'SektÃ¶r StandardÄ±',               match: 'GRI Sector:', standardsEn: 'Industry-Specific Sustainability Topics', standardsTr: 'SektÃ¶re Ã–zgÃ¼ SÃ¼rdÃ¼rÃ¼lebilirlik KonularÄ±' },
-];
-
-/* â”€â”€â”€ GRI Content Index data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-const GRI_INDEX = [
-  {
-    section: { en: 'GRI 1: Foundation', tr: 'GRI 1: Temel' }, phase: 1,
-    disclosures: [
-      { code: 'GRI 1-1', en: 'Purpose of GRI Standards',              tr: 'GRI StandartlarÄ±nÄ±n AmacÄ±' },
-      { code: 'GRI 1-2', en: 'System of GRI Standards',               tr: 'GRI StandartlarÄ±nÄ±n Sistemi' },
-      { code: 'GRI 1-3', en: 'Mandatory Requirements',                 tr: 'Zorunlu Gereksinimler' },
-      { code: 'GRI 1-4', en: 'Statement of Use Requirements',          tr: 'KullanÄ±m BeyanÄ± Gereksinimleri' },
-      { code: 'GRI 1-5', en: 'Due Diligence',                          tr: 'Durum Tespiti' },
-    ],
-  },
-  {
-    section: { en: 'GRI 2: General Disclosures', tr: 'GRI 2: Genel AÃ§Ä±klamalar' }, phase: 2,
-    disclosures: [
-      { code: 'GRI 2-1',  en: 'Organizational Details',                 tr: 'KuruluÅŸ DetaylarÄ±' },
-      { code: 'GRI 2-2',  en: 'Entities Included in Sustainability Reporting', tr: 'SÃ¼rdÃ¼rÃ¼lebilirlik RaporlamasÄ±ndaki VarlÄ±klar' },
-      { code: 'GRI 2-6',  en: 'Activities, Value Chain & Business Relationships', tr: 'Faaliyetler, DeÄŸer Zinciri ve Ä°ÅŸ Ä°liÅŸkileri' },
-      { code: 'GRI 2-9',  en: 'Governance Structure & Composition',     tr: 'YÃ¶netim YapÄ±sÄ± ve BileÅŸimi' },
-      { code: 'GRI 2-14', en: 'Role of the Highest Governance Body',    tr: 'En YÃ¼ksek YÃ¶netim OrganÄ±nÄ±n RolÃ¼' },
-      { code: 'GRI 2-22', en: 'Statement on Sustainable Development Strategy', tr: 'SÃ¼rdÃ¼rÃ¼lebilir KalkÄ±nma Stratejisi BeyanÄ±' },
-      { code: 'GRI 2-25', en: 'Processes to Remediate Negative Impacts', tr: 'Olumsuz Etkilerin Giderilmesi SÃ¼reÃ§leri' },
-      { code: 'GRI 2-29', en: 'Approach to Stakeholder Engagement',     tr: 'PaydaÅŸ KatÄ±lÄ±mÄ±na YaklaÅŸÄ±m' },
-    ],
-  },
-  {
-    section: { en: 'GRI 3: Material Topics', tr: 'GRI 3: Ã–nemli Konular' }, phase: 3,
-    disclosures: [
-      { code: 'GRI 3-1', en: 'Process to Determine Material Topics',   tr: 'Ã–nemli KonularÄ±n Belirlenmesi SÃ¼reci' },
-      { code: 'GRI 3-2', en: 'List of Material Topics',                tr: 'Ã–nemli KonularÄ±n Listesi' },
-      { code: 'GRI 3-3', en: 'Management of Material Topics',          tr: 'Ã–nemli KonularÄ±n YÃ¶netimi' },
-    ],
-  },
-  {
-    section: { en: 'Sector Standard', tr: 'SektÃ¶r StandardÄ±' }, phase: 4,
-    disclosures: [
-      { code: 'Sector-1', en: 'Sector-Specific Environmental Topics',  tr: 'SektÃ¶re Ã–zgÃ¼ Ã‡evresel Konular' },
-      { code: 'Sector-2', en: 'Sector-Specific Social Topics',         tr: 'SektÃ¶re Ã–zgÃ¼ Sosyal Konular' },
-      { code: 'Sector-3', en: 'Industry Governance & Compliance',      tr: 'SektÃ¶r YÃ¶netiÅŸimi ve Uyum' },
-    ],
-  },
-];
-
-/* â”€â”€â”€ Colour helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Colour helpers ─────────────────────────────────────────── */
 function scoreColor(pct: number): string {
   if (pct >= 80) return 'var(--olive-deep)';
   if (pct >= 60) return '#4a7c6f';
@@ -106,45 +56,38 @@ function scoreColor(pct: number): string {
   return 'var(--danger)';
 }
 function scoreLabel(pct: number, lang: string): string {
-  if (pct >= 80) return lang === 'tr' ? 'MÃ¼kemmel' : 'Excellent';
-  if (pct >= 60) return lang === 'tr' ? 'Ä°yi'       : 'Good';
-  if (pct >= 40) return lang === 'tr' ? 'GeliÅŸiyor' : 'Developing';
-  if (pct >= 20) return lang === 'tr' ? 'BaÅŸlangÄ±Ã§' : 'Initial';
+  if (pct >= 80) return lang === 'tr' ? 'Mükemmel' : 'Excellent';
+  if (pct >= 60) return lang === 'tr' ? 'İyi'       : 'Good';
+  if (pct >= 40) return lang === 'tr' ? 'Gelişiyor' : 'Developing';
+  if (pct >= 20) return lang === 'tr' ? 'Başlangıç' : 'Initial';
   return lang === 'tr' ? 'Kritik' : 'Critical';
-}
-function deriveGrade(score: number): string {
-  if (score >= 80) return 'A';
-  if (score >= 65) return 'B';
-  if (score >= 50) return 'C';
-  if (score >= 35) return 'D';
-  return 'F';
 }
 function maturityLabel(score: number, lang: string): string {
   if (score >= 80) return lang === 'tr' ? 'Lider'     : 'Leader';
-  if (score >= 65) return lang === 'tr' ? 'GeliÅŸmiÅŸ'  : 'Advanced';
-  if (score >= 50) return lang === 'tr' ? 'YÃ¶netilen' : 'Managed';
-  if (score >= 35) return lang === 'tr' ? 'GeliÅŸiyor' : 'Developing';
-  return lang === 'tr' ? 'BaÅŸlangÄ±Ã§' : 'Initial';
+  if (score >= 65) return lang === 'tr' ? 'Gelişmiş'  : 'Advanced';
+  if (score >= 50) return lang === 'tr' ? 'Yönetilen' : 'Managed';
+  if (score >= 35) return lang === 'tr' ? 'Gelişiyor' : 'Developing';
+  return lang === 'tr' ? 'Başlangıç' : 'Initial';
 }
 function maturityNarrative(score: number, lang: string): string {
   if (score >= 80) return lang === 'tr'
-    ? 'KuruluÅŸunuz GRI standartlarÄ±na tam uyum saÄŸlamÄ±ÅŸ ve sektÃ¶rde lider konumdadÄ±r. ESG performansÄ± sistematik olarak izlenmekte ve kamuoyuyla paylaÅŸÄ±lmaktadÄ±r.'
+    ? 'Kuruluşunuz GRI standartlarına tam uyum sağlamış ve sektörde lider konumdadır. ESG performansı sistematik olarak izlenmekte ve kamuoyuyla paylaşılmaktadır.'
     : 'Your organisation demonstrates full GRI alignment and leads the sector in sustainability maturity. ESG performance is systematically monitored and publicly disclosed.';
   if (score >= 65) return lang === 'tr'
-    ? 'GRI uygulamasÄ± geliÅŸmiÅŸ dÃ¼zeyde olup Ã§oÄŸu alanda gÃ¼Ã§lÃ¼ sistemler mevcuttur. BazÄ± boÅŸluklar kapatÄ±ldÄ±ÄŸÄ±nda sektÃ¶r liderliÄŸine ulaÅŸÄ±labilir.'
+    ? 'GRI uygulaması gelişmiş düzeyde olup çoğu alanda güçlü sistemler mevcuttur. Bazı boşluklar kapatıldığında sektör liderliğine ulaşılabilir.'
     : 'GRI implementation is advanced with strong systems in most areas. Closing remaining gaps will position your organisation as a sector leader.';
   if (score >= 50) return lang === 'tr'
-    ? 'Temel GRI Ã§erÃ§evesi uygulanmaktadÄ±r ancak tutarlÄ±lÄ±k ve derinlik artÄ±rÄ±lmalÄ±dÄ±r. Ã–lÃ§Ã¼m ve raporlama sistemlerinin gÃ¼Ã§lendirilmesi Ã¶ncelikli odak noktasÄ± olmalÄ±dÄ±r.'
+    ? 'Temel GRI çerçevesi uygulanmaktadır ancak tutarlılık ve derinlik artırılmalıdır. Ölçüm ve raporlama sistemlerinin güçlendirilmesi öncelikli odak noktası olmalıdır.'
     : 'Core GRI framework is in place but consistency and depth need strengthening. Prioritise measurement systems and formalising reporting processes.';
   if (score >= 35) return lang === 'tr'
-    ? 'GRI uyumuna yÃ¶nelik ilk adÄ±mlar atÄ±lmÄ±ÅŸ, ancak sistematik bir yaklaÅŸÄ±m henÃ¼z geliÅŸtirilmemiÅŸtir. PolitikalarÄ±n resmileÅŸtirilmesi ve hedef belirlenmesi kritik Ã¶neme sahiptir.'
+    ? 'GRI uyumuna yönelik ilk adımlar atılmış, ancak sistematik bir yaklaşım henüz geliştirilmemiştir. Politikaların resmileştirilmesi ve hedef belirlenmesi kritik öneme sahiptir.'
     : 'Initial steps toward GRI alignment have been taken but a systematic approach is not yet in place. Formalising policies and setting measurable targets is the critical next step.';
   return lang === 'tr'
-    ? 'GRI uyumu iÃ§in Ã¶nemli Ã§alÄ±ÅŸmalar gerekmektedir. Acil Ã¶ncelikler: temel politikalarÄ±n yazÄ±lÄ± hale getirilmesi, sorumlu kiÅŸilerin atanmasÄ± ve veri toplama altyapÄ±sÄ±nÄ±n kurulmasÄ±.'
+    ? 'GRI uyumu için önemli çalışmalar gerekmektedir. Acil öncelikler: temel politikaların yazılı hale getirilmesi, sorumlu kişilerin atanması ve veri toplama altyapısının kurulması.'
     : 'Significant work is required for GRI alignment. Immediate priorities: documenting baseline policies, assigning owners, and establishing data collection infrastructure.';
 }
 
-/* â”€â”€â”€ Score Ring SVG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Score Ring SVG ─────────────────────────────────────────── */
 function ScoreRing({ score, grade, size = 136 }: { score: number; grade: string; size?: number }) {
   const r = 52 * (size / 136);
   const cx = size / 2, cy = size / 2, stroke = 6;
@@ -168,36 +111,38 @@ function ScoreRing({ score, grade, size = 136 }: { score: number; grade: string;
   );
 }
 
-/* â”€â”€â”€ Mini gauge bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-function MiniGauge({ label, value, color }: { label: string; value: number; color: string }) {
+/* ─── Mini gauge bar ─────────────────────────────────────────── */
+function MiniGauge({ label, value, color }: { label: string; value: number | null; color: string }) {
+  const pct = value === null ? 0 : Math.min(Math.round(value), 100);
   return (
     <div style={{ flex: 1, minWidth: 140 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{label}</span>
-        <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 13, color }}>{Math.min(Math.round(value), 100)}</span>
+        <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 13, color: value === null ? 'var(--ink-4)' : color }}>{value === null ? '—' : pct}</span>
       </div>
       <div style={{ height: 5, background: 'var(--line)', borderRadius: 3 }}>
-        <div style={{ width: `${Math.min(value, 100)}%`, height: '100%', background: color, borderRadius: 3, transition: 'width 1.2s ease' }} />
+        <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 3, transition: 'width 1.2s ease' }} />
       </div>
     </div>
   );
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/* ═══════════════════════════════════════════════════════════════
    Combined Report Page
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   ═══════════════════════════════════════════════════════════════ */
 export default function CombinedReportPage() {
   const router = useRouter();
   const { lang } = useLang();
   const { user, isLoading: authLoading } = useAuth();
 
-  const [phases,         setPhases]         = useState<(FullAttempt | null)[]>([null, null, null, null]);
+  const [attempts,       setAttempts]       = useState<FullAttempt[]>([]);   // one per completed phase
   const [combinedScore,  setCombinedScore]  = useState(0);
   const [combinedGrade,  setCombinedGrade]  = useState('');
-  const [phasesComplete, setPhasesComplete] = useState(0);
   const [loading,        setLoading]        = useState(true);
   const [fetchError,     setFetchError]     = useState('');
   const [tab,            setTab]            = useState<'overview' | 'actions' | 'evidence' | 'index'>('overview');
+  /** While printing, every tab is rendered so the PDF holds the whole report */
+  const [isPrinting, setIsPrinting] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) router.push('/login');
@@ -207,42 +152,41 @@ export default function CombinedReportPage() {
     if (!user) return;
     (async () => {
       try {
-        // Single API call â€” backend returns all phases + combined metrics
+        // Single API call — backend returns all phases + combined metrics
         const report = await attemptAPI.getCombinedReport();
-        const phaseAttempts: (FullAttempt | null)[] = (report.phases ?? []).map(
-          (p: { attempt: FullAttempt | null }) => p.attempt ?? null
-        );
-        setPhases(phaseAttempts);
+        setAttempts((report.phases ?? [])
+          .map((p: { attempt: FullAttempt | null }) => p.attempt)
+          .filter((a: FullAttempt | null): a is FullAttempt => !!a && phaseOf(a.survey_name) > 0));
         setCombinedScore(report.combined_score ?? 0);
-        setCombinedGrade(report.combined_grade ?? 'â€”');
-        setPhasesComplete(report.phases_completed ?? 0);
+        setCombinedGrade(report.combined_grade ?? '—');
       } catch (e) {
         console.error('[combined-report] load error', e);
-        setFetchError(lang === 'tr' ? 'Rapor yÃ¼klenemedi.' : 'Failed to load report.');
+        setFetchError(lang === 'tr' ? 'Rapor yüklenemedi.' : 'Failed to load report.');
       } finally {
         setLoading(false);
       }
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, lang]);   // category names come in the UI language
 
-  /* â”€â”€ Loading â”€â”€ */
+  /* ── Loading ── */
   if (authLoading || loading) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12 }}>
         <div style={{ width: 36, height: 36, border: '2px solid var(--line)', borderTop: '2px solid var(--olive-deep)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: 'var(--ink-4)', letterSpacing: '0.12em' }}>
-          {lang === 'tr' ? 'GRI raporu hazÄ±rlanÄ±yorâ€¦' : 'Preparing GRI reportâ€¦'}
+          {lang === 'tr' ? 'GRI raporu hazırlanıyor…' : 'Preparing GRI report…'}
         </span>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     );
   }
 
-  const completedPhases = phases.filter(Boolean) as FullAttempt[];
-  const phasesCompleted = phasesComplete || completedPhases.length;
+  const phaseTotal      = PHASES.length;
+  const attemptOf       = (num: number) => attempts.find((a) => phaseOf(a.survey_name) === num) ?? null;
+  const phasesCompleted = attempts.length;
 
-  /* â”€â”€ Fetch error â”€â”€ */
+  /* ── Fetch error ── */
   if (fetchError) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--cream)' }}>
@@ -250,14 +194,14 @@ export default function CombinedReportPage() {
         <main className="wrap" style={{ padding: '64px 32px', textAlign: 'center' }}>
           <p style={{ fontSize: 13, color: 'var(--danger)' }}>{fetchError}</p>
           <Link href="/history" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-outline" style={{ marginTop: 16 }}>â† {lang === 'tr' ? 'Geri' : 'Back'}</button>
+            <button className="btn btn-outline" style={{ marginTop: 16 }}>← {lang === 'tr' ? 'Geri' : 'Back'}</button>
           </Link>
         </main>
       </div>
     );
   }
 
-  /* â”€â”€ Empty state â”€â”€ */
+  /* ── Empty state ── */
   if (phasesCompleted === 0) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--cream)' }}>
@@ -265,16 +209,16 @@ export default function CombinedReportPage() {
         <main className="wrap" style={{ padding: '80px 32px', textAlign: 'center', maxWidth: 600 }}>
           <p style={{ fontSize: 36, fontWeight: 300, letterSpacing: '-0.03em', marginBottom: 12 }}>0</p>
           <h2 style={{ fontSize: 20, fontWeight: 400, marginBottom: 10 }}>
-            {lang === 'tr' ? 'TamamlanmÄ±ÅŸ deÄŸerlendirme bulunamadÄ±' : 'No completed assessments found'}
+            {lang === 'tr' ? 'Tamamlanmış değerlendirme bulunamadı' : 'No completed assessments found'}
           </h2>
           <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 32, lineHeight: 1.6 }}>
             {lang === 'tr'
-              ? 'BirleÅŸtirilmiÅŸ GRI raporu iÃ§in en az bir aÅŸama (GRI 1, 2, 3 veya SektÃ¶r) tamamlanmalÄ±dÄ±r.'
-              : 'Complete at least one GRI phase (GRI 1, 2, 3 or Sector) to generate your consolidated report.'}
+              ? 'Birleştirilmiş GRI raporu için en az bir aşama (Yönetişim, Çevre, Sosyal, Ekonomik veya Sektör) tamamlanmalıdır.'
+              : 'Complete at least one phase (Governance, Environment, Social, Economic or Sector) to generate your consolidated report.'}
           </p>
           <Link href="/surveys" style={{ textDecoration: 'none' }}>
             <button className="btn btn-primary">
-              {lang === 'tr' ? 'DeÄŸerlendirmeye BaÅŸla' : 'Start GRI Assessment'} <Icon.arrow />
+              {lang === 'tr' ? 'Değerlendirmeye Başla' : 'Start GRI Assessment'} <Icon.arrow />
             </button>
           </Link>
         </main>
@@ -282,64 +226,61 @@ export default function CombinedReportPage() {
     );
   }
 
-  /* â”€â”€ Derived metrics â€” prefer server-computed values (weighted), fallback to client avg â”€â”€ */
-  const effectiveCombinedScore = combinedScore > 0
-    ? combinedScore
-    : (completedPhases.length > 0
-        ? Math.round(completedPhases.reduce((s, a) => s + (a.total_score ?? 0), 0) / completedPhases.length)
-        : 0);
-  const effectiveCombinedGrade = combinedGrade ? combinedGrade : deriveGrade(effectiveCombinedScore);
   const companyName = (user as { company_name?: string; username?: string })?.company_name || user?.username || '';
   const reportDate  = new Date().toLocaleDateString(
     lang === 'tr' ? 'tr-TR' : 'en-GB',
     { day: 'numeric', month: 'long', year: 'numeric' }
   );
 
-  /* Combined E/S/G pillars (average across phases that have them) */
+  /* E/S/G pillars: the scores of the Environment, Social and Governance phases (as on the dashboard) */
   const pillarKeys = ['environmental', 'social', 'governance'] as const;
-  const combinedPillars = pillarKeys.reduce((acc, k) => {
-    const vals = completedPhases
-      .filter((p) => p.pillar_scores?.[k] != null)
-      .map((p) => p.pillar_scores![k]);
-    acc[k] = vals.length ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length) : 0;
-    return acc;
-  }, {} as Record<typeof pillarKeys[number], number>);
+  const pillarScore = (k: typeof pillarKeys[number]) =>
+    attemptOf(PHASES.find((p) => p.pillar === k)!.num)?.total_score ?? null;
 
-  /* All categories sorted worst â†’ best */
+  /* Render every tab, print, then go back to the open tab */
+  const savePdf = () => {
+    setIsPrinting(true);
+    window.addEventListener('afterprint', () => setIsPrinting(false), { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  };
+
+  /* Short phase name for tags: "Environment"; the sector phase shows which sector */
+  const phaseTag = (a: FullAttempt) => {
+    const phase = PHASES.find((p) => p.num === phaseOf(a.survey_name));
+    if (phase?.num === phaseTotal) return surveyLabel(a, lang).replace(/^[^:]*:\s*/, '');
+    return (lang === 'tr' ? phase?.tr : phase?.en) ?? '';
+  };
+
+  /* All categories sorted worst → best */
   type CatWithPhase = CategoryScore & { phase: string };
-  const allCategories: CatWithPhase[] = completedPhases
-    .flatMap((p) => (p.category_scores ?? []).map((c) => ({ ...c, phase: p.survey_name })))
+  const allCategories: CatWithPhase[] = attempts
+    .flatMap((p) => (p.category_scores ?? []).map((c) => ({ ...c, phase: phaseTag(p) })))
     .sort((a, b) => a.percentage - b.percentage);
 
-  /* All recommendations sorted High â†’ Medium â†’ Low */
-  const priorityOrder: Record<string, number> = { high: 0, medium: 1, low: 2 };
+  /* All recommendations, one card per action, High → Medium → Low */
   type RecWithPhase = Recommendation & { phase: string };
-  const allRecs: RecWithPhase[] = completedPhases
-    .flatMap((p) => (p.recommendations ?? []).map((r) => ({ ...r, phase: p.survey_name })))
-    .sort((a, b) =>
-      (priorityOrder[a.priority?.toLowerCase() ?? 'low'] ?? 2) -
-      (priorityOrder[b.priority?.toLowerCase() ?? 'low'] ?? 2)
-    );
+  const allRecs = mergeRecommendations<RecWithPhase>(
+    attempts.flatMap((p) => (p.recommendations ?? []).map((r) => ({ ...r, phase: phaseTag(p) }))));
   const highRecs   = allRecs.filter((r) => r.priority?.toLowerCase() === 'high');
   const mediumRecs = allRecs.filter((r) => r.priority?.toLowerCase() === 'medium');
   const lowRecs    = allRecs.filter((r) => r.priority?.toLowerCase() === 'low');
 
   /* All evidence (notes / documents) */
   type AnsWithPhase = AttemptAnswer & { phase: string };
-  const allEvidence: AnsWithPhase[] = completedPhases
+  const allEvidence: AnsWithPhase[] = attempts
     .flatMap((p) => (p.answers ?? [])
       .filter((a) => a.notes || (a.documents?.length ?? 0) > 0)
-      .map((a) => ({ ...a, phase: p.survey_name }))
+      .map((a) => ({ ...a, phase: phaseTag(p) }))
     );
 
-  const totalQsAnswered = completedPhases.reduce((s, p) => s + (p.answered_count ?? 0), 0);
-  const totalQs         = completedPhases.reduce((s, p) => s + (p.total_questions ?? 0), 0);
+  const totalQsAnswered = attempts.reduce((s, p) => s + (p.answered_count ?? 0), 0);
+  const totalQs         = attempts.reduce((s, p) => s + (p.total_questions ?? 0), 0);
 
   /* Pillar label/color helpers */
   const pillarLabel = (k: string) => ({
-    environmental: { en: 'Environmental', tr: 'Ã‡evre' },
+    environmental: { en: 'Environmental', tr: 'Çevre' },
     social:        { en: 'Social',        tr: 'Sosyal' },
-    governance:    { en: 'Governance',    tr: 'YÃ¶netiÅŸim' },
+    governance:    { en: 'Governance',    tr: 'Yönetişim' },
   }[k]?.[lang as 'en' | 'tr'] ?? k);
 
   const pillarColor = (k: string) => {
@@ -348,26 +289,23 @@ export default function CombinedReportPage() {
     return 'var(--ink-2)';
   };
 
-  const shortPhaseName = (name: string) =>
-    name.replace(/GRI \d+:\s*/, '').replace(/GRI Sector:\s*/, '').substring(0, 28);
-
   return (
     <div style={{ background: 'var(--cream)', minHeight: '100vh' }}>
       <div className="no-print"><AppNav /></div>
 
       <main className="wrap" style={{ padding: '32px 32px 100px', maxWidth: 980 }}>
 
-        {/* â”€â”€ Toolbar â”€â”€ */}
+        {/* ── Toolbar ── */}
         <div className="no-print" style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32,
         }}>
           <Link href="/history" style={{ textDecoration: 'none', fontSize: 11, color: 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            â† {lang === 'tr' ? 'GeÃ§miÅŸe DÃ¶n' : 'Back to History'}
+            ← {lang === 'tr' ? 'Geçmişe Dön' : 'Back to History'}
           </Link>
           <div style={{ display: 'flex', gap: 8 }}>
             <Link href="/surveys" style={{ textDecoration: 'none' }}>
               <button className="btn btn-outline btn-sm">
-                {lang === 'tr' ? 'DeÄŸerlendirmeler' : 'Assessments'} <Icon.plus />
+                {lang === 'tr' ? 'Değerlendirmeler' : 'Assessments'} <Icon.plus />
               </button>
             </Link>
             {/* Email share button */}
@@ -376,29 +314,29 @@ export default function CombinedReportPage() {
               onClick={() => {
                 const subject = encodeURIComponent(
                   lang === 'tr'
-                    ? `Birleşik GRI Raporu — ${effectiveCombinedScore}%`
-                    : `Combined GRI Report — ${effectiveCombinedScore}%`
+                    ? `Birleşik GRI Raporu — ${combinedScore}%`
+                    : `Combined GRI Report — ${combinedScore}%`
                 );
                 const url  = `${window.location.origin}/results/combined`;
                 const body = encodeURIComponent(
                   lang === 'tr'
-                    ? `Merhaba,\n\nBirleşik GRI sürdürülebilirlik raporumu paylaşmak istedim.\n\nGenel Puan: ${effectiveCombinedScore}%  |  Not: ${effectiveCombinedGrade}\n\nRapor: ${url}`
-                    : `Hello,\n\nI wanted to share my Combined GRI Sustainability Report.\n\nOverall Score: ${effectiveCombinedScore}%  |  Grade: ${effectiveCombinedGrade}\n\nReport: ${url}`
+                    ? `Merhaba,\n\nBirleşik GRI sürdürülebilirlik raporumu paylaşmak istedim.\n\nGenel Puan: ${combinedScore}%  |  Not: ${combinedGrade}\n\nRapor: ${url}`
+                    : `Hello,\n\nI wanted to share my Combined GRI Sustainability Report.\n\nOverall Score: ${combinedScore}%  |  Grade: ${combinedGrade}\n\nReport: ${url}`
                 );
                 window.location.href = `mailto:?subject=${subject}&body=${body}`;
               }}
             >
               ✉ {lang === 'tr' ? 'E-posta ile Paylaş' : 'Share via Email'}
             </button>
-            <button className="btn btn-primary btn-sm" onClick={() => window.print()}>
+            <button className="btn btn-primary btn-sm" onClick={savePdf}>
               <Icon.download /> {lang === 'tr' ? 'PDF Kaydet' : 'Save as PDF'}
             </button>
           </div>
         </div>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             REPORT HEADER
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════════════════ */}
         <div className="print-section" style={{
           borderTop: '4px solid var(--ink)', paddingTop: 28, paddingBottom: 28,
         }}>
@@ -410,8 +348,8 @@ export default function CombinedReportPage() {
                 fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)',
                 letterSpacing: '0.14em', textTransform: 'uppercase', display: 'block', marginBottom: 16,
               }}>
-                {lang === 'tr' ? 'BÄ°RLEÅžTÄ°RÄ°LMÄ°Åž GRI DEÄžERLENDÄ°RME RAPORU' : 'CONSOLIDATED GRI COMPETENCY REPORT'}
-                {' Â· '}{reportDate}{' Â· '}SustIndex
+                {lang === 'tr' ? 'BİRLEŞTİRİLMİŞ GRI DEĞERLENDİRME RAPORU' : 'CONSOLIDATED GRI COMPETENCY REPORT'}
+                {' · '}{reportDate}{' · '}SustIndex
               </span>
 
               <h1 style={{ fontSize: 26, fontWeight: 400, letterSpacing: '-0.025em', lineHeight: 1.15, marginBottom: 12 }}>
@@ -428,16 +366,16 @@ export default function CombinedReportPage() {
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginBottom: 12 }}>
                 <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
-                  <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Ã‡erÃ§eve:' : 'Framework:'}</strong>
-                  {' '}GRI Universal Standards Â· SASB Â· TCFD
+                  <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Çerçeve:' : 'Framework:'}</strong>
+                  {' '}GRI Universal Standards · SASB · TCFD
                 </span>
                 <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
-                  <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Tamamlanan AÅŸama:' : 'Phases:'}</strong>
-                  {' '}{phasesCompleted}/4
+                  <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Tamamlanan Aşama:' : 'Phases:'}</strong>
+                  {' '}{phasesCompleted}/{phaseTotal}
                 </span>
                 {totalQs > 0 && (
                   <span style={{ fontSize: 11, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                    {totalQsAnswered}/{totalQs} {lang === 'tr' ? 'soru yanÄ±tlandÄ±' : 'questions answered'}{' Â· '}
+                    {totalQsAnswered}/{totalQs} {lang === 'tr' ? 'soru yanıtlandı' : 'questions answered'}{' · '}
                     {Math.round((totalQsAnswered / totalQs) * 100)}%
                   </span>
                 )}
@@ -446,11 +384,11 @@ export default function CombinedReportPage() {
               {/* Maturity badge */}
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
                 <span style={{
-                  background: scoreColor(effectiveCombinedScore), color: '#fff',
+                  background: scoreColor(combinedScore), color: '#fff',
                   fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 700,
                   letterSpacing: '0.1em', textTransform: 'uppercase', padding: '4px 12px',
                 }}>
-                  {maturityLabel(effectiveCombinedScore, lang)}
+                  {maturityLabel(combinedScore, lang)}
                 </span>
                 <span style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
                   {lang === 'tr' ? 'GRI Olgunluk Seviyesi' : 'GRI Maturity Level'}
@@ -460,12 +398,12 @@ export default function CombinedReportPage() {
 
             {/* Right: score ring */}
             <div style={{ textAlign: 'center', flexShrink: 0 }}>
-              <ScoreRing score={effectiveCombinedScore} grade={effectiveCombinedGrade} size={148} />
+              <ScoreRing score={combinedScore} grade={combinedGrade} size={148} />
               <span style={{
                 fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)',
                 letterSpacing: '0.1em', display: 'block', marginTop: 6, textTransform: 'uppercase',
               }}>
-                {lang === 'tr' ? 'BirleÅŸik Skor' : 'Combined Score'}
+                {lang === 'tr' ? 'Birleşik Skor' : 'Combined Score'}
               </span>
             </div>
           </div>
@@ -476,28 +414,28 @@ export default function CombinedReportPage() {
             background: 'var(--paper)', borderLeft: '3px solid var(--olive-deep)',
             fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.7,
           }}>
-            {maturityNarrative(effectiveCombinedScore, lang)}
+            {maturityNarrative(combinedScore, lang)}
           </div>
         </div>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             GRI PHASE SCORECARD
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════════════════ */}
         <div className="print-section" style={{ marginTop: 20, background: 'var(--paper)', border: '1px solid var(--line)' }}>
           <div style={{
             padding: '12px 24px', borderBottom: '1px solid var(--line)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           }}>
             <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-              {lang === 'tr' ? 'GRI AÅŸama Kart Skoru' : 'GRI Phase Scorecard'}
+              {lang === 'tr' ? 'GRI Aşama Kart Skoru' : 'GRI Phase Scorecard'}
             </span>
             <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)' }}>
-              {phasesCompleted}/4 {lang === 'tr' ? 'tamamlandÄ±' : 'complete'}
+              {phasesCompleted}/{phaseTotal} {lang === 'tr' ? 'tamamlandı' : 'complete'}
             </span>
           </div>
 
-          {PHASE_DEFS.map((def, i) => {
-            const attempt = phases[i];
+          {PHASES.map(({ num }, i) => {
+            const attempt = attemptOf(num);
             const score   = attempt ? Math.round(attempt.total_score ?? 0) : null;
             const grade   = attempt?.overall_grade ?? null;
             const color   = score != null ? scoreColor(score) : 'var(--ink-4)';
@@ -506,12 +444,12 @@ export default function CombinedReportPage() {
               : null;
 
             return (
-              <div key={def.phase} style={{
+              <div key={num} style={{
                 display: 'grid',
                 gridTemplateColumns: '40px 1fr 90px 52px 110px',
                 gap: 16, alignItems: 'center',
                 padding: '18px 24px',
-                borderBottom: i < 3 ? '1px solid var(--line)' : 'none',
+                borderBottom: i < phaseTotal - 1 ? '1px solid var(--line)' : 'none',
                 opacity: attempt ? 1 : 0.42,
               }}>
                 {/* Phase number circle */}
@@ -525,17 +463,17 @@ export default function CombinedReportPage() {
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, fontWeight: 700,
                     color: attempt ? '#fff' : 'var(--ink-4)',
                   }}>
-                    {def.phase}
+                    {num}
                   </span>
                 </div>
 
                 {/* Name + description + bar */}
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--ink)', marginBottom: 2 }}>
-                    {lang === 'tr' ? def.labelTr : def.labelEn}
+                    {phaseTitle(num, lang)}{num === phaseTotal && attempt ? ` · ${phaseTag(attempt)}` : ''}
                   </div>
                   <div style={{ fontSize: 10.5, color: 'var(--ink-4)', marginBottom: attempt ? 8 : 0 }}>
-                    {lang === 'tr' ? def.standardsTr : def.standardsEn}
+                    {lang === 'tr' ? PHASE_COPY[num].descTr : PHASE_COPY[num].descEn}
                   </div>
                   {attempt && (
                     <div style={{ height: 3, background: 'var(--line)', borderRadius: 2, maxWidth: 320 }}>
@@ -552,7 +490,7 @@ export default function CombinedReportPage() {
                   {attempt ? (
                     <>
                       <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--ink-3)' }}>
-                        {attempt.answered_count ?? '?'}/{attempt.total_questions ?? '?'} qs
+                        {attempt.answered_count ?? '?'}/{attempt.total_questions ?? '?'} {lang === 'tr' ? 'soru' : 'qs'}
                       </div>
                       {completedDate && (
                         <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', marginTop: 2 }}>
@@ -561,7 +499,7 @@ export default function CombinedReportPage() {
                       )}
                     </>
                   ) : (
-                    <span style={{ fontSize: 10, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>â€”</span>
+                    <span style={{ fontSize: 10, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>—</span>
                   )}
                 </div>
 
@@ -572,7 +510,7 @@ export default function CombinedReportPage() {
                     color: grade ? gradeColor(grade) : 'var(--ink-4)',
                     letterSpacing: '-0.02em', lineHeight: 1,
                   }}>
-                    {grade ?? 'â€”'}
+                    {grade ?? '—'}
                   </span>
                 </div>
 
@@ -593,7 +531,7 @@ export default function CombinedReportPage() {
                           fontFamily: "'IBM Plex Mono', monospace",
                           letterSpacing: '0.04em', cursor: 'pointer',
                         }}>
-                          {lang === 'tr' ? 'detay â†’' : 'detail â†’'}
+                          {lang === 'tr' ? 'detay →' : 'detail →'}
                         </span>
                       </Link>
                     </div>
@@ -612,9 +550,9 @@ export default function CombinedReportPage() {
           })}
         </div>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             COMBINED ESG PILLAR SCORES
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════════════════ */}
         <div className="print-section" style={{
           marginTop: 16, padding: '20px 24px',
           background: 'var(--paper)', border: '1px solid var(--line)',
@@ -623,30 +561,30 @@ export default function CombinedReportPage() {
             fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)',
             letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 18,
           }}>
-            {lang === 'tr' ? 'BirleÅŸik ESG Boyut PuanlarÄ±' : 'Combined ESG Pillar Scores'}
+            {lang === 'tr' ? 'Birleşik ESG Boyut Puanları' : 'Combined ESG Pillar Scores'}
             <span style={{ marginLeft: 10, fontWeight: 400, color: 'var(--ink-4)', fontSize: 8.5 }}>
-              {lang === 'tr' ? '(tÃ¼m aÅŸamalarÄ±n ortalamasÄ±)' : '(average across completed phases)'}
+              {lang === 'tr' ? '(Çevre, Sosyal ve Yönetişim aşamalarının puanları)' : '(scores of the Environment, Social and Governance phases)'}
             </span>
           </span>
           <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
             {pillarKeys.map((key) => (
-              <MiniGauge key={key} label={pillarLabel(key)} value={combinedPillars[key]} color={pillarColor(key)} />
+              <MiniGauge key={key} label={pillarLabel(key)} value={pillarScore(key)} color={pillarColor(key)} />
             ))}
           </div>
         </div>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             TABS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════════════════ */}
         <div role="tablist" aria-label={lang === 'tr' ? 'Rapor sekmeleri' : 'Report tabs'}
           className="no-print" style={{
             display: 'flex', gap: 0, marginTop: 30, borderBottom: '1px solid var(--line)',
           }}>
           {([
             ['overview', lang === 'tr' ? `Performans Analizi (${allCategories.length})` : `Performance Analysis (${allCategories.length})`],
-            ['actions',  lang === 'tr' ? `Aksiyon PlanÄ± (${allRecs.length})` : `Action Plan (${allRecs.length})`],
-            ['evidence', lang === 'tr' ? `KanÄ±t KaydÄ± (${allEvidence.length})` : `Evidence Register (${allEvidence.length})`],
-            ['index',    lang === 'tr' ? 'GRI AÃ§Ä±klama Endeksi' : 'GRI Content Index'],
+            ['actions',  lang === 'tr' ? `Aksiyon Planı (${allRecs.length})` : `Action Plan (${allRecs.length})`],
+            ['evidence', lang === 'tr' ? `Kanıt Kaydı (${allEvidence.length})` : `Evidence Register (${allEvidence.length})`],
+            ['index',    lang === 'tr' ? 'GRI Açıklama Endeksi' : 'GRI Content Index'],
           ] as [typeof tab, string][]).map(([key, label]) => (
             <button key={key} id={`tab-${key}`} role="tab"
               aria-selected={tab === key} aria-controls={`tabpanel-${key}`}
@@ -664,19 +602,19 @@ export default function CombinedReportPage() {
           ))}
         </div>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             TAB: PERFORMANCE ANALYSIS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-        {tab === 'overview' && (
+            ══════════════════════════════════════════════════════ */}
+        {(tab === 'overview' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview"
             className="print-section" style={{ marginTop: 24 }}>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
               <h2 style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-                {lang === 'tr' ? 'TÃ¼m AÅŸamalarda Kategori PerformansÄ±' : 'Category Performance â€” All Phases'}
+                {lang === 'tr' ? 'Tüm Aşamalarda Kategori Performansı' : 'Category Performance — All Phases'}
               </h2>
               <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--ink-4)' }}>
-                {allCategories.length} {lang === 'tr' ? 'kategori Â· en dÃ¼ÅŸÃ¼k â†’ en yÃ¼ksek' : 'categories Â· lowest â†’ highest'}
+                {allCategories.length} {lang === 'tr' ? 'kategori · en düşük → en yüksek' : 'categories · lowest → highest'}
               </span>
             </div>
 
@@ -705,7 +643,7 @@ export default function CombinedReportPage() {
                       fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)',
                       textAlign: 'right', letterSpacing: '0.04em',
                     }}>
-                      {shortPhaseName(cat.phase)}
+                      {cat.phase}
                     </span>
                     <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: 'var(--ink-3)', textAlign: 'right' }}>
                       {cat.score}/{cat.max_score} {lang === 'tr' ? 'puan' : 'pts'}
@@ -733,11 +671,11 @@ export default function CombinedReportPage() {
             {/* Legend */}
             <div style={{ marginTop: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               {[
-                ['#c1121f', lang === 'tr' ? '0â€“19%  Kritik'    : '0â€“19%  Critical'   ],
-                ['#e07b39', lang === 'tr' ? '20â€“39% BaÅŸlangÄ±Ã§' : '20â€“39% Initial'    ],
-                ['#b5835a', lang === 'tr' ? '40â€“59% GeliÅŸiyor' : '40â€“59% Developing' ],
-                ['#52796f', lang === 'tr' ? '60â€“79% Ä°yi'       : '60â€“79% Good'       ],
-                ['#2d6a4f', lang === 'tr' ? '80â€“100% MÃ¼kemmel' : '80â€“100% Excellent' ],
+                ['#c1121f', lang === 'tr' ? '0–19%  Kritik'    : '0–19%  Critical'   ],
+                ['#e07b39', lang === 'tr' ? '20–39% Başlangıç' : '20–39% Initial'    ],
+                ['#b5835a', lang === 'tr' ? '40–59% Gelişiyor' : '40–59% Developing' ],
+                ['#52796f', lang === 'tr' ? '60–79% İyi'       : '60–79% Good'       ],
+                ['#2d6a4f', lang === 'tr' ? '80–100% Mükemmel' : '80–100% Excellent' ],
               ].map(([color, lbl]) => (
                 <div key={lbl} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ width: 10, height: 10, borderRadius: 2, background: color as string, flexShrink: 0 }} />
@@ -758,30 +696,31 @@ export default function CombinedReportPage() {
                 </h3>
                 <p style={{ fontSize: 11, color: 'var(--ink-3)' }}>
                   {lang === 'tr'
-                    ? 'TÃ¼m GRI aÅŸamalarÄ± tek dosyada â€” yÃ¶netim kurulu ve yatÄ±rÄ±mcÄ± sunumuna hazÄ±r.'
-                    : 'All GRI phases in a single document â€” board-ready and investor-ready.'}
+                    ? 'Tüm GRI aşamaları tek dosyada — yönetim kurulu ve yatırımcı sunumuna hazır.'
+                    : 'All GRI phases in a single document — board-ready and investor-ready.'}
                 </p>
               </div>
-              <button className="btn btn-primary btn-sm" onClick={() => window.print()} style={{ flexShrink: 0 }}>
+              <button className="btn btn-primary btn-sm" onClick={savePdf} style={{ flexShrink: 0 }}>
                 <Icon.download /> {lang === 'tr' ? 'PDF Kaydet' : 'Save as PDF'}
               </button>
             </div>
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             TAB: ACTION PLAN
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-        {tab === 'actions' && (
+            ══════════════════════════════════════════════════════ */}
+        {(tab === 'actions' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-actions" aria-labelledby="tab-actions"
-            className="print-section" style={{ marginTop: 24 }}>
+            className="print-section print-break-before" style={{ marginTop: 24 }}>
+            {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}</div>}
             {allRecs.length === 0 ? (
               <div style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '56px 40px', textAlign: 'center' }}>
                 <p style={{ fontSize: 14, fontWeight: 500, marginBottom: 8 }}>
-                  {lang === 'tr' ? 'Tebrikler â€” Aksiyon Ã¶nerisi bulunmuyor!' : 'Excellent â€” No Action Items Found!'}
+                  {lang === 'tr' ? 'Tebrikler — Aksiyon önerisi bulunmuyor!' : 'Excellent — No Action Items Found!'}
                 </p>
                 <p style={{ fontSize: 12, color: 'var(--ink-3)' }}>
-                  {lang === 'tr' ? 'TÃ¼m kategorilerde mÃ¼kemmel performans.' : 'Excellent performance across all categories.'}
+                  {lang === 'tr' ? 'Tüm kategorilerde mükemmel performans.' : 'Excellent performance across all categories.'}
                 </p>
               </div>
             ) : (
@@ -789,9 +728,9 @@ export default function CombinedReportPage() {
                 {/* Priority summary */}
                 <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
                   {[
-                    { count: highRecs.length,   label: lang === 'tr' ? 'YÃ¼ksek Ã–ncelik' : 'High Priority',   color: '#c1121f' },
-                    { count: mediumRecs.length, label: lang === 'tr' ? 'Orta Ã–ncelik'   : 'Medium Priority',  color: '#b5835a' },
-                    { count: lowRecs.length,    label: lang === 'tr' ? 'DÃ¼ÅŸÃ¼k Ã–ncelik'  : 'Low Priority',     color: '#52796f' },
+                    { count: highRecs.length,   label: lang === 'tr' ? 'Yüksek Öncelik' : 'High Priority',   color: '#c1121f' },
+                    { count: mediumRecs.length, label: lang === 'tr' ? 'Orta Öncelik'   : 'Medium Priority',  color: '#b5835a' },
+                    { count: lowRecs.length,    label: lang === 'tr' ? 'Düşük Öncelik'  : 'Low Priority',     color: '#52796f' },
                     { count: allRecs.length,    label: lang === 'tr' ? 'Toplam Aksiyon' : 'Total Actions',    color: 'var(--ink)' },
                   ].filter(({ count }) => count > 0).map(({ count, label, color }) => (
                     <div key={label} style={{
@@ -823,11 +762,13 @@ export default function CombinedReportPage() {
                               color: pColor, letterSpacing: '0.1em', textTransform: 'uppercase',
                               border: `1px solid ${pColor}`, padding: '2px 7px',
                             }}>
-                              {r.priority === 'High'   ? (lang === 'tr' ? 'YÃ¼ksek' : 'High')   :
+                              {r.priority === 'High'   ? (lang === 'tr' ? 'Yüksek' : 'High')   :
                                r.priority === 'Medium' ? (lang === 'tr' ? 'Orta'   : 'Medium') :
-                                                         (lang === 'tr' ? 'DÃ¼ÅŸÃ¼k'  : 'Low')}
+                                                         (lang === 'tr' ? 'Düşük'  : 'Low')}
                             </span>
-                            <span style={{ fontSize: 10, color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace" }}>{r.category}</span>
+                            <span style={{ fontSize: 10, color: 'var(--ink-3)', fontFamily: "'IBM Plex Mono', monospace" }}>
+                              {r.categories.length > 3 ? `${r.categories.slice(0, 3).join(' · ')} +${r.categories.length - 3}` : r.categories.join(' · ')}
+                            </span>
                             {r.gri_standard && (
                               <span style={{
                                 fontSize: 9.5, color: 'var(--olive-deep)',
@@ -841,7 +782,7 @@ export default function CombinedReportPage() {
                               fontSize: 9, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace",
                               background: 'var(--cream-deep)', padding: '2px 6px',
                             }}>
-                              {shortPhaseName(r.phase)}
+                              {r.phases.join(' · ')}
                             </span>
                           </div>
                           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
@@ -858,9 +799,9 @@ export default function CombinedReportPage() {
                                 border: `1px solid ${r.effort === 'High' ? 'var(--danger)' : r.effort === 'Medium' ? 'var(--amber)' : 'var(--olive-deep)'}`,
                                 padding: '1px 6px',
                               }}>
-                                {r.effort === 'High'   ? (lang === 'tr' ? 'YÃ¼ksek Efor' : 'High Effort')   :
+                                {r.effort === 'High'   ? (lang === 'tr' ? 'Yüksek Efor' : 'High Effort')   :
                                  r.effort === 'Medium' ? (lang === 'tr' ? 'Orta Efor'   : 'Medium Effort') :
-                                                         (lang === 'tr' ? 'DÃ¼ÅŸÃ¼k Efor'  : 'Low Effort')}
+                                                         (lang === 'tr' ? 'Düşük Efor'  : 'Low Effort')}
                               </span>
                             )}
                             {r.timeline_days && (
@@ -868,7 +809,7 @@ export default function CombinedReportPage() {
                                 fontSize: 9, fontFamily: "'IBM Plex Mono', monospace",
                                 color: 'var(--ink-4)', background: 'var(--cream-deep)', padding: '2px 7px',
                               }}>
-                                {r.timeline_days}{lang === 'tr' ? ' gÃ¼n' : 'd'}
+                                {r.timeline_days}{lang === 'tr' ? ' gün' : 'd'}
                               </span>
                             )}
                           </div>
@@ -891,7 +832,7 @@ export default function CombinedReportPage() {
                               fontFamily: "'IBM Plex Mono', monospace", fontSize: 8.5, color: 'var(--olive-deep)',
                               letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700, flexShrink: 0, paddingTop: 1,
                             }}>
-                              {lang === 'tr' ? 'HÄ±zlÄ± KazanÄ±m' : 'Quick Win'}
+                              {lang === 'tr' ? 'Hızlı Kazanım' : 'Quick Win'}
                             </span>
                             <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.55 }}>{r.quick_win}</span>
                           </div>
@@ -907,13 +848,13 @@ export default function CombinedReportPage() {
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)',
                     letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 16,
                   }}>
-                    {lang === 'tr' ? 'Uygulama Yol HaritasÄ±' : 'Implementation Roadmap'}
+                    {lang === 'tr' ? 'Uygulama Yol Haritası' : 'Implementation Roadmap'}
                   </span>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
                     {[
-                      { days: 90,  label: lang === 'tr' ? '0â€“90 GÃ¼n'   : '0â€“90 Days',  sub: lang === 'tr' ? 'HÄ±zlÄ± kazanÄ±mlar' : 'Quick wins'   },
-                      { days: 180, label: lang === 'tr' ? '90â€“180 GÃ¼n' : '90â€“180 Days', sub: lang === 'tr' ? 'Orta vadeli'      : 'Mid-term'     },
-                      { days: 365, label: lang === 'tr' ? '180â€“365 GÃ¼n': '180â€“365 Days',sub: lang === 'tr' ? 'Uzun vadeli'      : 'Long-term'    },
+                      { days: 90,  label: lang === 'tr' ? '0–90 Gün'   : '0–90 Days',  sub: lang === 'tr' ? 'Hızlı kazanımlar' : 'Quick wins'   },
+                      { days: 180, label: lang === 'tr' ? '90–180 Gün' : '90–180 Days', sub: lang === 'tr' ? 'Orta vadeli'      : 'Mid-term'     },
+                      { days: 365, label: lang === 'tr' ? '180–365 Gün': '180–365 Days',sub: lang === 'tr' ? 'Uzun vadeli'      : 'Long-term'    },
                     ].map(({ days, label, sub }) => {
                       const lowerBound: Record<number, number> = { 90: 0, 180: 90, 365: 180 };
                       const bucket = allRecs.filter((r) => {
@@ -927,7 +868,7 @@ export default function CombinedReportPage() {
                             {label}
                           </div>
                           <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', marginBottom: 10 }}>
-                            {bucket.length} {lang === 'tr' ? 'aksiyon' : 'actions'} Â· {sub}
+                            {bucket.length} {lang === 'tr' ? 'aksiyon' : 'actions'} · {sub}
                           </div>
                           {bucket.slice(0, 5).map((r, j) => (
                             <div key={j} style={{
@@ -952,18 +893,20 @@ export default function CombinedReportPage() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             TAB: EVIDENCE REGISTER
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-        {tab === 'evidence' && (
-          <div role="tabpanel" id="tabpanel-evidence" aria-labelledby="tab-evidence" style={{ marginTop: 24 }}>
+            ══════════════════════════════════════════════════════ */}
+        {(tab === 'evidence' || isPrinting) && (
+          <div role="tabpanel" id="tabpanel-evidence" aria-labelledby="tab-evidence"
+            className="print-break-before" style={{ marginTop: 24 }}>
+            {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Kanıt Kaydı' : 'Evidence Register'}</div>}
             {allEvidence.length === 0 ? (
               <div style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '56px 40px', textAlign: 'center' }}>
                 <p style={{ fontSize: 13, color: 'var(--ink-3)', marginBottom: 8 }}>
-                  {lang === 'tr' ? 'HiÃ§bir aÅŸamada not veya belge eklenmemiÅŸ.' : 'No notes or documents added across any phase.'}
+                  {lang === 'tr' ? 'Hiçbir aşamada not veya belge eklenmemiş.' : 'No notes or documents added across any phase.'}
                 </p>
                 <p style={{ fontSize: 11, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                  {lang === 'tr' ? 'DeÄŸerlendirme sÄ±rasÄ±nda soru baÅŸÄ±na not ve kanÄ±t dosyasÄ± ekleyebilirsiniz.' : 'Add per-question notes and evidence files during the assessment.'}
+                  {lang === 'tr' ? 'Değerlendirme sırasında soru başına not ve kanıt dosyası ekleyebilirsiniz.' : 'Add per-question notes and evidence files during the assessment.'}
                 </p>
               </div>
             ) : (
@@ -982,7 +925,7 @@ export default function CombinedReportPage() {
                         fontFamily: "'IBM Plex Mono', monospace",
                         background: 'var(--olive-wash)', padding: '1px 7px', flexShrink: 0,
                       }}>
-                        {shortPhaseName(ans.phase)}
+                        {ans.phase}
                       </span>
                       <div className="prose" style={{ fontSize: 13, color: 'var(--ink-2)', flex: 1, lineHeight: 1.5 }}
                         dangerouslySetInnerHTML={{ __html: sanitizeHtml(ans.question_text || '') }} />
@@ -1025,7 +968,7 @@ export default function CombinedReportPage() {
                               onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--ink-3)')}
                               onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--line)')}
                             >
-                              <span style={{ fontSize: 16 }}>ðŸ“Ž</span>
+                              <span style={{ fontSize: 16 }}>📎</span>
                               <div style={{ flex: 1 }}>
                                 <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--ink)' }}>{doc.title}</div>
                                 {doc.file_size_display && (
@@ -1035,7 +978,7 @@ export default function CombinedReportPage() {
                                 )}
                               </div>
                               <span style={{ fontSize: 10, color: 'var(--olive-deep)' }}>
-                                {lang === 'tr' ? 'Ä°ndir â†“' : 'Download â†“'}
+                                {lang === 'tr' ? 'İndir ↓' : 'Download ↓'}
                               </span>
                             </div>
                           </a>
@@ -1049,30 +992,35 @@ export default function CombinedReportPage() {
           </div>
         )}
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════════════════
             TAB: GRI CONTENT INDEX
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
-        {tab === 'index' && (
+            ══════════════════════════════════════════════════════ */}
+        {(tab === 'index' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-index" aria-labelledby="tab-index"
-            className="print-section" style={{ marginTop: 24 }}>
+            className="print-section print-break-before" style={{ marginTop: 24 }}>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
               <h2 style={{ fontSize: 15, fontWeight: 600 }}>
-                {lang === 'tr' ? 'GRI Ä°Ã§erik Endeksi' : 'GRI Content Index'}
+                {lang === 'tr' ? 'GRI İçerik Endeksi' : 'GRI Content Index'}
               </h2>
               <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--ink-4)' }}>
-                GRI 1 Â· GRI 2 Â· GRI 3 Â· {lang === 'tr' ? 'SektÃ¶r' : 'Sector'}
+                G1–G16 · E1–E14 · S1–S24 · EC1–EC9 · {lang === 'tr' ? 'Sektör' : 'Sector'}
               </span>
             </div>
 
             <div style={{ marginBottom: 16, padding: '12px 16px', background: 'var(--paper)', border: '1px solid var(--line)', fontSize: 12, color: 'var(--ink-3)', lineHeight: 1.6 }}>
               {lang === 'tr'
-                ? 'Bu tablo, kuruluÅŸunuzun hangi GRI aÃ§Ä±klamalarÄ±nÄ± kapsadÄ±ÄŸÄ±nÄ± gÃ¶sterir. TamamlanmÄ±ÅŸ aÅŸamalar âœ“ ile iÅŸaretlenmiÅŸtir.'
-                : 'This table shows which GRI disclosures are covered by your organisation\'s completed assessments. Completed phases are marked âœ“.'}
+                ? 'Bu tablo, her kriterin hangi GRI açıklamasına karşılık geldiğini gösterir. Tamamlanan aşamalarda değerlendirilen kriterler ✓ ve puanlarıyla işaretlenmiştir.'
+                : 'This table maps each criterion to its GRI disclosure. Criteria assessed in completed phases are marked ✓ with their score.'}
             </div>
 
-            {GRI_INDEX.map(({ section, phase, disclosures }) => {
-              const attempt   = phases[phase - 1];
+            {PHASES.map(({ num: phase }) => {
+              const attempt = attemptOf(phase);
+              // Core phases list every criterion; the sector phase has one row, the module that was completed.
+              const sector  = phase === phaseTotal ? attempt?.category_scores?.[0] : undefined;
+              const rows: IndexRow[] = CORE_INDEX[phase] ?? (attempt && sector
+                ? [{ code: sector.key, gri: SECTOR_STANDARDS[sector.key] ?? '—', en: phaseTag(attempt), tr: phaseTag(attempt) }]
+                : [{ code: '', gri: '—', en: 'One of the eight sector modules', tr: 'Sekiz sektör modülünden biri' }]);
               const completed = !!attempt;
               return (
                 <div key={`gri-${phase}`} style={{ marginBottom: 16, background: 'var(--paper)', border: '1px solid var(--line)' }}>
@@ -1085,14 +1033,14 @@ export default function CombinedReportPage() {
                   }}>
                     <div>
                       <span style={{ fontWeight: 700, fontSize: 13.5, color: completed ? 'var(--olive-deep)' : 'var(--ink-4)' }}>
-                        {section[lang as 'en' | 'tr']}
+                        {phase}. {phaseTitle(phase, lang)}
                       </span>
                       {attempt && (
                         <span style={{
                           marginLeft: 12, fontFamily: "'IBM Plex Mono', monospace",
                           fontSize: 10, color: gradeColor(attempt.overall_grade),
                         }}>
-                          {Math.round(attempt.total_score)}% Â· {attempt.overall_grade}
+                          {Math.round(attempt.total_score)}% · {attempt.overall_grade}
                         </span>
                       )}
                     </div>
@@ -1104,7 +1052,7 @@ export default function CombinedReportPage() {
                       border: completed ? 'none' : '1px solid var(--ink-4)',
                     }}>
                       {completed
-                        ? (lang === 'tr' ? 'âœ“ TamamlandÄ±' : 'âœ“ Completed')
+                        ? (lang === 'tr' ? '✓ Tamamlandı' : '✓ Completed')
                         : (lang === 'tr' ? 'Bekliyor' : 'Pending')}
                     </span>
                   </div>
@@ -1114,8 +1062,8 @@ export default function CombinedReportPage() {
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--line)' }}>
                         {[
-                          lang === 'tr' ? 'AÃ§Ä±klama' : 'Disclosure',
-                          lang === 'tr' ? 'BaÅŸlÄ±k' : 'Title',
+                          lang === 'tr' ? 'Açıklama' : 'Disclosure',
+                          lang === 'tr' ? 'Başlık' : 'Title',
                           lang === 'tr' ? 'Durum' : 'Status',
                           lang === 'tr' ? 'Konum' : 'Location',
                         ].map((h) => (
@@ -1131,33 +1079,38 @@ export default function CombinedReportPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {disclosures.map((d, j) => (
+                      {rows.map((d, j) => {
+                        const status = indexStatus(attempt?.category_scores, d.code);
+                        return (
                         <tr key={d.code} style={{
-                          borderBottom: j < disclosures.length - 1 ? '1px solid var(--line)' : 'none',
+                          borderBottom: j < rows.length - 1 ? '1px solid var(--line)' : 'none',
                           opacity: completed ? 1 : 0.5,
                         }}>
                           <td style={{ padding: '10px 16px', fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: 'var(--olive-deep)', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                            {d.code}
+                            {d.gri}
                           </td>
                           <td style={{ padding: '10px 16px', fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.4 }}>
-                            {d[lang as 'en' | 'tr']}
+                            {phase < phaseTotal && <strong style={{ fontWeight: 600 }}>{d.code} · </strong>}
+                            {lang === 'tr' ? d.tr : d.en}
                           </td>
                           <td style={{ padding: '10px 16px', whiteSpace: 'nowrap' }}>
                             <span style={{
                               fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5,
-                              color: completed ? 'var(--olive-deep)' : 'var(--ink-4)',
-                              fontWeight: completed ? 700 : 400,
+                              color: status.state === 'covered' ? 'var(--olive-deep)' : 'var(--ink-4)',
+                              fontWeight: status.state === 'covered' ? 700 : 400,
                             }}>
-                              {completed ? (lang === 'tr' ? 'âœ“ KapsandÄ±' : 'âœ“ Covered') : 'â€”'}
+                              {status.state === 'covered' ? `${lang === 'tr' ? '✓ Değerlendirildi' : '✓ Assessed'} · ${status.pct}%`
+                                : status.state === 'unscored' ? (lang === 'tr' ? 'Puanlanmadı' : 'Not scored') : '—'}
                             </span>
                           </td>
                           <td style={{ padding: '10px 16px', fontSize: 10, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
                             {completed && attempt
                               ? `${lang === 'tr' ? 'Rapor' : 'Report'} REF-${String(attempt.id).padStart(4, '0')}`
-                              : 'â€”'}
+                              : '—'}
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -1172,16 +1125,16 @@ export default function CombinedReportPage() {
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--olive-deep)',
                     letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8, fontWeight: 700,
                   }}>
-                    {lang === 'tr' ? 'GRI KullanÄ±m BeyanÄ±' : 'GRI Statement of Use'}
+                    {lang === 'tr' ? 'GRI Kullanım Beyanı' : 'GRI Statement of Use'}
                   </div>
                   <p style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.65, maxWidth: 620 }}>
                     {companyName
                       ? `${companyName} ${lang === 'tr'
-                          ? `bu raporu GRI StandartlarÄ± Ã§erÃ§evesini referans alarak hazÄ±rlamÄ±ÅŸtÄ±r. ${phasesCompleted}/4 aÅŸama tamamlanmÄ±ÅŸtÄ±r.`
-                          : `has prepared this report with reference to the GRI Standards framework. ${phasesCompleted}/4 phases completed.`}`
+                          ? `bu raporu GRI Standartları çerçevesini referans alarak hazırlamıştır. ${phasesCompleted}/${phaseTotal} aşama tamamlanmıştır.`
+                          : `has prepared this report with reference to the GRI Standards framework. ${phasesCompleted}/${phaseTotal} phases completed.`}`
                       : lang === 'tr'
-                        ? `Bu rapor GRI StandartlarÄ± Ã§erÃ§evesini referans alarak hazÄ±rlanmÄ±ÅŸtÄ±r. ${phasesCompleted}/4 aÅŸama tamamlanmÄ±ÅŸtÄ±r.`
-                        : `This report has been prepared with reference to the GRI Standards framework. ${phasesCompleted}/4 phases completed.`}
+                        ? `Bu rapor GRI Standartları çerçevesini referans alarak hazırlanmıştır. ${phasesCompleted}/${phaseTotal} aşama tamamlanmıştır.`
+                        : `This report has been prepared with reference to the GRI Standards framework. ${phasesCompleted}/${phaseTotal} phases completed.`}
                   </p>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -1195,7 +1148,7 @@ export default function CombinedReportPage() {
           </div>
         )}
 
-        {/* â”€â”€ Final PDF CTA â”€â”€ */}
+        {/* ── Final PDF CTA ── */}
         <div className="no-print" style={{
           marginTop: 40, padding: '24px 28px',
           background: 'var(--ink)', color: 'var(--cream)',
@@ -1203,16 +1156,16 @@ export default function CombinedReportPage() {
         }}>
           <div>
             <h3 style={{ fontSize: 16, fontWeight: 500, marginBottom: 4, color: '#fff' }}>
-              {lang === 'tr' ? 'BirleÅŸtirilmiÅŸ GRI Raporunuzu PDF Olarak Kaydedin' : 'Save Your Consolidated GRI Report as PDF'}
+              {lang === 'tr' ? 'Birleştirilmiş GRI Raporunuzu PDF Olarak Kaydedin' : 'Save Your Consolidated GRI Report as PDF'}
             </h3>
             <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
               {lang === 'tr'
-                ? 'TÃ¼m GRI aÅŸamalarÄ±, aksiyon planÄ± ve kanÄ±t kaydÄ± tek belgede â€” yÃ¶netim kurulu ve yatÄ±rÄ±mcÄ± sunumuna hazÄ±r.'
-                : 'All GRI phases, action plan and evidence register in one document â€” board-ready and investor-ready.'}
+                ? 'Tüm GRI aşamaları, aksiyon planı ve kanıt kaydı tek belgede — yönetim kurulu ve yatırımcı sunumuna hazır.'
+                : 'All GRI phases, action plan and evidence register in one document — board-ready and investor-ready.'}
             </p>
           </div>
           <button
-            onClick={() => window.print()}
+            onClick={savePdf}
             style={{
               padding: '12px 28px', background: 'var(--olive-deep)', color: '#fff',
               border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,

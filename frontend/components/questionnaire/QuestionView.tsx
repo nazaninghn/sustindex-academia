@@ -9,6 +9,7 @@ import { sanitizeHtml } from '@/lib/utils';
 import { API_URL } from '@/lib/api';
 import { getGriRef } from '@/lib/gri-references';
 import { Ic } from '@/components/dashboard/icons';
+import { isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
 import { LETTERS, loc, PaperclipIcon } from './utils';
 import type { Question, GriPhase } from './types';
 import './questionnaire.css';
@@ -78,8 +79,11 @@ export function QuestionView({
 }: Props) {
   const isNumerical = q.question_type === 'numerical';
   const isBinary    = q.question_type === 'binary';
+  const isMulti     = isMultiSelect(q);
+  /* A typed value that is not a number ("abc", "12..5") gets an inline hint. */
+  const numberInvalid = isNumerical && numericalValue.trim() !== '' && parseNumberInput(numericalValue) === null;
   const layerInfo   = q.layer ? LAYER_LABEL[q.layer] : null;
-  const griRef      = getGriRef(q.category_name, q.criterion_code);
+  const griRef      = getGriRef(phaseMatchName(q), q.criterion_code);
   const chapterName = (lang === 'tr' ? q.category_name_tr : q.category_name_en) || q.category_name || catLabel;
   const off         = isNA ? ' is-off' : '';
 
@@ -136,7 +140,7 @@ export function QuestionView({
           className="prose qx-qtext"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(qText) }}
         />
-        {q.allow_multiple && (
+        {isMulti && hasChoices && (
           <p className="qx-hint">
             {lang === 'tr' ? 'Birden fazla seçeneği işaretleyebilirsiniz' : 'Multiple answers allowed — select all that apply'}
           </p>
@@ -161,9 +165,8 @@ export function QuestionView({
               {q.choices.map((choice) => {
                 const isSel      = selection.includes(choice.id);
                 const label      = loc(choice, lang) || choice.text;
-                const labelLower = (label || '').toLowerCase();
-                // First choice = Yes/positive when the label doesn't say
-                const isYes      = labelLower.includes('evet') || labelLower.includes('yes') || choice.order === 1;
+                // "Evet — …" / "Hayır / Uygulanamaz": read the label, then the score
+                const isYes      = isYesChoice(label, choice.score);
                 const selColor   = isYes ? 'var(--olive-deep)' : 'var(--danger)';
                 return (
                   <button
@@ -189,14 +192,27 @@ export function QuestionView({
               <label htmlFor="qa-numerical" className="qx-label">
                 {lang === 'tr' ? 'Sayısal değer girin' : 'Enter numerical value'}
               </label>
+              {/* type="text" + inputMode="decimal": a number input drops "12,5"
+                  (Turkish decimal comma) to an empty value, so the answer was lost. */}
               <input
                 id="qa-numerical"
-                type="number"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
                 value={numericalValue}
                 onChange={(e) => onNumericalChange(e.target.value)}
-                placeholder="0"
+                placeholder={lang === 'tr' ? 'Örn. 45 veya 12,5' : 'e.g. 45 or 12.5'}
                 className="qx-input"
+                aria-invalid={numberInvalid || undefined}
+                aria-describedby={numberInvalid ? 'qa-numerical-error' : undefined}
               />
+              {numberInvalid && (
+                <p id="qa-numerical-error" className="qx-hint" style={{ color: 'var(--danger)' }}>
+                  {lang === 'tr'
+                    ? 'Yalnızca sayı girin (örnek: 45 veya 12,5).'
+                    : 'Enter a number only (e.g. 45 or 12.5).'}
+                </p>
+              )}
               {q.numerical_thresholds && q.numerical_thresholds.length > 0 && (
                 <div className="qx-thresholds">
                   {q.numerical_thresholds.map((t, i) => (
@@ -227,13 +243,13 @@ export function QuestionView({
                     type="button"
                     // Fix A-1: convey selection state to screen readers.
                     // Multi-select → checkbox semantics; single-select → toggle button.
-                    role={q.allow_multiple ? 'checkbox' : 'button'}
-                    aria-checked={q.allow_multiple ? isSel : undefined}
-                    aria-pressed={!q.allow_multiple ? isSel : undefined}
+                    role={isMulti ? 'checkbox' : 'button'}
+                    aria-checked={isMulti ? isSel : undefined}
+                    aria-pressed={!isMulti ? isSel : undefined}
                     onClick={() => onToggleChoice(choice.id)}
                     className={`qx-choice${isSel ? ' is-sel' : ''}`}
                   >
-                    <span className="qx-choice-mark" style={{ borderRadius: q.allow_multiple ? 3 : '50%' }}>
+                    <span className="qx-choice-mark" style={{ borderRadius: isMulti ? 3 : '50%' }}>
                       {isSel ? <Ic name="check" size={12} /> : (LETTERS[i] ?? String(i + 1))}
                     </span>
                     <span className="qx-choice-text">{choiceText}</span>

@@ -6,6 +6,13 @@ from ckeditor.fields import RichTextField
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
+from .thresholds import max_numerical_score, score_numerical
+
+# Most points a core PDCA layer question can give (P 4 + I 6 + M 6 + R 4 = 20
+# per criterion).  Multi-select options can add up to more than that (G11 P
+# lists six frameworks worth 8), so their sum is capped at the layer maximum.
+LAYER_MAX_POINTS = {'P': 4, 'I': 6, 'M': 6, 'R': 4}
+
 
 class Survey(models.Model):
     """
@@ -191,7 +198,7 @@ class Category(models.Model):
         for question in questions.prefetch_related('choices'):
             answer = answers_by_qid.get(question.id)
             if answer:
-                total_score += answer.get_total_score()
+                total_score += answer.get_total_score() + answer.get_document_bonus()
             total_possible += question.get_max_possible_score()
 
         if total_possible == 0:
@@ -299,6 +306,22 @@ class Question(models.Model):
         verbose_name=_('Bonus Points'),
         help_text=_('Extra points awarded when this conditional follow-up is answered correctly (added on top of the layer max).'),
     )
+    # GRI master bank "📎 Belge: <document> (+N pt)": extra points when the
+    # respondent attaches a supporting document. Not part of the maximum.
+    document_bonus_points = models.PositiveSmallIntegerField(
+        default=0,
+        verbose_name=_('Document Bonus Points'),
+        help_text=_('Extra points when a supporting document is attached to an answer that scores. '
+                    'Not added to the maximum; category and total percentages stay capped at 100%.'),
+    )
+    document_bonus_label_tr = models.CharField(
+        max_length=300, blank=True,
+        verbose_name=_('Expected Document (Turkish)'),
+    )
+    document_bonus_label_en = models.CharField(
+        max_length=300, blank=True,
+        verbose_name=_('Expected Document (English)'),
+    )
 
     class Meta:
         verbose_name = _('Question')
@@ -345,16 +368,28 @@ class Question(models.Model):
         issuing .exists() + extra queryset evaluation (N+1 in scoring hot path).
         """
         if self.question_type == 'numerical':
-            thresholds = self.numerical_thresholds or []
-            return max((int(t.get('score', 0)) for t in thresholds), default=0)
+            return max_numerical_score(self.numerical_thresholds)
         if self.conditional_on_question_id and self.bonus_points > 0:
             return self.bonus_points
         choices = list(self.choices.all())  # hits prefetch cache, not DB
         if not choices:
             return 0
-        if self.allow_multiple or self.question_type == 'multi':
-            return sum(c.score for c in choices if c.score > 0)
+        if self.is_multi_select:
+            total = sum(c.score for c in choices if c.score > 0)
+            cap = self.multi_select_cap()
+            return min(total, cap) if cap is not None else total
         return max((c.score for c in choices), default=0)
+
+    @property
+    def is_multi_select(self):
+        """True when the user may pick several options."""
+        return bool(self.allow_multiple) or self.question_type == 'multi'
+
+    def multi_select_cap(self):
+        """Upper bound for the summed score of a multi-select answer, or None."""
+        if self.conditional_on_question_id and self.bonus_points > 0:
+            return self.bonus_points
+        return LAYER_MAX_POINTS.get(self.layer)
 
 
 class Choice(models.Model):
@@ -554,15 +589,26 @@ class QuestionnaireAttempt(models.Model):
                     if not q.is_gate:
                         gate_skipped_qids.add(q.id)
 
+        # Document bonus ("📎 Belge … (+N pt)"): one query for the answers that
+        # have a file, made only when a question in this survey offers a bonus.
+        answers_with_documents: set = set()
+        if any(q.document_bonus_points for q in all_questions):
+            answers_with_documents = set(
+                UserDocument.objects.filter(answer__attempt_id=self.pk)
+                .values_list('answer_id', flat=True)
+            )
+
         category_scores = []
         total_score_sum = 0
         total_possible_sum = 0
+        total_bonus_sum = 0
 
         for category in categories:
             cat_questions = questions_by_cat.get(category.id, [])
 
             cat_score = 0
             cat_possible = 0
+            cat_bonus = 0
 
             for question in cat_questions:
                 if question.id in gate_skipped_qids:
@@ -574,8 +620,18 @@ class QuestionnaireAttempt(models.Model):
                 if answer and answer.not_applicable:
                     continue
                 if answer:
-                    cat_score += answer.get_total_score()
+                    base = answer.get_total_score()
+                    cat_score += base
+                    cat_bonus += answer.get_document_bonus(
+                        has_document=answer.pk in answers_with_documents, base_score=base)
                 cat_possible += question.get_max_possible_score()
+
+            # The bonus is extra credit on top of the maximum (the master bank's
+            # module maximum counts the best options only), so it can make up
+            # for weaker answers but never lifts a category past 100%.
+            bonus_applied = max(0, min(cat_score + cat_bonus, cat_possible) - cat_score)
+            cat_score += bonus_applied
+            total_bonus_sum += bonus_applied
 
             percentage = min(
                 round((cat_score / cat_possible) * 100, 2), 100
@@ -585,8 +641,11 @@ class QuestionnaireAttempt(models.Model):
                 'id': category.id,
                 'key': category.name,
                 'name': category.name,
+                'name_tr': category.name_tr,
+                'name_en': category.name_en,
                 'score': cat_score,
                 'max_score': cat_possible,
+                'document_bonus': bonus_applied,
                 'percentage': percentage,
                 # Fix BUG-02: include weights so calculate_scores() can derive
                 # pillar scores without a second DB query.
@@ -606,6 +665,7 @@ class QuestionnaireAttempt(models.Model):
             'categories': category_scores,
             'total_score': total_score_sum,
             'total_possible': total_possible_sum,
+            'total_document_bonus': total_bonus_sum,
             'total_percentage': total_percentage,
         }
 
@@ -756,26 +816,43 @@ class Answer(models.Model):
         qt = q.question_type
         if qt == 'numerical':
             return self._score_numerical()
-        if q.allow_multiple or qt == 'multi':
-            return sum(c.score for c in list(self.choices.all()))
+        if q.is_multi_select:
+            selected = list(self.choices.all())
+            if not selected and self.choice_id:
+                # saved before the question became multi-select
+                selected = [self.choice]
+            total = sum(c.score for c in selected)
+            cap = q.multi_select_cap()
+            return min(total, cap) if cap is not None else total
         # binary / single / choice / mixed / text
         return self.choice.score if self.choice else 0
 
-    def _score_numerical(self):
-        """Apply threshold table to self.numerical_value. First match wins."""
-        val = self.numerical_value
-        if val is None:
+    def get_document_bonus(self, has_document=None, base_score=None):
+        """Points for a supporting document (master bank: "📎 Belge … (+N pt)").
+
+        Given once per question, however many files are attached, and only when
+        the answer itself scores: a certificate uploaded next to "None" or
+        "No policy" earns nothing, and neither does an N/A answer. Kept apart
+        from get_total_score() so gate and follow-up logic see the answer alone.
+        """
+        points = self.question.document_bonus_points
+        if not points or self.not_applicable:
             return 0
-        thresholds = self.question.numerical_thresholds or []
-        fval = float(val)
-        for t in thresholds:
-            mn = t.get('min')
-            mx = t.get('max')
-            lower_ok = (mn is None) or (fval >= float(mn))
-            upper_ok = (mx is None) or (fval <= float(mx))
-            if lower_ok and upper_ok:
-                return int(t.get('score', 0))
-        return 0
+        if has_document is None:
+            has_document = len(self.documents.all()) > 0   # prefetch cache when present
+        if not has_document:
+            return 0
+        if base_score is None:
+            base_score = self.get_total_score()
+        return points if base_score > 0 else 0
+
+    def _score_numerical(self):
+        """Apply the threshold table to self.numerical_value (first match wins).
+
+        Bands may carry explicit ``min``/``max`` bounds or only a ``range``
+        label such as "≥90%" / "60–89%" / "<30%"; see questionnaire.thresholds.
+        """
+        return score_numerical(self.question.numerical_thresholds, self.numerical_value)
     
     def is_cannot_answer(self):
         """Check if user selected 'cannot answer'.

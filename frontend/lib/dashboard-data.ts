@@ -11,7 +11,9 @@ export interface CategoryScore { id: number; key?: string; name: string; percent
 export interface DashAttempt {
   id: number;
   survey?: number;
-  survey_name: string;
+  survey_name: string;              // same in every language: match phases on it, show surveyLabel()
+  survey_name_tr?: string | null;
+  survey_name_en?: string | null;
   is_completed: boolean;
   completed_at: string | null;
   total_score: number | null;
@@ -181,8 +183,10 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
   });
 
   const scored = PHASES.map((p) => latest[p.num]).filter((r): r is ResultPoint => !!r);
+  // Weighted by number of questions, the same rule as the combined report (combined_report in api_views.py).
+  const weight = (r: ResultPoint) => r.attempt.total_questions || 1;
   const overall = scored.length
-    ? { score: scored.reduce((s, r) => s + r.score, 0) / scored.length, phases: scored.length }
+    ? { score: scored.reduce((s, r) => s + r.score * weight(r), 0) / scored.reduce((s, r) => s + weight(r), 0), phases: scored.length }
     : null;
 
   const phasesCompleted = phases.filter((p) => p.status === 'completed').length;
@@ -205,6 +209,18 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
     flagged,
     hasResults: results.length > 0,
   };
+}
+
+/**
+ * True when the recommendation is already a task in the action plan.
+ * A task keeps the title of the language it was added in, so both titles count.
+ */
+export function inActionPlan(
+  rec: { title: string; title_tr?: string; title_en?: string; attemptId: number },
+  tasks: { title: string; attempt: number | null }[],
+): boolean {
+  const titles = [rec.title, rec.title_tr, rec.title_en];
+  return tasks.some((t) => t.attempt === rec.attemptId && titles.includes(t.title));
 }
 
 /** True when at least one survey has two or more scored completions (a real trend exists). */

@@ -181,6 +181,10 @@ export default function QuestionnairePage() {
             files={qs.files}
             lang={qs.lang}
             isNA={qs.isNA}
+            documentBonus={qs.q ? {
+              points: qs.q.document_bonus_points ?? 0,
+              label:  qs.q.document_bonus_label ?? '',
+            } : null}
             fileInputRef={qs.fileInputRef}
             onNoteChange={qs.updateNote}
             onAddFiles={qs.addFiles}
@@ -193,6 +197,7 @@ export default function QuestionnairePage() {
             chapterIdxs={chapterIdxs}
             answers={qs.answers}
             textAnswers={qs.textAnswers}
+            numericalAnswers={qs.numericalAnswers}
             bookmarks={qs.bookmarks}
             naAnswers={qs.naAnswers}
             unlockedUpToPhase={qs.unlockedUpToPhase}

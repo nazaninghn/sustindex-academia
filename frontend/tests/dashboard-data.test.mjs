@@ -2,7 +2,7 @@
 // the app itself never fabricates data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildModel, cyclesOf, hasTrend, bandOf, phaseOf, rankCategories, categoriesOf, categoryAvailable, bandCounts, strongest, weakest } from '../lib/dashboard-data.ts';
+import { buildModel, cyclesOf, hasTrend, inActionPlan, bandOf, phaseOf, rankCategories, categoriesOf, categoryAvailable, bandCounts, strongest, weakest } from '../lib/dashboard-data.ts';
 
 let id = 0;
 const surveyIds = new Map();                      // same survey name => same survey id (like the real data)
@@ -24,12 +24,30 @@ test('bands use the thresholds the dashboard already used (60 / 35)', () => {
   assert.deepEqual([100, 60, 59.9, 35, 34.9, 0].map(bandOf), ['strong', 'strong', 'developing', 'developing', 'gap', 'gap']);
 });
 
-test('overall score is the plain mean of each phase\'s latest completed score', () => {
+test('overall score averages each phase\'s latest completed score', () => {
   const m = buildModel([done(GOV, 80, ['1', '10']), done(ENV, 60, ['1', '11']), att(SOC)]);
   assert.equal(m.overall.score, 70);
   assert.equal(m.overall.phases, 2);
   assert.equal(m.completedCount, 2);
   assert.equal(m.inProgressCount, 1);
+});
+
+test('overall score is weighted by the number of questions, like the combined report', () => {
+  // Same scores and question counts as CombinedReportTest.SURVEYS in questionnaire/tests/test_combined_report.py => 72
+  const q = (n) => ({ total_questions: n });
+  const m = buildModel([
+    done(GOV, 100, ['1', '10'], q(3)), done(ENV, 50, ['1', '11'], q(2)), done(SOC, 75, ['1', '12'], q(2)),
+    done(ECO, 0, ['1', '13'], q(1)), done('GRI Sector: Technology & IT', 100, ['1', '14'], q(1)),
+  ]);
+  assert.equal(Math.round(m.overall.score), 72);
+  assert.equal(m.overall.phases, 5);
+});
+
+test('a recommendation is recognised in the action plan in either language', () => {
+  const rec = { title: 'Enerji Planı', title_tr: 'Enerji Planı', title_en: 'Energy Plan', attemptId: 7 };
+  assert.ok(inActionPlan(rec, [{ title: 'Energy Plan', attempt: 7 }]));
+  assert.ok(inActionPlan(rec, [{ title: 'Enerji Planı', attempt: 7 }]));
+  assert.ok(!inActionPlan(rec, [{ title: 'Energy Plan', attempt: 8 }, { title: 'Other', attempt: 7 }]));
 });
 
 test('phases unlock sequentially inside the active cycle (Surveys-page rule)', () => {

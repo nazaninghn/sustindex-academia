@@ -15,6 +15,8 @@ interface Props {
   /** When true, the notes textarea is hidden because the N/A justification is
    *  already shown inline in QuestionView above. */
   isNA?: boolean;
+  /** Document bonus offered by this question (points 0 = none). */
+  documentBonus?: { points: number; label: string } | null;
   fileInputRef: RefObject<HTMLInputElement>;
   onNoteChange: (val: string) => void;
   onAddFiles: (files: FileList | null) => void;
@@ -26,6 +28,7 @@ export function EvidencePanel({
   files,
   lang,
   isNA = false,
+  documentBonus = null,
   fileInputRef,
   onNoteChange,
   onAddFiles,
@@ -37,6 +40,23 @@ export function EvidencePanel({
       <h3 className="qx-evidence-title">
         {lang === 'tr' ? 'Kanıt (isteğe bağlı)' : 'Evidence (optional)'}
       </h3>
+
+      {/* Document bonus: the answer must score and must not be N/A, so the
+          hint is hidden for N/A where uploading would earn nothing. */}
+      {!isNA && documentBonus && documentBonus.points > 0 && (
+        <p className="qx-doc-bonus">
+          <Ic name="doc" size={15} />
+          <span>
+            {lang === 'tr' ? (
+              <>Önerilen belge{documentBonus.label ? <>: <b>{documentBonus.label}</b></> : null}. Yüklerseniz{' '}
+                <b>+{documentBonus.points} puan</b> kazanırsınız (yanıtınız puan aldığında).</>
+            ) : (
+              <>Suggested document{documentBonus.label ? <>: <b>{documentBonus.label}</b></> : null}. Upload it to earn{' '}
+                <b>+{documentBonus.points} pts</b> (when your answer scores).</>
+            )}
+          </span>
+        </p>
+      )}
 
       <div className={`qx-evidence-row${isNA ? ' is-single' : ''}`}>
         {/* Notes textarea — hidden when isNA because the justification is shown above in QuestionView */}
