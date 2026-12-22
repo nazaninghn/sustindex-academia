@@ -9,11 +9,20 @@ Called from QuestionnaireAttempt.get_recommendations().
 """
 
 import logging as _logging
+import re as _re
 _log = _logging.getLogger(__name__)
 
 # ── Category type detection ────────────────────────────────────────────────
 
+# The core criteria are categories named by their code: G1-G16, E1-E14, S1-S24, EC1-EC9.
+_CRITERION_RE = _re.compile(r'(EC|G|E|S)\d+')
+_CRITERION_TYPES = {'G': 'governance', 'E': 'environmental', 'S': 'social', 'EC': 'governance'}
+
+
 def _cat_type(name: str) -> str:
+    criterion = _CRITERION_RE.fullmatch(name.strip())
+    if criterion:
+        return _CRITERION_TYPES[criterion.group(1)]
     n = name.lower()
     if any(x in n for x in ('govern', 'strateg', 'yönet', 'strateji', 'economic', 'ekonomi', 'reporting', 'raporl')):
         return 'governance'

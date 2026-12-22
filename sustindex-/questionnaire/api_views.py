@@ -15,6 +15,7 @@ from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
 )
+from .phases import ASSESSMENT_PHASES, phase_of
 from .serializers import (
     SurveySerializer, SurveyListSerializer, SurveySessionSerializer, CategorySerializer,
     QuestionSerializer, ChoiceSerializer, QuestionnaireAttemptSerializer,
@@ -466,57 +467,41 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         """
         Single endpoint for the consolidated GRI report page.
 
-        Returns the latest completed attempt for each GRI phase (1-4)
-        in ONE query + serialisation pass — replacing 4 sequential frontend
-        fetches and reducing page load time significantly.
+        Returns the latest completed attempt for each assessment phase (1-5:
+        governance, environment, social, economic, sector) in one response.
 
         Response:
         {
           "phases": [
-            {"phase": 1, "label": "GRI 1", "attempt": <serialized | null>},
+            {"phase": 1, "label": "Governance & Strategy", "attempt": <serialized | null>},
             ...
           ],
-          "combined_score":   72,   // simple average of completed phase scores
-          "combined_grade":   "B",
+          "combined_score":   72,   // phase scores, weighted by their number of questions
+          "combined_grade":   "A",  // same scale as the grade of a single attempt
           "phases_completed": 3,
           "report_date":      "2026-06-09"
         }
         """
-        PHASE_MATCHERS = [
-            (1, 'GRI 1:'),
-            (2, 'GRI 2:'),
-            (3, 'GRI 3:'),
-            (4, 'GRI Sector:'),
-        ]
-
         # One DB round-trip for all completed attempts (prefetches answers, survey, etc.)
-        all_completed = list(
+        all_completed = (
             self._base_queryset()
             .filter(user=request.user, is_completed=True)
             .order_by('-completed_at')
         )
+        latest = {}
+        for attempt in all_completed:
+            latest.setdefault(phase_of(attempt.survey.name if attempt.survey else ''), attempt)
 
-        phases_data = []
-        for phase_num, matcher in PHASE_MATCHERS:
-            # Find the most recent completed attempt for this phase (Python filter)
-            latest = next(
-                (a for a in all_completed
-                 if a.survey and (a.survey.name or '').startswith(matcher)),
-                None,
-            )
-            if latest:
-                ser = QuestionnaireAttemptSerializer(latest, context={'request': request})
-                phases_data.append({
-                    'phase':   phase_num,
-                    'label':   matcher.rstrip(':'),
-                    'attempt': ser.data,
-                })
-            else:
-                phases_data.append({
-                    'phase':   phase_num,
-                    'label':   matcher.rstrip(':'),
-                    'attempt': None,
-                })
+        phases_data = [
+            {
+                'phase':   num,
+                'label':   label,
+                'attempt': QuestionnaireAttemptSerializer(
+                    latest[num], context={'request': request},
+                ).data if num in latest else None,
+            }
+            for num, _key, label in ASSESSMENT_PHASES
+        ]
 
         # Combined score — weighted average by total_questions (already serialised above)
         scored_phases = [
@@ -535,17 +520,10 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         else:
             combined_score = 0
 
-        def _grade(s: int) -> str:
-            if s >= 80: return 'A'
-            if s >= 65: return 'B'
-            if s >= 50: return 'C'
-            if s >= 35: return 'D'
-            return 'F'
-
         return Response({
             'phases':           phases_data,
             'combined_score':   combined_score,
-            'combined_grade':   _grade(combined_score),
+            'combined_grade':   QuestionnaireAttempt._grade_for_score(combined_score),
             'phases_completed': len(scored_phases),
             'report_date':      timezone.now().date().isoformat(),
         })
