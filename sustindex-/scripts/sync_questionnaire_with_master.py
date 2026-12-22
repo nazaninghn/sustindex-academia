@@ -13,7 +13,8 @@ questionnaire shows exactly the source wording:
   multi-select question;
 * numerical thresholds keep the source labels and gain ``min``/``max``
   bounds so they can be scored;
-* follow-up (conditional) questions are ordered right after their parent;
+* follow-up (conditional) questions are ordered right after their parent and
+  are asked under the condition the source prints above them;
 * Yes/No branches that the data model cannot express are merged into one
   single-choice question whose options cover both paths;
 * rows that do not exist in the source are deactivated, never deleted.
@@ -272,6 +273,64 @@ def selection_bands(sq):
         if len(parts) > 1 and all(parts):
             return bands_from_labels([(m.group(1), int(m.group(2))) for m in parts])
     return None
+
+
+# Conditions that name options of the parent question, by a part of their text.
+OPTION_CONDITIONS = {
+    'GHG Protokolü veya ISO 14064 seçildiyse': ('GHG Protokolü', 'ISO 14064'),
+    'Sertifika veya uydu izleme varsa': ('Uydu izleme', 'sertifika'),
+}
+# Conditions that no other answer can tell. The question is always shown, with a
+# note that says who should answer it.  (TR, EN)
+NOTE_CONDITIONS = {
+    'Su stresli bölgelerde faaliyet varsa': (
+        'Yalnızca su stresli bölgelerde faaliyetiniz varsa yanıtlayın; yoksa "Bu soru geçerli değil (N/A)" seçin.',
+        'Answer only if you operate in water-stressed areas; otherwise select "Not applicable".'),
+    'Bildirim yapıldıysa': (
+        'Yalnızca çalışanlara önceden bildirim yaptıysanız yanıtlayın; yapmadıysanız "Bu soru geçerli değil (N/A)" seçin.',
+        'Answer only if employees were notified in advance; otherwise select "Not applicable".'),
+    'Yeşil tahvil/SLL ihraç edildiyse': (
+        'Yalnızca yeşil tahvil veya SLL ihraç ettiyseniz yanıtlayın; etmediyseniz "Bu soru geçerli değil (N/A)" seçin.',
+        'Answer only if you issued a green bond or SLL; otherwise select "Not applicable".'),
+    'Devlet yardımı alınıyorsa': (
+        'Yalnızca devlet yardımı alıyorsanız yanıtlayın; almıyorsanız "Bu soru geçerli değil (N/A)" seçin.',
+        'Answer only if you receive government support; otherwise select "Not applicable".'),
+}
+CONDITION_RE = re.compile(r'^Koşullu soru\s*(?:—\s*koşul:\s*(?P<a>.+)|\(koşul:\s*(?P<b>.+)\))$')
+
+
+def follow_up_condition(sq, parent_sq):
+    """The condition printed above a follow-up question, as fixture values.
+
+    Returns ``{'min_score', 'min_value', 'note', 'opens'}``; ``opens`` holds the
+    texts of the parent's options that lead to the follow-up (None = all that score).
+    """
+    m = CONDITION_RE.match(sq.get('condition') or '')
+    if not m:
+        raise ValueError(f'No condition above the follow-up "{sq["text"]}": {sq.get("condition")!r}')
+    text = (m.group('a') or m.group('b')).strip()
+    rule = {'min_score': 1, 'min_value': None, 'note': None, 'opens': None}
+    options = [t for t, _score in source_options(parent_sq)]
+    number = re.match(r'^≥\s*(\d+)', text)
+    if text == 'Her durumda':
+        rule['min_score'] = 0
+    elif text in NOTE_CONDITIONS:
+        rule.update(min_score=0, note=NOTE_CONDITIONS[text])
+    elif text in OPTION_CONDITIONS:
+        rule['opens'] = [t for t in options if any(part.lower() in t.lower() for part in OPTION_CONDITIONS[text])]
+    elif text.startswith('A veya B'):
+        rule['opens'] = options[:2]
+    elif number:
+        rule['min_value'] = int(number.group(1))
+    elif '> 0' in text or text == 'Herhangi bir boşluk varsa':
+        rule['min_value'] = 0.01   # answers are kept with two decimals
+    else:
+        raise ValueError(f'Unknown condition above the follow-up "{sq["text"]}": {text!r}')
+    if (rule['min_value'] is not None) != (parent_sq['type'] == 'numerical') and rule['min_score']:
+        raise ValueError(f'Condition {text!r} does not fit a {parent_sq["type"]} question')
+    if rule['opens'] is not None and not 0 < len(rule['opens']) < len(options):
+        raise ValueError(f'Condition {text!r} does not match the options {options}')
+    return rule
 
 
 def source_options(sq):
@@ -568,6 +627,36 @@ def main():
             report['Questions added'].append(
                 f'- **{code} {new_slot}** q{obj["pk"]}: "{sub["text"]}" (shown after answering "Evet"; not scored)')
 
+    # ── when follow-ups are asked: "Koşullu soru — koşul: …" ──
+    for pk, qo in questions.items():
+        f = qo['fields']
+        slot = fixture_slot(pk)
+        sq = src.get((f['criterion_code'], slot)) if f['layer'] == 'CONDITIONAL' else None
+        if sq is None:
+            continue
+        parent_slot = slot.split(':')[1]
+        rule = follow_up_condition(sq, src[(f['criterion_code'], parent_slot)])
+        note_tr, note_en = rule['note'] or ('', '')
+        before = (f['conditional_on_min_score'], f.get('conditional_on_min_value'), f.get('condition_note_tr', ''))
+        f['conditional_on_min_score'] = rule['min_score']
+        # Written only when used, like selection_bands; absent = the model default.
+        for key, value in (('conditional_on_min_value', None if rule['min_value'] is None else f'{rule["min_value"]:.2f}'),
+                           ('condition_note_tr', note_tr), ('condition_note_en', note_en)):
+            if value:
+                f[key] = value
+            else:
+                f.pop(key, None)
+        changed = before != (f['conditional_on_min_score'], f.get('conditional_on_min_value'), note_tr)
+        for co in choices_by_q[f['conditional_on_question']]:
+            opens = rule['opens'] is None or co['fields']['text_tr'] in rule['opens']
+            changed |= opens != co['fields'].get('opens_follow_up', True)
+            if opens:
+                co['fields'].pop('opens_follow_up', None)
+            else:
+                co['fields']['opens_follow_up'] = False
+        if changed:
+            report['Follow-up conditions'].append(f'- **{f["criterion_code"]} {slot}** (q{pk}): {sq["condition"]}')
+
     # ── order follow-ups right after their parent ──
     for pk, qo in questions.items():
         f = qo['fields']
@@ -630,7 +719,7 @@ def write_report(report, original, data):
     (c0, a0), (c1, a1) = counts(original), counts(data)
     order = ['Question text', 'Answer options', 'Answer options added', 'Answer options removed', 'Scores',
              'Question type', 'Multi-select flag', 'Numerical thresholds', 'Numerical thresholds (bounds added)',
-             'Selection count bands', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
+             'Selection count bands', 'Follow-up conditions', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
              'Document bonus', 'Unused bonus_points cleared',
              'In the master bank but not in the fixture']
     lines = [
@@ -667,6 +756,11 @@ def write_report(report, original, data):
         '- **Selection count bands**: G2 I is the one question the source scores by the number of',
         '  selected options ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0"), not by adding up option scores.',
         '  The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.',
+        '- **Follow-up conditions** come from the line above each follow-up: a number ("≥60%",',
+        '  "LTIR > 0") is compared with the number entered, "A veya B" opens it for those two',
+        '  options only and "Her durumda" always asks it. Four conditions cannot be told from',
+        '  another answer (E7, S8, EC7, EC9); those questions are always shown, with a note that',
+        '  others should mark them N/A. A follow-up that is not asked is not part of the maximum.',
         '- **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every',
         '  active question and answer option.',
         '- **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start',

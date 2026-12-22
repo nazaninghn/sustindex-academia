@@ -141,6 +141,9 @@ export function QuestionView({
           className="prose qx-qtext"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(qText) }}
         />
+        {q.condition_note && (
+          <p className="qx-condition"><Ic name="info" size={13} /> {q.condition_note}</p>
+        )}
         {isMulti && hasChoices && (
           <p className="qx-hint">
             {lang === 'tr' ? 'Birden fazla seçeneği işaretleyebilirsiniz' : 'Multiple answers allowed — select all that apply'}

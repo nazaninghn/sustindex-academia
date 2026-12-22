@@ -31,6 +31,11 @@ fixture match the master document; review it before deploying.
 - **Selection count bands**: G2 I is the one question the source scores by the number of
   selected options ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0"), not by adding up option scores.
   The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.
+- **Follow-up conditions** come from the line above each follow-up: a number ("≥60%",
+  "LTIR > 0") is compared with the number entered, "A veya B" opens it for those two
+  options only and "Her durumda" always asks it. Four conditions cannot be told from
+  another answer (E7, S8, EC7, EC9); those questions are always shown, with a note that
+  others should mark them N/A. A follow-up that is not asked is not part of the maximum.
 - **English texts** come from `questionnaire_v5_en.json` (Turkish → English) for every
   active question and answer option.
 - **Survey names** (`name`, `name_en`) are phase keys for the dashboard and the start
@@ -493,6 +498,52 @@ fixture match the master document; review it before deploying.
 ## Selection count bands (1)
 
 - **G2 I (q1846)**: 4+ fonksiyon → 6 pt, 2–3 → 4 pt, 1 → 2 pt, 0 → 0 pt
+
+## Follow-up conditions (43)
+
+- **G1 COND:I:0** (q1842): Koşullu soru (koşul: ≥1 toplantı)
+- **G3 COND:I:0** (q1852): Koşullu soru (koşul: ≥1% (ESG bağı varsa))
+- **G4 COND:I:0** (q1857): Koşullu soru (koşul: A veya B (son 2 yıl içinde))
+- **G8 COND:I:0** (q1875): Koşullu soru (koşul: ≥30%)
+- **G10 COND:I:0** (q1885): Koşullu soru (koşul: A veya B (bağımsız güvence alınıyorsa))
+- **G12 COND:I:0** (q1894): Koşullu soru (koşul: ≥20%)
+- **E1 COND:I:0** (q1917): Koşullu soru — koşul: GHG Protokolü veya ISO 14064 seçildiyse
+- **E2 COND:I:0** (q1923): Koşullu soru — koşul: ≥4 kategori ölçülüyorsa
+- **E4 COND:I:0** (q1933): Koşullu soru — koşul: A veya B (senaryo analizi yapıldıysa)
+- **E5 COND:I:0** (q1939): Koşullu soru — koşul: ICP > 0 ise
+- **E6 COND:I:0** (q1944): Koşullu soru — koşul: ≥10% yenilenebilir enerji varsa
+- **E7 COND:I:0** (q1949): Koşullu soru — koşul: Su stresli bölgelerde faaliyet varsa
+- **E8 COND:I:0** (q1954): Koşullu soru — koşul: ≥25% saptırma oranı varsa
+- **E9 COND:I:0** (q1960): Koşullu soru — koşul: A veya B (LEAP uygulandıysa)
+- **E11 COND:I:0** (q1970): Koşullu soru — koşul: ≥20% tarandıysa
+- **E12 COND:I:0** (q1976): Koşullu soru — koşul: Sertifika veya uydu izleme varsa
+- **E13 COND:I:0** (q1981): Koşullu soru — koşul: ≥25% değerlendirildiyse
+- **S1 COND:M:0** (q1994): Koşullu soru — koşul: LTIR > 0 ise
+- **S2 COND:I:0** (q1998): Koşullu soru — koşul: ≥60% ise
+- **S3 COND:M:0** (q2004): Koşullu soru — koşul: Her durumda
+- **S4 COND:I:0** (q2008): Koşullu soru — koşul: ≥5% ise
+- **S5 COND:M:0** (q2014): Koşullu soru — koşul: Herhangi bir boşluk varsa
+- **S8 COND:I:0** (q2028): Koşullu soru — koşul: Bildirim yapıldıysa
+- **S9 COND:I:0** (q2033): Koşullu soru — koşul: ≥20 saat ise
+- **S10 COND:I:0** (q2038): Koşullu soru — koşul: Her durumda
+- **S12 COND:I:0** (q2047): Koşullu soru — koşul: Her durumda
+- **S14 COND:I:0** (q2056): Koşullu soru — koşul: ≥20% ise
+- **S19 COND:I:0** (q2081): Koşullu soru — koşul: ≥10% analiz yapıldıysa
+- **S22 COND:M:0** (q2098): Koşullu soru — koşul: ≥1 ihlal varsa
+- **S24 COND:I:0** (q2108): Koşullu soru — koşul: ≥10% ise
+- **EC1 COND:I:0** (q2114): Koşullu soru — koşul: A veya B (senaryo analizi yapıldıysa)
+- **EC2 COND:I:0** (q2119): Koşullu soru — koşul: ≥60% ise
+- **EC3 COND:M:0** (q2125): Koşullu soru — koşul: ≥1 yıl raporlanıyorsa
+- **EC5 COND:I:0** (q2133): Koşullu soru — koşul: Her durumda
+- **EC7 COND:I:0** (q2144): Koşullu soru — koşul: Yeşil tahvil/SLL ihraç edildiyse
+- **EC8 COND:I:0** (q2149): Koşullu soru — koşul: ≥25% değerlendirilmişse
+- **EC9 COND:I:0** (q2154): Koşullu soru — koşul: Devlet yardımı alınıyorsa
+- **AG-02 COND:SEC:0** (q2160): Koşullu soru — koşul: A veya B ise
+- **FIN-01 COND:SEC:0** (q2184): Koşullu soru — koşul: A veya B ise
+- **FIN-03 COND:SEC:0** (q2187): Koşullu soru — koşul: A veya B ise
+- **FIN-07 COND:SEC:0** (q2192): Koşullu soru — koşul: ≥1 ihlal varsa
+- **HC-03 COND:SEC:0** (q2225): Koşullu soru — koşul: Her durumda
+- **RET-02 COND:SEC:0** (q2249): Koşullu soru — koşul: Her durumda
 
 ## Question order (13)
 

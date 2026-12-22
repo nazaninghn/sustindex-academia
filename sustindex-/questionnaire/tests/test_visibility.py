@@ -58,6 +58,49 @@ class ShownQuestionsTest(TestCase):
         self.answer(self.number, 30, not_applicable=True)
         self.assertEqual(self.counts(), (1, 3, 4))
 
+    def test_a_minimum_value_compares_the_number_itself(self):
+        """Source, S1: the follow-up is asked for "LTIR > 0", the answers that score less."""
+        Question.objects.filter(pk=self.number.pk).update(
+            numerical_thresholds=[{'max': 0, 'score': 6}, {'max': 0.5, 'score': 4}, {'min': None, 'max': None, 'score': 0}])
+        Question.objects.filter(pk=self.follow_up.pk).update(conditional_on_min_value='0.01')
+        for value, shown in ((0, 3), ('0.01', 4), (9, 4)):
+            self.answer(self.number, value)
+            self.assertEqual(self.counts(), (1, shown, 4), value)
+        self.answer(self.number, 9, not_applicable=True)
+        self.assertEqual(self.counts(), (1, 3, 4))
+
+    def test_a_minimum_score_of_zero_always_asks(self):
+        Question.objects.filter(pk=self.follow_up.pk).update(conditional_on_min_score=0)
+        self.assertEqual(self.counts(), (0, 4, 4))
+        self.answer(self.number, None, not_applicable=True)
+        self.assertEqual(self.counts(), (1, 4, 4))
+
+    def test_only_the_options_that_open_it_show_a_follow_up(self):
+        parent = self.question('Tools', question_type='multi', allow_multiple=True)
+        Choice.objects.create(question=parent, text='Other', score=4, order=2, opens_follow_up=False)
+        self.question('Which one', layer='CONDITIONAL', conditional_on_question=parent)
+        answer = Answer.objects.create(attempt=self.attempt, question=parent)
+        for picked, shown in ((['Other'], 4), (['No', 'Other'], 4), (['Yes', 'Other'], 5)):
+            answer.choices.set(parent.choices.filter(text__in=picked))
+            self.assertEqual(self.counts(), (1, shown, 6), picked)
+
+    def test_a_follow_up_that_was_not_asked_costs_no_points(self):
+        self.answer(self.gate, 'No')
+        for value, answered, expected in ((12, None, (0, 6)), (30, None, (2, 10)), (30, 'Yes', (6, 10)), (12, 'Yes', (0, 6))):
+            self.answer(self.number, value)
+            if answered:
+                self.answer(self.follow_up, answered)
+            result = self.attempt.get_category_breakdown()
+            gate = 4   # the gate itself stays in the maximum
+            self.assertEqual((result['total_score'], result['total_possible'] - gate), expected, (value, answered))
+
+    def test_the_note_of_a_condition_follows_the_language(self):
+        Question.objects.filter(pk=self.follow_up.pk).update(condition_note_tr='Varsa', condition_note_en='If any')
+        for language, note in (('tr', 'Varsa'), ('en', 'If any')):
+            rows = self.client.get(f'/api/v1/surveys/{self.survey.pk}/questions/', {'attempt': self.attempt.pk},
+                                   HTTP_ACCEPT_LANGUAGE=language).data
+            self.assertEqual([r['condition_note'] for r in rows], ['', note, '', ''])
+
     def test_answering_everything_shown_is_complete(self):
         self.answer(self.number, 0)
         self.answer(self.gate, 'No')

@@ -118,7 +118,7 @@ class ChoiceSerializer(LocalisedRepresentationMixin, serializers.ModelSerializer
 
     class Meta:
         model = Choice
-        fields = ['id', 'text', 'text_tr', 'text_en', 'score', 'order']
+        fields = ['id', 'text', 'text_tr', 'text_en', 'score', 'order', 'opens_follow_up']
 
     def get_score(self, obj):
         request = self.context.get('request')
@@ -149,13 +149,23 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'sector', 'choices',
                   'is_gate', 'criterion_code', 'layer',
                   'numerical_thresholds',
-                  'conditional_on_question', 'conditional_on_min_score', 'bonus_points',
+                  'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
+                  'condition_note', 'bonus_points',
                   'document_bonus_points', 'document_bonus_label',
                   'document_bonus_label_tr', 'document_bonus_label_en']
 
     # Expected supporting document for the "📎 Belge (+N pt)" bonus, in the
     # requested language (Turkish when no English label is set).
     document_bonus_label = serializers.SerializerMethodField()
+
+    # Who should answer a follow-up whose condition no other answer can tell.
+    condition_note = serializers.SerializerMethodField()
+
+    def get_condition_note(self, obj):
+        lang = self._get_lang(self.context.get('request'))
+        if lang == 'en' and obj.condition_note_en:
+            return obj.condition_note_en
+        return obj.condition_note_tr
 
     def get_document_bonus_label(self, obj):
         lang = self._get_lang(self.context.get('request'))
@@ -432,7 +442,7 @@ class AttemptBreakdownMixin:
             surveys[survey_id] = list(
                 Question.objects.filter(survey_id=survey_id, is_active=True).only(
                     'sector', 'criterion_code', 'layer', 'is_gate',
-                    'conditional_on_question', 'conditional_on_min_score',
+                    'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
                 )
             )
         return surveys[survey_id]
