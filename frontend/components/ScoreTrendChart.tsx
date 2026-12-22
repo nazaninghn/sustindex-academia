@@ -94,6 +94,14 @@ export default function ScoreTrendChart({
   const toSvgX = (ts: number) => PAD.left + ((ts - minDate) / dateRange) * innerW;
   const toSvgY = (score: number) => PAD.top + innerH - (score / 100) * innerH;
 
+  // Dates below the axis: the first and the last result, then those with room for a label.
+  const severalYears = new Date(minDate).getFullYear() !== new Date(maxDate).getFullYear();
+  const labelWidth = severalYears ? 66 : 44;
+  const dateLabels: number[] = [];
+  for (const ts of [minDate, maxDate, ...allDates]) {
+    if (dateLabels.every((other) => Math.abs(toSvgX(other) - toSvgX(ts)) >= labelWidth)) dateLabels.push(ts);
+  }
+
   // Y-axis tick marks
   const yTicks = [0, 25, 50, 75, 100];
 
@@ -196,32 +204,20 @@ export default function ScoreTrendChart({
         )}
 
         {/* X-axis date labels */}
-        {surveyNames.flatMap((name) =>
-          grouped[name]
-            .filter((_, i) => {
-              // Show only first + last label per group to avoid clutter
-              const arr = grouped[name];
-              return i === 0 || i === arr.length - 1;
-            })
-            .map((a) => {
-              const x = toSvgX(new Date(a.completed_at ?? 0).getTime());
-              const y = PAD.top + innerH + 14;
-              return (
-                <text
-                  key={`label-${a.id}`}
-                  x={x} y={y}
-                  textAnchor="middle"
-                  fontSize={8.5}
-                  fontFamily="'IBM Plex Mono', monospace"
-                  fill="var(--ink-4)"
-                >
-                  {new Date(a.completed_at ?? 0).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', {
-                    month: 'short', day: 'numeric',
-                  })}
-                </text>
-              );
-            })
-        )}
+        {dateLabels.map((ts) => (
+          <text
+            key={`label-${ts}`}
+            x={toSvgX(ts)} y={PAD.top + innerH + 14}
+            textAnchor="middle"
+            fontSize={8.5}
+            fontFamily="'IBM Plex Mono', monospace"
+            fill="var(--ink-4)"
+          >
+            {new Date(ts).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', {
+              month: 'short', day: 'numeric', ...(severalYears && { year: 'numeric' }),
+            })}
+          </text>
+        ))}
       </svg>
 
       {/* Floating tooltip */}

@@ -687,6 +687,8 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   hist_new_assessment:   { en: 'Start New Assessment', tr: 'Yeni Değerlendirme Başlat' },
   hist_status_done:      { en: 'Completed',            tr: 'Tamamlandı' },
   hist_status_ongoing:   { en: 'In Progress',          tr: 'Devam Ediyor' },
+  hist_status_replaced:  { en: 'Replaced',             tr: 'Yenilendi' },
+  hist_open:             { en: 'Open',                 tr: 'Aç' },
   hist_started:          { en: 'Started:',             tr: 'Başl:' },
   hist_finished:         { en: 'Finished:',            tr: 'Bitiş:' },
   hist_view_results:     { en: 'View Results',         tr: 'Sonuçlar' },

@@ -3,11 +3,12 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, IsAdminUser
-from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError as DRFValidationError
+from rest_framework.generics import get_object_or_404   # 404 for an id that is not a number, too
 from django.conf import settings as django_settings
 from django.db import transaction
 from django.db.models import Prefetch
-from django.shortcuts import get_object_or_404
+from django.http import Http404
 from django.utils import timezone
 from filestore.downloads import file_download
 
@@ -376,6 +377,8 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         # pass the is_completed guard and race into save().
         try:
           return self._complete_attempt(request, pk)
+        except (Http404, APIException):
+            raise
         except Exception as exc:
             logger.error(
                 '[complete] UNHANDLED ERROR pk=%s user=%s type=%s msg=%s',
@@ -410,23 +413,14 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
                     status=status.HTTP_409_CONFLICT,
                 )
 
-            # Fix START-2: before marking this attempt complete, supersede any
-            # previous completed attempt for the same (user, survey) pair.
-            #
-            # Why: migration 0019 added a partial UniqueConstraint
-            # (user, survey WHERE is_completed=True).  Migration 0021 drops it,
-            # but until that migration runs on Render the constraint is still
-            # live in Postgres and the save() below would raise IntegrityError
-            # → HTTP 500 whenever a user retries a survey they already finished.
-            #
-            # Superseding (is_completed=False on old rows) inside the same
-            # transaction means the constraint is never violated even on
-            # unpatched databases.  After migration 0021 is applied this block
-            # becomes a no-op that updates 0 rows — safe to leave in place.
+            # Completing an assessment again in the same cycle replaces its earlier
+            # result. Other cycles keep theirs: the history, the trend and the cycle
+            # comparison show them side by side.
             if attempt.survey_id:
                 QuestionnaireAttempt.objects.filter(
                     user=request.user,
                     survey_id=attempt.survey_id,
+                    cycle_name=attempt.cycle_name,
                     is_completed=True,
                 ).exclude(pk=attempt.pk).update(is_completed=False)
 

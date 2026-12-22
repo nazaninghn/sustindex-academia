@@ -8,16 +8,12 @@
 - ✅ `http://localhost:8000/admin/` (redirect می‌شه به /en/admin/)
 
 ### اطلاعات ورود:
-```
-Username: admin
-Password: admin123
+رمز پیش‌فرض وجود نداره. برای محیط محلی یک ادمین بساز:
+```bash
+python manage.py createsuperuser
 ```
 
-یا:
-```
-Username: testuser
-Password: test123
-```
+روی سرور، `build.sh` کاربر `admin` رو با رمز متغیر `DJANGO_SUPERUSER_PASSWORD` می‌سازه.
 
 ## بخش‌های مهم Admin Panel
 
@@ -206,7 +202,7 @@ Total: 1.0 ✓
 
 ### مرحله 1: رفتن به Questions
 1. به Admin Panel برو: `http://localhost:8000/en/admin/`
-2. Login کن (admin/admin123)
+2. با حساب ادمین خودت Login کن
 3. روی "Questions" کلیک کن
 4. روی "Add Question" کلیک کن
 
@@ -272,8 +268,7 @@ Order: 3
 - ✅ در Attempts، روی "Recalculate Scores" کلیک کن
 
 ### مشکل: نمی‌تونم Login کنم
-- ✅ Username: `admin` (حروف کوچک)
-- ✅ Password: `admin123`
+- ✅ نام کاربری رو با حروف کوچک بنویس
 - ✅ اگر کار نکرد، superuser جدید بساز:
   ```bash
   python manage.py createsuperuser
@@ -312,7 +307,7 @@ user.save()
 Admin Panel ابزار قدرتمندی برای مدیریت سوالات، کاربران و نتایج است. برای شروع:
 
 1. به `http://localhost:8000/en/admin/` برو
-2. با `admin/admin123` login کن
+2. با حساب ادمین خودت login کن
 3. از بخش Questions شروع کن
 4. سوال جدید اضافه کن
 5. Choices رو اضافه کن
