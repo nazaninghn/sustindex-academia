@@ -5,13 +5,14 @@
  * Groups by survey or by GRI criterion code; supports search + sort.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI, documentDownloadPath } from '@/lib/api';
 import { surveyLabel } from '@/lib/survey-names';
 import AppNav from '@/components/AppNav';
+import ConfirmDelete from '@/components/ConfirmDelete';
 import DownloadButton from '@/components/DownloadButton';
 import { useLang } from '@/lib/i18n';
 
@@ -30,6 +31,7 @@ interface Doc {
   survey_name_tr?: string | null;
   survey_name_en?: string | null;
   attempt_id: number;
+  user: number;   // staff get everyone's documents, and can delete only their own
 }
 
 type GroupMode = 'criterion' | 'survey' | 'none';
@@ -56,6 +58,9 @@ export default function DocumentLibraryPage() {
   const [surveyFilter, setSurveyFilter] = useState('all');
   const [sortBy,    setSortBy]    = useState<'date_desc' | 'date_asc' | 'title' | 'size'>('date_desc');
   const [groupMode, setGroupMode] = useState<GroupMode>('criterion');
+  const [toDelete,  setToDelete]  = useState<Doc | null>(null);
+  const [deleted,   setDeleted]   = useState(false);
+  const deletedNote = useRef<HTMLParagraphElement>(null);
 
   const tr = (en: string, trStr: string) => lang === 'tr' ? trStr : en;
 
@@ -68,10 +73,8 @@ export default function DocumentLibraryPage() {
     let active = true;
     (async () => {
       try {
-        const res = await attemptAPI.getMyDocuments();
-        if (!active) return;
-        const arr: Doc[] = Array.isArray(res) ? res : (res.results ?? []);
-        setDocs(arr);
+        const all = await attemptAPI.getMyDocuments<Doc>();
+        if (active) setDocs(all);
       } catch {
         if (active) setError(tr('Failed to load documents.', 'Belgeler yüklenemedi.'));
       } finally {
@@ -81,6 +84,9 @@ export default function DocumentLibraryPage() {
     return () => { active = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // The deleted row had the focus; an effect, because the open dialog blocks the page behind it.
+  useEffect(() => { if (deleted) deletedNote.current?.focus({ preventScroll: true }); }, [deleted]);
 
   const surveys = useMemo(
     () => Array.from(new Map(docs.map((d) => [d.survey_name ?? '', surveyLabel(d, lang) || tr('Unknown', 'Bilinmiyor')])))
@@ -132,6 +138,15 @@ export default function DocumentLibraryPage() {
       }),
     );
   }, [visible, groupMode, lang]);
+
+  const deleteDocument = async (doc: Doc) => {
+    await attemptAPI.deleteDocument(doc.id);
+    // The filters could be hidden once nothing matches them any more.
+    if (visible.length === 1) { setSurveyFilter('all'); setSearch(''); }
+    setDocs((prev) => prev.filter((d) => d.id !== doc.id));
+    setDeleted(true);
+    setToDelete(null);
+  };
 
   const totalSize = docs.reduce((s, d) => s + (d.file_size || 0), 0);
   const formatSize = (bytes: number) => {
@@ -275,6 +290,10 @@ export default function DocumentLibraryPage() {
           </span>
         </div>
 
+        <p ref={deletedNote} role="status" tabIndex={-1} className="cd-done">
+          {deleted ? tr('The document was deleted.', 'Belge silindi.') : ''}
+        </p>
+
         {/* Empty state */}
         {visible.length === 0 && (
           <div style={{
@@ -335,6 +354,7 @@ export default function DocumentLibraryPage() {
                     {groupDocs.map((doc) => (
                       <div
                         key={doc.id}
+                        className="doc-row"
                         style={{
                           background: 'var(--paper)', border: '1px solid var(--line)',
                           padding: '14px 18px',
@@ -351,7 +371,7 @@ export default function DocumentLibraryPage() {
 
                         {/* Info */}
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 500, fontSize: 13, marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <div className="doc-title" style={{ fontWeight: 500, fontSize: 13, marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {doc.title}
                           </div>
                           {doc.question_text && (
@@ -383,7 +403,7 @@ export default function DocumentLibraryPage() {
                         </div>
 
                         {/* Actions */}
-                        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                        <div className="doc-actions" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                           <DownloadButton
                             path={documentDownloadPath(doc.id)}
                             name={doc.title}
@@ -410,6 +430,22 @@ export default function DocumentLibraryPage() {
                               </button>
                             </Link>
                           )}
+                          {doc.user === user?.id && (
+                            <button
+                              type="button"
+                              aria-label={`${tr('Delete', 'Sil')}: ${doc.title}`}
+                              onClick={() => { setDeleted(false); setToDelete(doc); }}
+                              style={{
+                                padding: '5px 12px',
+                                background: 'transparent', color: 'var(--danger)',
+                                border: '1px solid var(--line)',
+                                fontFamily: "'IBM Plex Mono', monospace", fontSize: 10,
+                                letterSpacing: '0.06em', cursor: 'pointer',
+                              }}
+                            >
+                              {tr('Delete', 'Sil')}
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -420,6 +456,24 @@ export default function DocumentLibraryPage() {
           </div>
         )}
       </main>
+
+      {toDelete && (
+        <ConfirmDelete
+          title={tr('Delete this document?', 'Bu belge silinsin mi?')}
+          item={toDelete.title}
+          onConfirm={() => deleteDocument(toDelete)}
+          onClose={() => setToDelete(null)}
+        >
+          <p>
+            {tr('The file is deleted permanently. This cannot be undone. Your answer and note stay.',
+                'Dosya kalıcı olarak silinir. Bu işlem geri alınamaz. Yanıtınız ve notunuz kalır.')}
+          </p>
+          <p>
+            {tr('If it is the question’s only document and it earned document points, the score of that assessment goes down.',
+                'Sorunun tek belgesiyse ve belge puanı kazandırdıysa o değerlendirmenin puanı düşer.')}
+          </p>
+        </ConfirmDelete>
+      )}
     </div>
   );
 }

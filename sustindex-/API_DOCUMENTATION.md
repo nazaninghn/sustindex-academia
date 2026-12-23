@@ -87,6 +87,7 @@ Authorization: Bearer your_access_token
 - `GET /api/v1/attempts/{id}/` - Get attempt details
 - `POST /api/v1/attempts/{id}/complete/` - Complete attempt and calculate scores
 - `GET /api/v1/attempts/{id}/results/` - Get attempt results
+- `DELETE /api/v1/attempts/{id}/` - Delete one of your own attempts with its answers, notes, documents and files (action tasks stay). For someone else's attempt the answer is 404, for staff too: they delete it in the admin panel
 - `GET /api/v1/attempts/my_attempts/` - Get current user's attempts
 
 ### Answers
@@ -100,7 +101,7 @@ Authorization: Bearer your_access_token
 - `GET /api/v1/documents/` - List user's documents
 - `POST /api/v1/documents/` - Upload document
 - `GET /api/v1/documents/{id}/` - Get document details
-- `DELETE /api/v1/documents/{id}/` - Delete document
+- `DELETE /api/v1/documents/{id}/` - Delete one of your own documents and its file (404 for someone else's, for staff too). The score of a completed attempt is calculated again without the document's bonus points
 
 ## Example Workflows
 

@@ -3,6 +3,7 @@ import { getToken, setToken, clearTokens, isSessionExpired } from '@/lib/token-s
 import { expireSession } from '@/lib/session';
 import { isCredentialEndpoint } from '@/lib/auth-paths';
 import { fileNameFrom } from '@/lib/download';
+import { allPages } from '@/lib/paging';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
@@ -129,6 +130,11 @@ api.interceptors.response.use(
   }
 );
 
+/** Delete a record. 404 means it is already gone, in another tab for example: nothing left to do. */
+const deleteForGood = async (path: string): Promise<void> => {
+  await api.delete(path, { validateStatus: (status) => (status >= 200 && status < 300) || status === 404 });
+};
+
 /* ════════════════════════════════════════════════════════
    Attempt API
    ════════════════════════════════════════════════════════ */
@@ -223,10 +229,14 @@ export const attemptAPI = {
   },
 
   /** Fetch all documents uploaded by the current user (central library). */
-  getMyDocuments: async () => {
-    const { data } = await api.get('/api/v1/documents/');
-    return data;
-  },
+  getMyDocuments: <T>() =>
+    allPages<T>(async (page) => (await api.get('/api/v1/documents/', { params: { page } })).data),
+
+  /** Delete one of the user's own assessments with its answers, notes, documents and score. */
+  deleteAttempt: (id: number) => deleteForGood(`/api/v1/attempts/${id}/`),
+
+  /** Delete one of the user's own documents. A completed assessment gets its score calculated again. */
+  deleteDocument: (id: number) => deleteForGood(`/api/v1/documents/${id}/`),
 
   /** Upload a supporting document for a saved answer.
    *
@@ -313,11 +323,8 @@ export interface ActionTaskPayload {
 export const actionTaskAPI = {
   /** List all action tasks for the current user, optionally filtered by attempt or status. */
   getMyTasks: async (params?: { attempt?: number; status?: string }) => {
-    const { data } = await api.get('/api/v1/action-tasks/', { params });
-    // DRF may return a paginated envelope { count, results: [] } instead of a plain array.
-    if (Array.isArray(data)) return data as ActionTask[];
-    if (data && Array.isArray(data.results)) return data.results as ActionTask[];
-    return [] as ActionTask[];
+    return allPages<ActionTask>(async (page) =>
+      (await api.get('/api/v1/action-tasks/', { params: { ...params, page } })).data);
   },
 
   /** Create a new action task from a recommendation or manually. */

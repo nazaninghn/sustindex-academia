@@ -469,6 +469,8 @@ class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
     question_text     = serializers.CharField(source='answer.question.text', read_only=True)
     criterion_code    = serializers.CharField(source='answer.question.criterion_code', read_only=True)
     attempt_id        = serializers.IntegerField(source='answer.attempt.id', read_only=True)
+    # Owner: staff see everyone's documents but can delete only their own
+    user              = serializers.IntegerField(source='answer.attempt.user_id', read_only=True)
 
     class Meta:
         model = UserDocument
@@ -476,7 +478,7 @@ class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
             'id', 'title', 'description', 'file', 'uploaded_at',
             'file_size', 'file_size_display',
             'answer_id', 'question_text', 'criterion_code',
-            'survey_name', 'survey_name_tr', 'survey_name_en', 'attempt_id',
+            'survey_name', 'survey_name_tr', 'survey_name_en', 'attempt_id', 'user',
         ]
 
     def _survey_of(self, obj):
