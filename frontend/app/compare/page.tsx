@@ -12,7 +12,7 @@ import { useLang } from '@/lib/i18n';
 import { attemptAPI } from '@/lib/api';
 import { assessmentNames, compareCycles } from '@/lib/compare-cycles';
 import type { DashAttempt } from '@/lib/dashboard-data';
-import { gradeColor } from '@/lib/utils';
+import { gradeColor, scoreColor } from '@/lib/utils';
 
 /* ─── Helpers ────────────────────────────────────────────── */
 function diffColor(d: number): string {
@@ -290,7 +290,7 @@ export default function ComparePage() {
                             {cat.a != null ? (
                               <>
                                 <div style={{ height: 3, background: 'var(--line)', borderRadius: 2, marginBottom: 4 }}>
-                                  <div style={{ width: `${Math.min(cat.a, 100)}%`, height: '100%', background: 'var(--ink-3)', borderRadius: 2 }} />
+                                  <div style={{ width: `${Math.min(cat.a, 100)}%`, height: '100%', background: scoreColor(cat.a), borderRadius: 2 }} />
                                 </div>
                                 <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--ink-2)' }}>
                                   {cat.a}
@@ -317,7 +317,7 @@ export default function ComparePage() {
                             {cat.b != null ? (
                               <>
                                 <div style={{ height: 3, background: 'var(--line)', borderRadius: 2, marginBottom: 4 }}>
-                                  <div style={{ width: `${Math.min(cat.b, 100)}%`, height: '100%', background: gradeColor(total?.b.grade), borderRadius: 2 }} />
+                                  <div style={{ width: `${Math.min(cat.b, 100)}%`, height: '100%', background: scoreColor(cat.b), borderRadius: 2 }} />
                                 </div>
                                 <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--ink-2)' }}>
                                   {cat.b}
@@ -331,8 +331,9 @@ export default function ComparePage() {
                   </div>
                 )}
 
-                {/* Legend */}
-                <div style={{ display: 'flex', gap: 20, marginTop: 20, flexWrap: 'wrap' }}>
+                {/* Legend of the difference column (the bars are coloured by their own percentage) */}
+                <div style={{ display: 'flex', gap: 20, marginTop: 20, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: 'var(--ink-3)' }}>Δ</span>
                   {[
                     { color: 'var(--olive-deep)', label: tr('Improvement', 'İyileşme') },
                     { color: 'var(--danger)',     label: tr('Regression',  'Gerileme') },
