@@ -27,6 +27,7 @@ from elearning.models import Course, Lesson, LessonProgress
 from questionnaire.models import (
     ActionTask, Answer, Category, Question, QuestionnaireAttempt, Survey, UserDocument,
 )
+from sustindex.spreadsheet import safe_cell
 from sustindex.text_search import match_text
 
 User = get_user_model()
@@ -91,16 +92,6 @@ def _paginate(request, queryset, serialize):
     })
 
 
-def _csv_cell(value):
-    """Neutralise spreadsheet formula injection in exported user-controlled text."""
-    if value is None:
-        return ''
-    text = str(value)
-    if text and text[0] in ('=', '+', '-', '@', '\t', '\r'):
-        return "'" + text
-    return text
-
-
 def _csv_response(filename, header, rows):
     response = HttpResponse(content_type='text/csv; charset=utf-8')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
@@ -108,7 +99,7 @@ def _csv_response(filename, header, rows):
     writer = csv.writer(response)
     writer.writerow(header)
     for row in rows:
-        writer.writerow([_csv_cell(c) for c in row])
+        writer.writerow([safe_cell(c) for c in row])
     return response
 
 

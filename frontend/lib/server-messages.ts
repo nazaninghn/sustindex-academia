@@ -11,6 +11,10 @@ const TR: Record<string, string> = {
   'Email is required.':                        'E-posta adresi zorunludur.',
   'Passwords do not match.':                   'Şifreler eşleşmiyor.',
   'Reset link is invalid or has expired.':     'Sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+  'This is not a PDF, Word, Excel or image file.':   'Bu bir PDF, Word, Excel veya resim dosyası değil.',
+  'File too large. Maximum size is 10 MB.':          'Dosya 10 MB sınırını aşıyor.',
+  'The file storage is full. Please contact the site administrator.': 'Dosya alanı dolu. Lütfen site yöneticisine bildirin.',
+  'Cannot attach documents to a completed attempt.': 'Tamamlanmış bir değerlendirmeye belge eklenemez.',
 };
 
 export const TRANSLATED_MESSAGES = Object.keys(TR);

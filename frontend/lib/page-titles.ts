@@ -13,6 +13,16 @@ export const SITE_DESCRIPTION =
   'Measure the sustainability performance of your organization: answer a questionnaire based on the GRI Standards, '
   + 'see your environmental, social, governance and economic scores, and get a report with recommendations.';
 
+/** What a chat or social network shows for a link to the site. In English like the page the server sends. */
+export const LINK_PREVIEW = {
+  type: 'website',
+  siteName: 'Sustindex',
+  title: SITE_TITLE.en,
+  description: SITE_DESCRIPTION,
+  locale: 'en_US',
+  alternateLocale: 'tr_TR',
+};
+
 /** Name of each page, longest path first where one contains the other. Same words as in the menu. */
 export const PAGE_NAMES: readonly (readonly [path: string, en: string, tr: string])[] = [
   ['/about',            'About',                'Hakkımızda'],

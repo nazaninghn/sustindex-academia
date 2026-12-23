@@ -1,5 +1,6 @@
 'use client';
 import { clearTokens } from '@/lib/token-storage';
+import { currentLang } from '@/lib/ui-lang';
 
 // Fix M-9: Global error boundary for the Next.js App Router.
 // Catches rendering errors from any client component in the app — including
@@ -21,15 +22,10 @@ export default function GlobalError({
   }, [error]);
 
   // Fix L-06: add bilingual support — useLang() may itself be broken (it's inside
-  // the crashed subtree), so we read the stored language preference directly from
-  // localStorage and fall back to 'en' rather than calling useLang().
+  // the crashed subtree), so we ask for the language of this browser directly
+  // rather than calling useLang().
   const [lang, setLangState] = useState<'en' | 'tr'>('en');
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('sx_lang');
-      if (stored === 'tr') setLangState('tr');
-    } catch { /* localStorage unavailable */ }
-  }, []);
+  useEffect(() => { setLangState(currentLang()); }, []);
 
   const isTr = lang === 'tr';
 

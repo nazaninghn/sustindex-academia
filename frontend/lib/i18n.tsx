@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { currentLang, rememberLang } from '@/lib/ui-lang';
 
 /* ============================================================
    Translations — English + Türkçe
@@ -723,21 +724,18 @@ const LangCtx = createContext<LangContextType>({
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
   // Fix FE-H4: always start with 'en' to match the server render — avoids hydration mismatch.
-  // After mount, read localStorage and update if the user has a stored preference.
+  // After mount, change to the language the user chose, or else to the one of the browser.
   const [lang, setLangState] = useState<'en' | 'tr'>('en');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    try {
-      const stored = localStorage.getItem('sx_lang') as 'en' | 'tr' | null;
-      if (stored === 'en' || stored === 'tr') setLangState(stored);
-    } catch {}
+    setLangState(currentLang());
   }, []);
 
   const setLang = (l: 'en' | 'tr') => {
     setLangState(l);
-    try { localStorage.setItem('sx_lang', l); } catch {}
+    rememberLang(l);
   };
 
   const t = useCallback((key: string, vars?: Record<string, string>): string => {
