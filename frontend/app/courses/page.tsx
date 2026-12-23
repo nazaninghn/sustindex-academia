@@ -208,7 +208,7 @@ export default function CoursesPage() {
                 display: 'inline-flex', alignItems: 'center', gap: 6,
               }}>
                 {l}
-                <span style={{ fontSize: 10, opacity: 0.6, fontFamily: "'IBM Plex Mono', monospace" }}>{count}</span>
+                <span style={{ fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" }}>{count}</span>
               </button>
             ))}
           </div>

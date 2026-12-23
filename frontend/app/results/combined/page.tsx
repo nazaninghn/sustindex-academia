@@ -15,7 +15,7 @@ import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
 import type { IndexRow } from '@/lib/gri-content-index';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
 import { surveyLabel } from '@/lib/survey-names';
-import { sanitizeHtml, gradeColor, priorityColor, scoreColor } from '@/lib/utils';
+import { sanitizeHtml, gradeColor, priorityColor, scoreColor, textColor } from '@/lib/utils';
 
 /* ─── Types ─────────────────────────────────────────────────── */
 interface CategoryScore {
@@ -104,7 +104,7 @@ function ScoreRing({ score, grade, size = 136 }: { score: number; grade: string;
         letterSpacing="-2" fill="var(--ink)">{score}</text>
       <text x={cx} y={cy + 16} textAnchor="middle"
         fontFamily="'IBM Plex Mono', monospace" fontWeight="700" fontSize="14"
-        fill={color}>{grade}</text>
+        fill={textColor(color)}>{grade}</text>
     </svg>
   );
 }
@@ -116,7 +116,7 @@ function MiniGauge({ label, value, color }: { label: string; value: number | nul
     <div style={{ flex: 1, minWidth: 140 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{label}</span>
-        <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 13, color: value === null ? 'var(--ink-4)' : color }}>{value === null ? '—' : pct}</span>
+        <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 13, color: value === null ? 'var(--ink-4)' : textColor(color) }}>{value === null ? '—' : pct}</span>
       </div>
       <div style={{ height: 5, background: 'var(--line)', borderRadius: 3 }}>
         <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 3, transition: 'width 1.2s ease' }} />
@@ -414,7 +414,7 @@ function CombinedReport() {
               {/* Maturity badge */}
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
                 <span style={{
-                  background: scoreColor(combinedScore), color: '#fff',
+                  background: textColor(scoreColor(combinedScore)), color: '#fff',
                   fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 700,
                   letterSpacing: '0.1em', textTransform: 'uppercase', padding: '4px 12px',
                 }}>
@@ -476,7 +476,6 @@ function CombinedReport() {
             return (
               <div key={num} className="rp-row rp-phase" style={{
                 borderBottom: i < phaseTotal - 1 ? '1px solid var(--line)' : 'none',
-                opacity: attempt ? 1 : 0.42,
               }}>
                 {/* Phase number circle */}
                 <div style={{
@@ -487,7 +486,7 @@ function CombinedReport() {
                 }}>
                   <span style={{
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, fontWeight: 700,
-                    color: attempt ? '#fff' : 'var(--ink-4)',
+                    color: attempt ? '#fff' : 'var(--ink-3)',
                   }}>
                     {num}
                   </span>
@@ -495,7 +494,7 @@ function CombinedReport() {
 
                 {/* Name + description + bar */}
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--ink)', marginBottom: 2 }}>
+                  <div style={{ fontWeight: attempt ? 600 : 400, fontSize: 13, color: attempt ? 'var(--ink)' : 'var(--ink-4)', marginBottom: 2 }}>
                     {phaseTitle(num, lang)}{num === phaseTotal && attempt ? ` · ${phaseTag(attempt)}` : ''}
                   </div>
                   <div style={{ fontSize: 10.5, color: 'var(--ink-4)', marginBottom: attempt ? 8 : 0 }}>
@@ -533,7 +532,7 @@ function CombinedReport() {
                 <div style={{ textAlign: 'center' }}>
                   <span style={{
                     fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 28,
-                    color: grade ? gradeColor(grade) : 'var(--ink-4)',
+                    color: grade ? textColor(gradeColor(grade)) : 'var(--ink-4)',
                     letterSpacing: '-0.02em', lineHeight: 1,
                   }}>
                     {grade ?? '—'}
@@ -546,7 +545,7 @@ function CombinedReport() {
                     <div>
                       <span style={{
                         fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 18,
-                        color, letterSpacing: '-0.02em',
+                        color: textColor(color), letterSpacing: '-0.02em',
                       }}>
                         {score}%
                       </span>
@@ -673,7 +672,7 @@ function CombinedReport() {
                     </span>
                     <span style={{
                       fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: 17,
-                      color, textAlign: 'right', letterSpacing: '-0.02em',
+                      color: textColor(color), textAlign: 'right', letterSpacing: '-0.02em',
                       fontVariantNumeric: 'tabular-nums',
                     }}>
                       {scored ? `${pct}%` : '—'}
@@ -682,7 +681,7 @@ function CombinedReport() {
                       display: 'inline-block', padding: '3px 8px', textAlign: 'center',
                       fontSize: 9, fontFamily: "'IBM Plex Mono', monospace",
                       fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
-                      color, border: `1px solid ${color}`, borderRadius: 2,
+                      color: textColor(color), border: `1px solid ${color}`, borderRadius: 2,
                     }}>
                       {label}
                     </span>
@@ -761,7 +760,7 @@ function CombinedReport() {
                       border: `1px solid ${color}`,
                       display: 'flex', gap: 10, alignItems: 'center',
                     }}>
-                      <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 30, color, letterSpacing: '-0.03em' }}>{count}</span>
+                      <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 30, color: textColor(color), letterSpacing: '-0.03em' }}>{count}</span>
                       <span style={{ fontSize: 11, color: 'var(--ink-3)' }}>{label}</span>
                     </div>
                   ))}
@@ -782,7 +781,7 @@ function CombinedReport() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <span style={{
                               fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, fontWeight: 700,
-                              color: pColor, letterSpacing: '0.1em', textTransform: 'uppercase',
+                              color: textColor(pColor), letterSpacing: '0.1em', textTransform: 'uppercase',
                               border: `1px solid ${pColor}`, padding: '2px 7px',
                             }}>
                               {r.priority === 'High'   ? (lang === 'tr' ? 'Yüksek' : 'High')   :
@@ -810,7 +809,7 @@ function CombinedReport() {
                           </div>
                           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
                             {r.score_pct !== undefined && (
-                              <span style={{ fontSize: 9.5, fontFamily: "'IBM Plex Mono', monospace", color: scoreColor(r.score_pct) }}>
+                              <span style={{ fontSize: 9.5, fontFamily: "'IBM Plex Mono', monospace", color: textColor(scoreColor(r.score_pct)) }}>
                                 {r.score_pct}% {lang === 'tr' ? 'mevcut' : 'current'}
                               </span>
                             )}
@@ -818,7 +817,7 @@ function CombinedReport() {
                               <span style={{
                                 fontSize: 9, fontFamily: "'IBM Plex Mono', monospace",
                                 textTransform: 'uppercase', letterSpacing: '0.06em',
-                                color: r.effort === 'High' ? 'var(--danger)' : r.effort === 'Medium' ? 'var(--amber)' : 'var(--olive-deep)',
+                                color: r.effort === 'High' ? 'var(--danger)' : r.effort === 'Medium' ? 'var(--amber-text)' : 'var(--olive-deep)',
                                 border: `1px solid ${r.effort === 'High' ? 'var(--danger)' : r.effort === 'Medium' ? 'var(--amber)' : 'var(--olive-deep)'}`,
                                 padding: '1px 6px',
                               }}>
@@ -1038,7 +1037,7 @@ function CombinedReport() {
                       {attempt && (
                         <span style={{
                           marginLeft: 12, fontFamily: "'IBM Plex Mono', monospace",
-                          fontSize: 10, color: gradeColor(attempt.overall_grade),
+                          fontSize: 10, color: textColor(gradeColor(attempt.overall_grade)),
                         }}>
                           {Math.round(attempt.total_score)}% · {attempt.overall_grade}
                         </span>
@@ -1084,12 +1083,11 @@ function CombinedReport() {
                         return (
                         <tr key={d.code} style={{
                           borderBottom: j < rows.length - 1 ? '1px solid var(--line)' : 'none',
-                          opacity: completed ? 1 : 0.5,
                         }}>
-                          <td style={{ padding: '10px 16px', fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: 'var(--olive-deep)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '10px 16px', fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: completed ? 'var(--olive-deep)' : 'var(--ink-4)', fontWeight: 600, whiteSpace: 'nowrap' }}>
                             {d.gri}
                           </td>
-                          <td style={{ padding: '10px 16px', fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.4 }}>
+                          <td style={{ padding: '10px 16px', fontSize: 12, color: completed ? 'var(--ink-2)' : 'var(--ink-4)', lineHeight: 1.4 }}>
                             {phase < phaseTotal && <strong style={{ fontWeight: 600 }}>{d.code} · </strong>}
                             {lang === 'tr' ? d.tr : d.en}
                           </td>

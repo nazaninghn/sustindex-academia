@@ -39,6 +39,17 @@ export function scoreColor(pct: number): string {
   return 'var(--danger)';
 }
 
+/* ─── The same colour for letters: a bar may be lighter than a text ── */
+const TEXT_COLOR: Record<string, string> = {
+  'var(--olive)': 'var(--olive-text)',
+  'var(--amber)': 'var(--amber-text)',
+  '#e07b39':      'var(--orange-text)',
+  '#4a7c6f':      'var(--teal-text)',
+};
+export function textColor(color: string): string {
+  return TEXT_COLOR[color] ?? color;
+}
+
 /* ─── High / Medium / Low label (priority, effort) ──────── */
 export function levelLabel(level: string, lang: string): string {
   const tr: Record<string, string> = { High: 'Yüksek', Medium: 'Orta', Low: 'Düşük' };
