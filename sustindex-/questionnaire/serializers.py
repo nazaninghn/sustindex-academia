@@ -2,7 +2,7 @@ import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from rest_framework import serializers
-from .thresholds import normalise_number_input
+from .thresholds import normalise_number_input, within_limits
 from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
@@ -148,7 +148,7 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'question_type', 'order', 'is_active', 'allow_multiple', 'attachment',
                   'sector', 'choices',
                   'is_gate', 'gate_no_effect', 'allow_not_applicable', 'criterion_code', 'layer',
-                  'numerical_thresholds',
+                  'numerical_thresholds', 'numerical_min', 'numerical_max',
                   'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
                   'condition_note', 'bonus_points',
                   'document_bonus_points', 'document_bonus_label',
@@ -514,6 +514,20 @@ def reject_not_applicable(question, not_applicable):
         )
 
 
+def reject_impossible_number(question, data):
+    """A share of 500% or -5 data breaches is a typing mistake, not an answer."""
+    value = data.get('numerical_value')
+    if question is None or value is None or data.get('not_applicable'):
+        return
+    low, high = question.numerical_min, question.numerical_max
+    if not within_limits(value, low, high):
+        limits = ' and '.join(filter(None, (
+            None if low is None else f'at least {low.normalize():f}',
+            None if high is None else f'at most {high.normalize():f}',
+        )))
+        raise serializers.ValidationError({'numerical_value': f'The number must be {limits}.'})
+
+
 class AnswerSerializer(RequestLanguageMixin, serializers.ModelSerializer):
     question_text = serializers.SerializerMethodField()
     choice_text = serializers.SerializerMethodField()
@@ -532,6 +546,7 @@ class AnswerSerializer(RequestLanguageMixin, serializers.ModelSerializer):
     def validate(self, data):
         question = data.get('question') or getattr(self.instance, 'question', None)
         reject_not_applicable(question, data.get('not_applicable'))
+        reject_impossible_number(question, data)
         return data
 
     def get_question_text(self, obj):
@@ -602,6 +617,7 @@ class AnswerCreateSerializer(serializers.ModelSerializer):
                 {'choice': 'The selected choice does not belong to this question.'}
             )
         reject_not_applicable(question, data.get('not_applicable'))
+        reject_impossible_number(question, data)
         # N/A answers must not carry any choice selection — clear them so the
         # DB is consistent and scoring logic can rely solely on not_applicable=True.
         if data.get('not_applicable'):

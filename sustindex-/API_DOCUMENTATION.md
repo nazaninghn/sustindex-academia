@@ -153,7 +153,19 @@ POST /api/v1/answers/
   "question": 2,
   "choices_ids": [5, 7, 9]
 }
+
+# For numerical question ("12,5" and "45 %" are accepted too)
+POST /api/v1/answers/
+{
+  "attempt": 1,
+  "question": 3,
+  "numerical_value": 45
+}
 ```
+
+A question's `numerical_min` and `numerical_max` (null = no limit) say which numbers are possible.
+Any other number gives 400 with the reason in `numerical_value`; one saved before the limits
+existed scores 0.
 
 ### 4. Complete and Get Results
 ```bash

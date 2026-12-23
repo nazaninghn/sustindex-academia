@@ -44,6 +44,9 @@ export interface Question {
   /** false: the question has to be answered, N/A is not offered */
   allow_not_applicable?: boolean;
   numerical_thresholds?: NumericalThreshold[] | null;
+  /** Numbers outside these limits are refused; null = no limit */
+  numerical_min?: string | null;
+  numerical_max?: string | null;
   conditional_on_question?: number | null;
   conditional_on_min_score?: number;
   conditional_on_min_value?: string | null;

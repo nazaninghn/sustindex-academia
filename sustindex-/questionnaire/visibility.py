@@ -89,7 +89,7 @@ def _applies(question, answer):
     if answer is None or answer.not_applicable:
         return False
     if min_value is not None:
-        return answer.numerical_value is not None and answer.numerical_value >= min_value
+        return answer.valid_number is not None and answer.valid_number >= min_value
     if answer.question.question_type == 'numerical':
         score = answer.get_total_score()
     else:

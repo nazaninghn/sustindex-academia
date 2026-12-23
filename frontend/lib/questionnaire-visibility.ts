@@ -5,6 +5,8 @@
  * Covered by tests/questionnaire-visibility.test.mjs.
  */
 
+import { withinLimits, type NumberLimits } from './questionnaire-answers.ts';
+
 export interface ScoreBand {
   min?: number | null;
   max?: number | null;
@@ -13,7 +15,7 @@ export interface ScoreBand {
   score?: number;
 }
 
-export interface FlowQuestion {
+export interface FlowQuestion extends NumberLimits {
   id: number;
   question_type?: string;
   criterion_code?: string;
@@ -58,7 +60,8 @@ function applies(q: FlowQuestion, parent: FlowQuestion, given: GivenAnswers): bo
   const minValue = q.conditional_on_min_value ?? null;
   if (minValue === null && minScore === 0) return true;
   if (given.na[parent.id]) return false;
-  const value = given.numbers[parent.id] ?? null;
+  const typed = given.numbers[parent.id] ?? null;
+  const value = typed !== null && withinLimits(typed, parent) ? typed : null;
   if (minValue !== null) return value !== null && value >= Number(minValue);
   if (parent.question_type === 'numerical') return bandScore(parent.numerical_thresholds, value) >= minScore;
   const selected = given.choices[parent.id] ?? [];

@@ -340,6 +340,35 @@ def follow_up_condition(sq, parent_sq):
     return rule
 
 
+# Numbers a respondent can really enter; anything else is refused as a typing
+# mistake (the bands alone give -5 data breaches or a share of 500% the top score).
+# The document prints no limits, so they follow from what is asked: a share is
+# 0–100, everything else is counted or measured and starts at 0, and a change
+# against a base year can be negative but not better than 100%.
+SHARE_RE = re.compile(r'yüzde|%|oranı|payı', re.I)
+CHANGE_RE = re.compile(r'azalma yüzdesi|iyileşme yüzdesi|ne kadar iyileşti|yüzde kaçı azaltıldı')
+NUMBER_LIMITS = {   # (criterion, text it contains): (min, max)
+    ('S1', 'Oranı (LTIR)'): (0, None),             # accidents per 200,000 hours
+    ('S1', 'Oranı (TRIR)'): (0, None),
+    ('S4', 'devir oranı'): (0, None),              # turnover can pass 100% in a year
+    ('S6', 'medyan çalışan ücreti'): (0, None),    # "20 katı": a multiple, not a share
+    ('FIN-11', 'medyan çalışan ücreti'): (0, None),
+    ('S5', 'ücret boşluğu'): (-100, 100),          # negative when women earn more
+    ('E8', 'yüzde puanı'): (-100, 100),            # change in percentage points
+    ('E2', 'Kapsam 3 kategori'): (0, 15),          # the GHG Protocol has 15 categories
+}
+
+
+def number_limits(code, text):
+    """(min, max) of the numbers that are possible for a numerical question; None = no limit."""
+    for (c, part), limits in NUMBER_LIMITS.items():
+        if c == code and part in text:
+            return limits
+    if CHANGE_RE.search(text):
+        return None, 100
+    return 0, (100 if SHARE_RE.search(text) else None)
+
+
 # Beside each gate: "Hayır → Hayır → G1 tüm layer'lar 0 puan, G2'ye geç"
 GATE_NO_RE = re.compile(r"^Hayır → (?:Hayır → )?(?P<codes>[A-Z]+\d+(?: ve [A-Z]+\d+)*) "
                         r"(?:(?P<zero>tüm layer'lar 0 puan)|(?P<skip>N/A, 0 puan)|(?P<full>tam puan \(\d+ pt\) verilir))")
@@ -681,6 +710,22 @@ def main():
         if changed:
             report['Follow-up conditions'].append(f'- **{f["criterion_code"]} {slot}** (q{pk}): {sq["condition"]}')
 
+    # ── numbers that are possible at all ──
+    for obj in [*questions.values(), *new_objects]:
+        if obj['model'] != 'questionnaire.question':
+            continue
+        f = obj['fields']
+        numerical = f['question_type'] == 'numerical'
+        limits = number_limits(f['criterion_code'], f['text_tr']) if numerical else (None, None)
+        # Written only when used; absent = no limit.
+        wanted = {key: f'{value:.2f}' for key, value in zip(('numerical_min', 'numerical_max'), limits)
+                  if value is not None}
+        before = {key: f.pop(key) for key in ('numerical_min', 'numerical_max') if key in f}
+        f.update(wanted)
+        if wanted != before:
+            low, high = ('no limit' if value is None else value for value in limits)
+            report['Number limits'].append(f'- **{f["criterion_code"]}** (q{obj["pk"]}): {low} … {high} — "{f["text_tr"]}"')
+
     # ── what "Hayır" at a gate means for the points of its criterion ──
     for pk, qo in questions.items():
         f = qo['fields']
@@ -761,7 +806,7 @@ def write_report(report, original, data):
     (c0, a0), (c1, a1) = counts(original), counts(data)
     order = ['Question text', 'Answer options', 'Answer options added', 'Answer options removed', 'Scores',
              'Question type', 'Multi-select flag', 'Numerical thresholds', 'Numerical thresholds (bounds added)',
-             'Selection count bands', 'Follow-up conditions', 'Effect of "Hayır" at a gate', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
+             'Number limits', 'Selection count bands', 'Follow-up conditions', 'Effect of "Hayır" at a gate', 'Question order', 'Questions added', 'Deactivated (not in the master bank)',
              'Document bonus', 'Unused bonus_points cleared',
              'In the master bank but not in the fixture']
     lines = [
@@ -799,6 +844,9 @@ def write_report(report, original, data):
         '  options, not by adding up option scores: G2 I ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0") and',
         '  the follow-up of G4 ("3+ paydaş grubu dahil edilmişse +1 puan bonus").',
         '  The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.',
+        '- **Number limits** are not printed in the source. They follow from what is asked: a share',
+        '  is 0–100, a count or a measurement starts at 0, a change against a base year is at most',
+        '  100 and may be negative. Exceptions are listed in `NUMBER_LIMITS` in the script.',
         '- **Follow-up conditions** come from the line above each follow-up: a number ("≥60%",',
         '  "LTIR > 0") is compared with the number entered, "A veya B" opens it for those two',
         '  options only and "Her durumda" always asks it. Four conditions cannot be told from',

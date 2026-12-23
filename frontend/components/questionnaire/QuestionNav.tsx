@@ -5,7 +5,7 @@
 
 import { Icon } from '@/components/shared';
 import { Ic } from '@/components/dashboard/icons';
-import { griPhaseOf, normaliseNumberInput } from '@/lib/questionnaire-answers';
+import { griPhaseOf, acceptedNumber } from '@/lib/questionnaire-answers';
 import type { Question } from './types';
 import './questionnaire.css';
 
@@ -82,7 +82,7 @@ export function QuestionNav({
             const dotPhaseNum  = griPhaseOf(qItem)?.num ?? 1;
             const isLocked     = dotPhaseNum > unlockedUpToPhase;
             const isAnswered   = naAnswers[qItem.id] || (answers[qItem.id] ?? []).length > 0 || (textAnswers[qItem.id] ?? '').trim().length > 0
-              || normaliseNumberInput(numericalAnswers[qItem.id]) !== null;
+              || acceptedNumber(numericalAnswers[qItem.id], qItem) !== null;
             const isBookmarked = bookmarks[qItem.id] ?? false;
             const isCurrent    = i === currentIdx;
             return (

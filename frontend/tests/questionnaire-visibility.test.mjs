@@ -21,6 +21,15 @@ test('bandScore takes the first band a number falls in', () => {
   assert.equal(bandScore(null, 3), 0);
 });
 
+test('a number that is not possible opens no follow-up', () => {
+  const parent = q(1, { question_type: 'numerical', choices: [], numerical_thresholds: BANDS, numerical_min: '0.00', numerical_max: '100.00' });
+  for (const followed of [followUp(2, 1), followUp(2, 1, { conditional_on_min_value: '90.00' })]) {
+    const qs = [parent, followed];
+    assert.equal(isQuestionVisible(followed, given({ numbers: { 1: 900 } }), qs), false);
+    assert.equal(isQuestionVisible(followed, given({ numbers: { 1: 95 } }), qs), true);
+  }
+});
+
 test('a follow-up of a number question appears once the number scores', () => {
   const qs = [q(1, { question_type: 'numerical', choices: [], numerical_thresholds: BANDS }), followUp(2, 1), q(3)];
   const shown = (o) => isQuestionVisible(qs[1], given(o), qs);
