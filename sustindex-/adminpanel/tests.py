@@ -92,6 +92,17 @@ class OverviewTests(AdminApiTestCase):
 
 
 class UserTests(AdminApiTestCase):
+    def test_search_knows_turkish_letters_and_full_names(self):
+        ayse = User.objects.create_user('u7', 'u7@example.com', 'x', company_name='İklim ve IŞIK A.Ş.',
+                                        first_name='Ayşe', last_name='YILDIRIM')
+        client = self.client_for(self.staff)
+        for query in ('iklim', 'İKLİM', 'ışık', 'isik', 'yıldırım', 'ayse yildirim', 'Ayşe YILDIRIM', 'U7@EX'):
+            rows = client.get(BASE + 'users/', {'search': query}).data['results']
+            self.assertEqual([r['id'] for r in rows], [ayse.pk], query)
+        self.assertEqual(client.get(BASE + 'users/', {'search': 'yok'}).data['count'], 0)
+        export = client.get(BASE + 'users/export/', {'search': 'iklim'}).content.decode('utf-8-sig')
+        self.assertEqual(len(export.strip().splitlines()), 2)
+
     def test_list_search_and_annotations(self):
         client = self.client_for(self.staff)
         data = client.get(BASE + 'users/?search=acme').data
@@ -153,6 +164,16 @@ class UserTests(AdminApiTestCase):
 
 
 class AssessmentTests(AdminApiTestCase):
+    def test_search_finds_what_the_rows_show(self):
+        user = User.objects.create_user('u8', 'u8@example.com', 'x', company_name='Çınar', first_name='İpek',
+                                        last_name='Işık')
+        survey = Survey.objects.create(name='Bolum 2: Cevre Performansi', name_tr='Enerji İzleme')
+        attempt = QuestionnaireAttempt.objects.create(user=user, survey=survey, cycle_name='İLK Dönem')
+        client = self.client_for(self.staff)
+        for query in ('cinar', 'ipek ışık', 'Çevre', 'bölüm 2', 'izleme', 'ilk dönem', 'u8'):
+            rows = client.get(BASE + 'assessments/', {'search': query}).data['results']
+            self.assertEqual([r['id'] for r in rows], [attempt.pk], query)
+
     def test_filters(self):
         client = self.client_for(self.staff)
         self.assertEqual(client.get(BASE + 'assessments/').data['count'], 2)

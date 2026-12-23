@@ -12,8 +12,8 @@ import datetime
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Avg, Count, F, Max, OuterRef, Q, Subquery
-from django.db.models.functions import TruncDate
+from django.db.models import Avg, Count, F, Max, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Concat, TruncDate
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -27,6 +27,7 @@ from elearning.models import Course, Lesson, LessonProgress
 from questionnaire.models import (
     ActionTask, Answer, Category, Question, QuestionnaireAttempt, Survey, UserDocument,
 )
+from sustindex.text_search import match_text
 
 User = get_user_model()
 
@@ -330,15 +331,17 @@ USER_ORDERINGS = {
 }
 
 
+def _matching_users(search):
+    return User.objects.alias(full_name=Concat('first_name', Value(' '), 'last_name')).filter(
+        match_text(search, 'username', 'email', 'company_name', 'full_name'))
+
+
 def _user_queryset(request):
     qs = _annotated_users()
     p = request.query_params
     search = (p.get('search') or '').strip()
     if search:
-        qs = qs.filter(
-            Q(username__icontains=search) | Q(email__icontains=search) | Q(company_name__icontains=search)
-            | Q(first_name__icontains=search) | Q(last_name__icontains=search)
-        )
+        qs = qs.filter(pk__in=_matching_users(search))
     if p.get('membership') in MEMBERSHIP_TYPES:
         qs = qs.filter(membership_type=p['membership'])
     state = p.get('status')
@@ -518,11 +521,8 @@ def _attempt_queryset(request):
         qs = qs.filter(selected_sector=p['sector'])
     search = (p.get('search') or '').strip()
     if search:
-        qs = qs.filter(
-            Q(user__username__icontains=search) | Q(user__email__icontains=search)
-            | Q(user__company_name__icontains=search) | Q(survey__name__icontains=search)
-            | Q(cycle_name__icontains=search)
-        )
+        surveys = Survey.objects.filter(match_text(search, 'name', 'name_tr', 'name_en'))
+        qs = qs.filter(Q(user__in=_matching_users(search)) | Q(survey__in=surveys) | match_text(search, 'cycle_name'))
     ordering = p.get('ordering') or '-started'
     desc = ordering.startswith('-')
     field = ATTEMPT_ORDERINGS.get(ordering.lstrip('-'), 'started_at')

@@ -4,7 +4,7 @@ try:
 except ImportError:
     DAL_AVAILABLE = False
     
-from django.db.models import Q
+from sustindex.text_search import match_text
 from .models import Category
 
 
@@ -19,10 +19,7 @@ if DAL_AVAILABLE:
             qs = Category.objects.all()
             
             if self.q:
-                qs = qs.filter(
-                    Q(name__icontains=self.q) |
-                    Q(description__icontains=self.q)
-                )
+                qs = qs.filter(match_text(self.q, 'name', 'description'))
             
             qs = qs.order_by('order', 'name')
             

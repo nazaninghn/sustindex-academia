@@ -22,6 +22,7 @@ from import_export.admin import ImportExportModelAdmin
 DROPDOWN_FILTER_AVAILABLE = False
 RelatedDropdownFilter = None
 
+from sustindex.text_search import text_fields
 from .models import Survey, SurveySession, Category, Question, Choice, QuestionnaireAttempt, Answer, UserDocument
 from .phases import SHIPPED_SURVEY_PKS, is_custom_survey
 from .services import recalc_attempt_score, attempt_stats, get_category_performance
@@ -89,7 +90,7 @@ class CategoryInline(admin.TabularInline):
 class SurveyAdmin(ImportExportModelAdmin):
     list_display = ['id', 'name', 'is_active', 'questions_count', 'sessions_count', 'attempts_count', 'created_at']
     list_filter = ['is_active', 'created_at']
-    search_fields = ['name', 'description']
+    search_fields = text_fields('name', 'description')
     list_editable = ['is_active']
     date_hierarchy = 'created_at'
     list_per_page = 50
@@ -254,7 +255,7 @@ class SurveyAdmin(ImportExportModelAdmin):
 class SurveySessionAdmin(ImportExportModelAdmin):
     list_display = ['id', 'survey', 'name', 'start_date', 'end_date', 'status_badge', 'attempts_count', 'is_active']
     list_filter = ['survey' if not DROPDOWN_FILTER_AVAILABLE else ('survey', RelatedDropdownFilter), 'is_active', 'start_date', 'end_date']
-    search_fields = ['name', 'description', 'survey__name']
+    search_fields = text_fields('name', 'description', 'survey__name')
     date_hierarchy = 'start_date'
     list_per_page = 50
     
@@ -378,7 +379,7 @@ class CategoryAdmin(ImportExportModelAdmin):
     list_display = ['id', 'name', 'survey', 'order', 'max_score', 'question_count', 'score_weights']
     list_editable = ['order']
     list_filter = ['survey']
-    search_fields = ['name', 'description']
+    search_fields = text_fields('name', 'description')
     ordering = ['survey', 'order', 'name']
     list_per_page = 50
     
@@ -431,7 +432,7 @@ class QuestionAdmin(ImportExportModelAdmin):
     list_display = ['id', 'survey', 'category', 'order', 'question_type', 'sector', 'text_preview', 'allow_multiple', 'choice_count', 'is_active', 'created_at']
     list_filter = ['survey' if not DROPDOWN_FILTER_AVAILABLE else ('survey', RelatedDropdownFilter), 'category' if not DROPDOWN_FILTER_AVAILABLE else ('category', RelatedDropdownFilter), 'sector', 'is_active', 'allow_multiple', 'question_type', 'created_at']
     list_editable = ['order', 'sector', 'is_active', 'allow_multiple', 'question_type']
-    search_fields = ['text']
+    search_fields = text_fields('text')
     ordering = ['survey', 'category', 'order']
     inlines = [ChoiceInline]
     list_per_page = 50
@@ -519,7 +520,7 @@ class ChoiceAdmin(ImportExportModelAdmin):
     list_display = ['id', 'question', 'text_preview', 'score', 'order']
     list_filter = ['question__category']
     list_editable = ['score', 'order']
-    search_fields = ['text', 'question__text']
+    search_fields = text_fields('text', 'question__text')
     ordering = ['question', 'order']
     list_per_page = 50
     
@@ -537,7 +538,7 @@ class QuestionnaireAttemptAdmin(ImportExportModelAdmin):
         'progress_bar', 'grade_display', 'total_score'
     ]
     list_filter = ['survey' if not DROPDOWN_FILTER_AVAILABLE else ('survey', RelatedDropdownFilter), 'session' if not DROPDOWN_FILTER_AVAILABLE else ('session', RelatedDropdownFilter), 'is_completed', 'overall_grade', 'started_at']
-    search_fields = ['user__username', 'user__email', 'user__company_name']
+    search_fields = text_fields('user__username', 'user__email', 'user__company_name')
     readonly_fields = [
         'started_at', 'total_score', 'environmental_score', 
         'social_score', 'governance_score', 'overall_grade',
@@ -759,7 +760,7 @@ class AnswerAdmin(ImportExportModelAdmin):
     # without list_select_related that's two extra SELECTs per row in the changelist.
     list_select_related = ['attempt__user', 'question']
     list_filter = ['answered_at']
-    search_fields = ['attempt__user__username', 'question__text']
+    search_fields = text_fields('attempt__user__username', 'question__text')
     # Fix L-03: lock question + choice in the detail view as well — they should
     # never be reassigned after creation.
     readonly_fields = ['question', 'choice', 'answered_at', 'selected_choices_display', 'is_cannot_display']
@@ -806,7 +807,7 @@ class AnswerAdmin(ImportExportModelAdmin):
 class UserDocumentAdmin(ImportExportModelAdmin):
     list_display = ['id', 'answer', 'title', 'file_link', 'uploaded_at', 'get_file_size_display']
     list_filter = ['uploaded_at']
-    search_fields = ['title', 'answer__attempt__user__username']
+    search_fields = text_fields('title', 'answer__attempt__user__username')
     readonly_fields = ['uploaded_at', 'file_size']
     date_hierarchy = 'uploaded_at'
     list_per_page = 50
