@@ -8,7 +8,7 @@
  *                        · a NEW tab asks the open tabs for the session instead of forcing a second login.
  *                      Nothing is persisted: when every tab/window is closed the session is gone.
  */
-import { clearTokens, exportSession, getToken, importSession } from '@/lib/token-storage';
+import { clearTokens, exportSession, getToken, importSession } from './token-storage.ts';
 
 const NOTICE_KEY = 'sx_session_notice';     // sessionStorage: shown once on the login page
 const CHANNEL    = 'sustindex-session';
@@ -28,11 +28,15 @@ export function clearPrivateLocalData(): void {
   } catch { /* storage unavailable */ }
 }
 
+// Set when this document is about to be replaced by the login page. The router may show the login form in it first;
+// if that took the message away, the page that follows would have nothing to say.
+let leaving = false;
+
 export function takeSessionNotice(): SessionEndReason | null {
   if (typeof window === 'undefined') return null;
   try {
     const v = sessionStorage.getItem(NOTICE_KEY) as SessionEndReason | null;
-    if (v) sessionStorage.removeItem(NOTICE_KEY);
+    if (v && !leaving) sessionStorage.removeItem(NOTICE_KEY);
     return v === 'expired' || v === 'invalid' || v === 'deleted' ? v : null;
   } catch { return null; }
 }
@@ -47,6 +51,7 @@ export function expireSession(reason: SessionEndReason = 'expired'): void {
   clearTokens();
   clearPrivateLocalData();
   setNotice(reason);
+  leaving = true;
   broadcast({ type: 'logout' });
   window.location.replace('/login');          // replace(): the protected page is not left in the history stack
 }

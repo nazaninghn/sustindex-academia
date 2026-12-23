@@ -275,12 +275,12 @@ export default function ProfilePage() {
               }}>
                 {(user.first_name?.[0] || user.username?.[0] || '?').toUpperCase()}
               </div>
-              <p style={{ fontSize: 13, fontWeight: 500, marginBottom: 2 }}>
+              <p style={{ fontSize: 13, fontWeight: 500, marginBottom: 2, overflowWrap: 'anywhere' }}>
                 {user.first_name && user.last_name
                   ? `${user.first_name} ${user.last_name}`
                   : user.username}
               </p>
-              <p style={{ fontSize: 11, color: 'var(--ink-4)', marginBottom: 10 }}>{user.email}</p>
+              <p style={{ fontSize: 11, color: 'var(--ink-4)', marginBottom: 10, overflowWrap: 'anywhere' }}>{user.email}</p>
               <span style={{
                 display: 'inline-block',
                 fontFamily: "'IBM Plex Mono', monospace",
@@ -328,7 +328,7 @@ export default function ProfilePage() {
                       border: '1px solid var(--line)',
                       fontSize: 13.5,
                       color: 'var(--ink-3)',
-                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontFamily: "'IBM Plex Mono', monospace", overflowWrap: 'anywhere',
                     }}>
                       {user.username}
                       <span style={{ fontSize: 10, marginLeft: 8, color: 'var(--ink-4)' }}>

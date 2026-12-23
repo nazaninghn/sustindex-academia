@@ -38,7 +38,7 @@ SUSIDEX/
 - **URL**: https://sustindex.onrender.com
 
 ### Frontend (Next.js)
-- **Framework**: Next.js 14 with App Router
+- **Framework**: Next.js 16 with App Router
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Animations**: Framer Motion
@@ -159,7 +159,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 - whitenoise==6.6.0
 
 ### Frontend (package.json)
-- next: 14.1.0
+- next: 16
 - react: 18.2.0
 - typescript: 5
 - tailwindcss: 3.3.0

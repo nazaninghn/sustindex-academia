@@ -22,7 +22,7 @@ export function useReducedMotion(): boolean {
 }
 
 /** [ref, shown]: `shown` turns true once the element is on screen (immediately under reduced motion). */
-export function useInView<T extends Element>(threshold = 0.18): [RefObject<T>, boolean] {
+export function useInView<T extends Element>(threshold = 0.18): [RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   const reduced = useReducedMotion();
   const [seen, setSeen] = useState(false);

@@ -15,7 +15,7 @@ A comprehensive web-based platform for evaluating and tracking organizational su
 - **Recommendations**: AI-powered suggestions based on assessment scores
 
 ### Technical Features
-- **Modern Stack**: Django REST Framework + Next.js 14
+- **Modern Stack**: Django REST Framework + Next.js 16
 - **Responsive Design**: Mobile-first approach with Tailwind CSS
 - **JWT Authentication**: Secure token-based authentication with auto-refresh
 - **RESTful API**: Complete API documentation with Swagger/OpenAPI
@@ -43,7 +43,7 @@ sustindex/
 
 ### Prerequisites
 - Python 3.12.0
-- Node.js 18+ and npm
+- Node.js 20.9+ and npm
 - Git
 
 ### Backend Setup (Django)
@@ -112,8 +112,8 @@ Once the backend is running, access the API documentation at:
 - CORS Headers
 
 ### Frontend
-- Next.js 14 (App Router)
-- React 18
+- Next.js 16 (App Router)
+- React 19
 - TypeScript
 - Tailwind CSS
 - Axios for API calls

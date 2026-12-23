@@ -104,7 +104,7 @@
 .ac-kpi-ic.is-live { color: var(--ac-warn); background: var(--ac-warn-wash); }
 .ac-kpi-val { font: 600 30px/1 var(--ac-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .ac-kpi-val small { margin-left: 2px; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
-.ac-kpi-note { margin-top: auto; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+.ac-kpi-note { margin-top: auto; font-size: 12px; line-height: 1.4; color: var(--ink-3); overflow-wrap: anywhere; }
 .ac-split { display: flex; gap: 2px; height: 6px; border-radius: 999px; overflow: hidden; background: var(--cream-deep); }
 .ac-split i { display: block; height: 100%; flex-basis: 0; }
 .ac-split .s-done { background: var(--olive-deep); }
@@ -117,7 +117,7 @@
 /* ── GRI journey: one connected five-step process ────────── */
 .ac-journey { margin-bottom: var(--ac-gap); padding: 18px var(--ac-pad) 18px; }
 .ac-journey-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 16px; }
-.ac-journey-count { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.ac-journey-count { min-width: 0; font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
 .ac-journey-count b { color: var(--ink); }
 .ac-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; list-style: none; }
 .ac-step { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 14px 12px 14px; border: 1px solid transparent; border-radius: 10px; transition: background .15s, border-color .15s; }
@@ -299,8 +299,8 @@
   .ac-main .ac-title { font-size: 22px !important; }
   .ac-top { margin-bottom: 16px; }
   .ac-top-side { display: grid; grid-template-columns: 1fr 1fr; }
-  .ac-cycle { grid-column: 1 / -1; }
-  .ac-cycle select { flex: 1; max-width: none; }
+  .ac-cycle { grid-column: 1 / -1; min-width: 0; }
+  .ac-cycle select { flex: 1; min-width: 0; max-width: none; }   /* the longest cycle name must not set the width */
   .ac-top-side .ac-btn { padding: 0 10px; }
   .ac-kpi { min-height: 108px; padding: 14px; }
   .ac-kpi-val { font-size: 26px; }

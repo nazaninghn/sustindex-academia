@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
 import { categoryAvailable, isInProgress } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
+import { matchesSearch } from '@/lib/text-search';
 import { gradeColor, textColor } from '@/lib/utils';
 import AppNav from '@/components/AppNav';
 import ConfirmDelete from '@/components/ConfirmDelete';
@@ -134,18 +135,14 @@ export default function HistoryPage() {
   // All unique, non-empty cycle names — sorted alphabetically for the search dropdown
   const cycleNames  = Array.from(new Set(
     attempts.map((a) => a.cycle_name || '').filter(Boolean)
-  )).sort();
+  )).sort((a, b) => a.localeCompare(b, lang));
 
   const visible = attempts.filter((a) => {
     if (filter === 'completed')   { if (!a.is_completed)  return false; }
     if (filter === 'in-progress') { if (!isInProgress(a)) return false; }
     if (surveyFilter !== 'all' && a.survey_name !== surveyFilter) return false;
     // Cycle name search: substring match, case-insensitive
-    if (cycleSearch.trim()) {
-      const hay    = (a.cycle_name || '').toLowerCase();
-      const needle = cycleSearch.trim().toLowerCase();
-      if (!hay.includes(needle)) return false;
-    }
+    if (!matchesSearch(cycleSearch, [a.cycle_name])) return false;
     if (dateFrom) {
       const from = new Date(dateFrom).setHours(0, 0, 0, 0);
       const date = new Date(a.started_at).setHours(0, 0, 0, 0);
@@ -471,7 +468,7 @@ export default function HistoryPage() {
                   <div style={{
                     padding: '8px 0', marginBottom: 12,
                     borderBottom: '1px solid var(--line)',
-                    display: 'flex', alignItems: 'center', gap: 12,
+                    display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px',
                   }}>
                     <span style={{
                       fontFamily: "'IBM Plex Mono', monospace", fontSize: 9,
@@ -479,7 +476,7 @@ export default function HistoryPage() {
                     }}>
                       {lang === 'tr' ? 'DÖNGÜ' : 'CYCLE'}
                     </span>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', minWidth: 0, overflowWrap: 'anywhere' }}>
                       {group.name || (lang === 'tr' ? 'Etiketlenmemiş' : 'Unlabeled')}
                     </span>
                     <span style={{ fontSize: 11, color: 'var(--ink-4)' }}>
@@ -499,14 +496,14 @@ export default function HistoryPage() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24 }}>
 
                           {/* Left: info */}
-                          <div style={{ flex: 1 }}>
+                          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                              <div>
+                              <div style={{ minWidth: 0 }}>
                                 {attempt.cycle_name && (
                                   <div style={{
                                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 9,
                                     color: 'var(--olive-deep)', letterSpacing: '0.12em',
-                                    textTransform: 'uppercase', marginBottom: 3,
+                                    textTransform: 'uppercase', marginBottom: 3, overflowWrap: 'anywhere',
                                   }}>
                                     {attempt.cycle_name}
                                   </div>

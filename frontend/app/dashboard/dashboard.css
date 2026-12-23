@@ -123,7 +123,7 @@
 .da-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; list-style: none; font-size: 12px; color: var(--ink-3); }
 .da-meta li { display: inline-flex; align-items: center; gap: 6px; }
 .da-meta svg { color: var(--ink-4); }
-.da-top-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.da-top-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .da-cycle { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 34px 0 12px; font-size: 13px; color: var(--ink-3); background: var(--paper); border: 1px solid var(--line); border-radius: var(--da-r-sm); box-shadow: var(--da-shadow); transition: border-color .15s; }
 .da-cycle:hover, .da-cycle:focus-within { border-color: var(--olive-deep); }
 .da-cycle > svg:first-child { color: var(--olive-deep); }
@@ -132,7 +132,7 @@
 .da-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .da-cycle-note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -4px 0 16px; padding: 10px 14px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); background: var(--cream-deep); border: 1px solid var(--line); border-radius: var(--da-r-sm); }
 .da-cycle-note > svg { color: var(--ink-3); flex-shrink: 0; }
-.da-cycle-note > span { flex: 1 1 320px; }
+.da-cycle-note > span { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
 
 /* ── KPI row ─────────────────────────────────────────────── */
 .da-kpis { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: var(--da-gap); }
@@ -517,9 +517,9 @@ a.da-course:hover { border-color: var(--olive-deep); box-shadow: 0 4px 14px rgba
   .da-main .da-title { font-size: 22px !important; }
   .da-top { margin-bottom: 16px; gap: 14px; }
   .da-top-side { flex-direction: column; }
-  .da-cycle { width: 100%; }
-  .da-cycle select { flex: 1; max-width: none; }
-  .da-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .da-cycle { width: 100%; min-width: 0; }
+  .da-cycle select { flex: 1; min-width: 0; max-width: none; }   /* the longest cycle name must not set the width */
+  .da-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .da-actions > .da-btn-primary:last-child:nth-child(3) { grid-column: 1 / -1; grid-row: 1; height: 42px; }
   .da-head { padding-top: 16px; }
 

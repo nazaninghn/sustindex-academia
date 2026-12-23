@@ -4,10 +4,10 @@ import { AuthProvider } from '@/lib/auth';
 import { LangProvider } from '@/lib/i18n';
 import AuthGate from '@/components/AuthGate';
 import PageTitle from '@/components/PageTitle';
-import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/page-titles';
+import { SITE_DESCRIPTION } from '@/lib/page-titles';
 
+/* The title comes from components/PageTitle.tsx */
 export const metadata: Metadata = {
-  title: SITE_TITLE.en,
   description: SITE_DESCRIPTION,
 };
 
