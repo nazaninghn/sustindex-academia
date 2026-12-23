@@ -51,7 +51,7 @@ Authorization: Bearer your_access_token
 - `POST /api/v1/users/register/` - Register new user
 - `GET /api/v1/users/{id}/` - Get user details
 - `PUT /api/v1/users/{id}/` - Update user
-- `DELETE /api/v1/users/{id}/` - Delete user
+- `POST /api/v1/users/delete_me/` - Delete your own account and everything in it, for good. Body: `{"password": "..."}`, or `{"username": "..."}` for an account that has no password (Google sign-in only; `has_password` in `users/me/` tells). Staff accounts are deleted in the admin panel; `DELETE /api/v1/users/{id}/` is refused for everyone
 
 ### Company Profiles
 - `GET /api/v1/company-profiles/` - List company profiles

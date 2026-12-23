@@ -21,6 +21,8 @@ export interface User {
   membership_type: string;
   /** Present on /users/me/ only. UI hint for the admin console link — the API enforces access. */
   is_staff?:       boolean;
+  /** Present on /users/me/ only. False for someone who signs in only with Google. */
+  has_password?:   boolean;
 }
 
 export interface RegisterPayload {
