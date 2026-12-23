@@ -763,6 +763,17 @@ button, input, select, textarea { font: inherit; }
   .doc-actions { flex-basis: 100%; flex-wrap: wrap; }   /* under the name, which they left no room for */
 }
 
+/* ── Tasks (app/action-plan) ───────────────────────────────────── */
+.task-head    { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.task-text    { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.task-actions { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+@media (max-width: 640px) {
+  /* Under the text, which they left a column of a few words for; and tall enough for a finger. */
+  .task-text, .task-actions { flex-basis: 100%; }
+  .task-actions > *      { min-height: 38px; min-width: 42px; }
+  .task-actions > select { flex: 1; }
+}
+
 /* ── Question before deleting (components/ConfirmDelete.tsx) ────── */
 .cd { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 20px 48px rgba(30, 58, 49, .2); }
 .cd::backdrop { background: rgba(30, 58, 49, .45); }
