@@ -80,3 +80,11 @@ test('every page has its own name in the browser tab, in both languages', () => 
 test('the browser tab has an icon', () => {
   for (const file of ['favicon.ico', 'icon.png', 'apple-icon.png']) assert.ok(existsSync(join(root, 'app', file)), file);
 });
+
+// With Next.js 16 a title in the metadata was put back over the name of the page after every full load.
+test('only components/PageTitle.tsx sets a title', () => {
+  const files = readdirSync(new URL('../app/', import.meta.url), { recursive: true }).filter((f) => /(layout|page)\.tsx$/.test(f));
+  assert.ok(files.length > 20);
+  for (const f of files) assert.doesNotMatch(read('app/' + f), /export const metadata[^;]*\btitle:|<title>|document\.title/, f);
+  assert.match(read('components/PageTitle.tsx'), /<title>\{pageTitle\(path, lang\)\}<\/title>/);
+});

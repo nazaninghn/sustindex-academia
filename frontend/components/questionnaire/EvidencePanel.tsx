@@ -17,7 +17,7 @@ interface Props {
   isNA?: boolean;
   /** Document bonus offered by this question (points 0 = none). */
   documentBonus?: { points: number; label: string } | null;
-  fileInputRef: RefObject<HTMLInputElement>;
+  fileInputRef: RefObject<HTMLInputElement | null>;
   onNoteChange: (val: string) => void;
   onAddFiles: (files: FileList | null) => void;
   onRemoveFile: (idx: number) => void;

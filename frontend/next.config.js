@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // `next dev` only: open the site as 127.0.0.1 too, and do not write an AGENTS.md into the project.
+  allowedDevOrigins: ['127.0.0.1'],
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   env: {
     // Fix C-1: must be the bare origin — no /api/v1 suffix.
     // api.ts builds every path as `${API_URL}/api/v1/...`, so adding /api/v1 here
@@ -8,13 +12,14 @@ const nextConfig = {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
   },
   images: {
-    // Allow local /assets/ images (served from public/)
-    unoptimized: false,
-    remotePatterns: [
-      // Landing page photography (Mission collage + How We Help carousel) —
-      // all free-license Unsplash photos, verified individually.
-      { protocol: 'https', hostname: 'images.unsplash.com' },
+    // Every picture comes from public/, so no other host is allowed here: the optimizer must not work on foreign files.
+    // An address with a query string must be listed with it; change it here together with the page.
+    localPatterns: [
+      { pathname: '/assets/**', search: '' },
+      { pathname: '/assets/left2.jpg', search: '?v=20261109-1326' },
     ],
+    // The qualities used by the pages; Next.js answers any other one with 400.
+    qualities: [75, 80, 85],
   },
 }
 

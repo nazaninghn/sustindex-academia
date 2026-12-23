@@ -5,7 +5,7 @@ Modern, beautiful frontend for Sustindex sustainability assessment platform buil
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ installed
+- Node.js 20.9+ installed
 - Backend Django server running on `http://localhost:8000`
 
 ### Installation
@@ -43,7 +43,7 @@ frontend/
 
 ## 🎨 Features
 
-- ⚡ **Next.js 14** with App Router
+- ⚡ **Next.js 16** with App Router
 - 🎭 **Framer Motion** for smooth animations
 - 🎨 **Tailwind CSS** for styling
 - 📱 **Fully Responsive** design
@@ -133,7 +133,7 @@ To complete the frontend:
 
 ## 🛠️ Tech Stack
 
-- **Framework**: Next.js 14
+- **Framework**: Next.js 16
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Animations**: Framer Motion
@@ -144,9 +144,9 @@ To complete the frontend:
 
 ```json
 {
-  "next": "14.1.0",
-  "react": "^18.2.0",
-  "react-dom": "^18.2.0",
+  "next": "^16.5.3",
+  "react": "^19.3.1",
+  "react-dom": "^19.3.1",
   "framer-motion": "^11.0.3",
   "lucide-react": "^0.316.0",
   "axios": "^1.6.5",

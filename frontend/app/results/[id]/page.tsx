@@ -267,7 +267,7 @@ export default function ResultsPage() {
               ? (lang === 'tr' ? 'Değerlendirmelere Dön' : 'Back to Assessments')
               : (lang === 'tr' ? 'Panele Dön' : 'Back to Dashboard')}
           </Link>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div className="rp-actions">
             <Link href="/action-plan" style={{ textDecoration: 'none' }}>
               <button className="btn btn-outline btn-sm">
                 📋 {lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}

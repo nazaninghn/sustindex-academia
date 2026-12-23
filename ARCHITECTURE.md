@@ -4,7 +4,7 @@
 
 SustIndex is a full-stack sustainability assessment platform built with a decoupled architecture:
 - **Backend**: Django REST Framework API
-- **Frontend**: Next.js 14 with App Router
+- **Frontend**: Next.js 16 with App Router
 - **Database**: PostgreSQL (production) / SQLite (development)
 - **Authentication**: JWT with refresh tokens
 
@@ -14,7 +14,7 @@ SustIndex is a full-stack sustainability assessment platform built with a decoup
 ┌─────────────────────────────────────────────────────────────┐
 │                         Client Layer                         │
 │  ┌────────────────────────────────────────────────────────┐ │
-│  │           Next.js 14 Frontend (Port 3000)              │ │
+│  │           Next.js 16 Frontend (Port 3000)              │ │
 │  │  - React Server Components                             │ │
 │  │  - Client Components with hooks                        │ │
 │  │  - Tailwind CSS styling                                │ │
@@ -73,7 +73,7 @@ SustIndex is a full-stack sustainability assessment platform built with a decoup
 - **API Docs**: drf-yasg (Swagger/OpenAPI)
 
 ### Frontend
-- **Framework**: Next.js 14.1.0
+- **Framework**: Next.js 16
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 3.4
 - **HTTP Client**: Axios 1.6

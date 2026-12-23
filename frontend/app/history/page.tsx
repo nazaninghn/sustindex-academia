@@ -496,7 +496,7 @@ export default function HistoryPage() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24 }}>
 
                           {/* Left: info */}
-                          <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
                               <div style={{ minWidth: 0 }}>
                                 {attempt.cycle_name && (
