@@ -210,8 +210,6 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   g_err_link_nopw:     { en: 'This account has no password yet. Use “Forgot your password?” to set one, then link Google.', tr: 'Bu hesabın henüz şifresi yok. “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin, ardından Google’ı bağlayın.' },
   g_err_already:       { en: 'This Google account is already linked to another SustIndex account.', tr: 'Bu Google hesabı zaten başka bir SustIndex hesabına bağlı.' },
   login_secure:   { en: 'Secure',                   tr: 'Güvenli' },
-  login_iso:      { en: 'ISO Aligned',              tr: 'ISO Uyumlu' },
-  login_gdpr:     { en: 'GDPR Compliant',           tr: 'KVKK Uyumlu' },
 
   /* Register */
   reg_top_member: { en: 'Already a member?',       tr: 'Zaten üye misiniz?' },

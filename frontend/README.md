@@ -166,8 +166,7 @@ To complete the frontend:
 - Gold: `#FFD700` (Gold)
 
 ### Typography
-- Font: Inter (Google Fonts)
-- Weights: 300, 400, 500, 600, 700, 800
+- Fonts: IBM Plex Sans, IBM Plex Mono and Roboto, served from `app/fonts` (never from Google Fonts, for visitors' privacy)
 
 ## 📱 Responsive Breakpoints
 
