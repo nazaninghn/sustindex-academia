@@ -219,12 +219,12 @@ export const attemptAPI = {
   },
 
   /**
-   * Consolidated GRI report — returns the latest completed attempt for each
-   * GRI phase (1-4) in a single API call with combined score + grade.
-   * Replaces 4 sequential getAttempt() calls in the combined report page.
+   * Consolidated GRI report of one assessment cycle: the latest completed attempt
+   * of each phase, with the combined score + grade, and the cycles to choose from.
+   * Without a cycle (null) the backend takes the one with the most recent result.
    */
-  getCombinedReport: async () => {
-    const { data } = await api.get('/api/v1/attempts/combined_report/');
+  getCombinedReport: async (cycle: string | null = null) => {
+    const { data } = await api.get('/api/v1/attempts/combined_report/', { params: cycle === null ? {} : { cycle } });
     return data;
   },
 

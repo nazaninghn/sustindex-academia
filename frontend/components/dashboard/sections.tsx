@@ -11,6 +11,7 @@ import {
   PHASES, bandCounts, bandOf, categoriesOf, hasTrend, inActionPlan, rankCategories, strongest, weakest, questionsShown,
 } from '@/lib/dashboard-data';
 import type { Band, DashModel, PhaseState, RankedCategory, ResultPoint } from '@/lib/dashboard-data';
+import { combinedReportHref } from '@/lib/combined-report';
 import { surveyLabel } from '@/lib/survey-names';
 import { levelLabel } from '@/lib/utils';
 import {
@@ -86,7 +87,7 @@ export function nextAction(m: DashModel, lang: string): NextAction {
     return { kind: 'start', href: '/surveys', label: T(lang, `Start ${phaseLabel(next.num, lang)}`, `${phaseLabel(next.num, lang)} aşamasını başlat`), sub: T(lang, `Phase ${next.num} of ${PHASES.length}`, `${PHASES.length} aşamadan ${next.num}.`), phase: next };
   }
   if (m.phasesCompleted === PHASES.length) {
-    return { kind: 'report', href: '/results/combined', label: T(lang, 'Combined report', 'Birleşik rapor'), sub: T(lang, 'All five phases completed', 'Beş aşamanın tümü tamamlandı') };
+    return { kind: 'report', href: combinedReportHref(m.activeCycle), label: T(lang, 'Combined report', 'Birleşik rapor'), sub: T(lang, 'All five phases completed', 'Beş aşamanın tümü tamamlandı') };
   }
   return { kind: 'none', href: '/surveys', label: T(lang, 'Open surveys', 'Anketleri aç'), sub: '' };
 }
@@ -103,7 +104,7 @@ export function KpiRow({ m, lang }: P) {
       <article className="da-card da-kpi da-kpi-hero">
         <div className="da-kpi-top">
           <span className="da-kpi-label">{T(lang, 'Overall sustainability score', 'Genel sürdürülebilirlik skoru')}</span>
-          <Hint text={T(lang, 'Average of the latest completed score of each assessed phase, weighted by its number of questions, as in the combined report. Phases that are not assessed yet are left out, not counted as 0.', 'Değerlendirilen her aşamanın son tamamlanan skorunun, soru sayısına göre ağırlıklı ortalaması; birleşik raporla aynıdır. Henüz değerlendirilmeyen aşamalar 0 sayılmaz, hesaba katılmaz.')} />
+          <Hint text={T(lang, 'Average of the latest completed score of each assessed phase, weighted by its number of questions. The phases can come from different cycles; the combined report covers one cycle. Phases that are not assessed yet are left out, not counted as 0.', 'Değerlendirilen her aşamanın son tamamlanan skorunun, soru sayısına göre ağırlıklı ortalaması. Aşamalar farklı dönemlerden olabilir; birleşik rapor ise tek bir dönemi kapsar. Henüz değerlendirilmeyen aşamalar 0 sayılmaz, hesaba katılmaz.')} />
         </div>
         <div className="da-kpi-hero-body">
           <div className="da-kpi-hero-main">

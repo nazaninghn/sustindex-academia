@@ -20,6 +20,9 @@ export type MergedRecommendation<T> = T & {
   applies_to: { category: string; score_pct?: number }[];
 };
 
+/** Address of the combined report of one assessment cycle ("" is the cycle without a name). */
+export const combinedReportHref = (cycle: string) => `/results/combined?cycle=${encodeURIComponent(cycle)}`;
+
 const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
 const rank = (p: string | undefined) => PRIORITY_ORDER[p?.toLowerCase() ?? 'low'] ?? 2;
 

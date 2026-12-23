@@ -64,7 +64,7 @@ SustIndex is a full-stack sustainability assessment platform built with a decoup
 ## Technology Stack
 
 ### Backend
-- **Framework**: Django 4.2
+- **Framework**: Django 5.2
 - **API**: Django REST Framework 3.14
 - **Authentication**: djangorestframework-simplejwt
 - **Database ORM**: Django ORM

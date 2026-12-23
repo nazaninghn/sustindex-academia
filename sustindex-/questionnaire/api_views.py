@@ -7,7 +7,7 @@ from rest_framework.exceptions import APIException, PermissionDenied, Validation
 from rest_framework.generics import get_object_or_404   # 404 for an id that is not a number, too
 from django.conf import settings as django_settings
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import F, Prefetch
 from django.http import Http404
 from django.utils import timezone
 from filestore.downloads import file_download
@@ -467,11 +467,19 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         """
         Single endpoint for the consolidated GRI report page.
 
-        Returns the latest completed attempt for each assessment phase (1-5:
-        governance, environment, social, economic, sector) in one response.
+        One assessment cycle at a time: results of different cycles are never
+        mixed.  Returns the latest completed attempt of each assessment phase
+        (1-5: governance, environment, social, economic, sector) in the cycle.
+
+        ?cycle=<name> picks the cycle.  Without it, or when the user has no
+        result in that cycle, it is the cycle with the most recent result.
 
         Response:
         {
+          "cycle":            "2026",
+          "cycles": [               // cycles that have a result, most recent first
+            {"name": "2026", "phases_completed": 3}, ...
+          ],
           "phases": [
             {"phase": 1, "label": "Governance & Strategy", "attempt": <serialized | null>},
             ...
@@ -482,15 +490,26 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
           "report_date":      "2026-06-09"
         }
         """
-        # One DB round-trip for all completed attempts (prefetches answers, survey, etc.)
-        all_completed = (
-            self._base_queryset()
+        # Which attempts count, without loading their answers yet.
+        completed = (
+            QuestionnaireAttempt.objects
             .filter(user=request.user, is_completed=True)
-            .order_by('-completed_at')
+            .select_related('survey')
+            .order_by(F('completed_at').desc(nulls_last=True), '-pk')
         )
-        latest = {}
-        for attempt in all_completed:
-            latest.setdefault(phase_of_survey(attempt.survey), attempt)
+        cycles = {}     # cycle name -> {phase number: pk of its latest attempt}
+        for attempt in completed:
+            phase = phase_of_survey(attempt.survey)
+            if phase:
+                cycles.setdefault(attempt.cycle_name, {}).setdefault(phase, attempt.pk)
+
+        cycle = request.query_params.get('cycle')
+        if cycle not in cycles:
+            cycle = next(iter(cycles), '')
+        latest = {
+            phase_of_survey(attempt.survey): attempt
+            for attempt in self._base_queryset().filter(pk__in=cycles.get(cycle, {}).values())
+        }
 
         phases_data = [
             {
@@ -504,7 +523,7 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         ]
 
         # Combined score — weighted average by total_questions (already serialised above).
-        # The dashboard's overall score uses the same rule (frontend/lib/dashboard-data.ts).
+        # The dashboard's overall score has the same weights (frontend/lib/dashboard-data.ts).
         scored_phases = [
             p for p in phases_data
             if p['attempt'] and p['attempt'].get('total_score') is not None
@@ -523,6 +542,8 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
             combined_score = 0
 
         return Response({
+            'cycle':            cycle,
+            'cycles':           [{'name': name, 'phases_completed': len(found)} for name, found in cycles.items()],
             'phases':           phases_data,
             'combined_score':   combined_score,
             'combined_grade':   QuestionnaireAttempt._grade_for_score(combined_score),
