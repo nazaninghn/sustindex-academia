@@ -44,6 +44,10 @@ test('the login page makes no ISO, GDPR or KVKK compliance claim', () => {
   assert.doesNotMatch(read('app/login/page.tsx'), claim);
 });
 
+test('no page promises a score in a number of minutes: the first phase alone has 74 questions', () => {
+  for (const file of sources) assert.doesNotMatch(read(file), /twenty minutes|yirmi dakika|\b\d+ (minutes to|dakikada)/i, file);
+});
+
 test('ISO 26000 is not named as a basis of the site: no question refers to it', () => {
   for (const file of sources) assert.doesNotMatch(read(file), /ISO[ -]?26000/, file);
 });
