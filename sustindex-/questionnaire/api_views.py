@@ -839,7 +839,8 @@ class UserDocumentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = UserDocument.objects.select_related('answer__attempt__user')   # Fix N
+        qs = UserDocument.objects.select_related(   # Fix N
+            'answer__attempt__user', 'answer__attempt__survey', 'answer__question')
         if self.request.user.is_staff:
             return qs
         return qs.filter(answer__attempt__user=self.request.user)

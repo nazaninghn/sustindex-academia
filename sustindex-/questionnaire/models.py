@@ -1,3 +1,5 @@
+from operator import attrgetter
+
 from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -895,8 +897,11 @@ class Answer(models.Model):
         """
         return not self.choice and not list(self.choices.all()) and not self.text_answer
 
-    def get_selected_choices_display(self):
+    def get_selected_choices_display(self, label=attrgetter('text')):
         """Display selected choices or text answer.
+
+        ``label`` turns a choice into its text; the API passes one that uses the
+        language of the request.
 
         M1: evaluate choices once with list() so the prefetch cache is used
         for all subsequent accesses — avoids multiple .exists()/.all() calls.
@@ -907,9 +912,9 @@ class Answer(models.Model):
             if self.choice or selected:
                 # Mixed: show both choices and text
                 if self.question.allow_multiple:
-                    choice_text = ", ".join([c.text for c in selected])
+                    choice_text = ", ".join([label(c) for c in selected])
                 else:
-                    choice_text = self.choice.text if self.choice else ""
+                    choice_text = label(self.choice) if self.choice else ""
                 return f"{choice_text} | {self.text_answer}" if choice_text else self.text_answer
             return self.text_answer
 
@@ -917,8 +922,8 @@ class Answer(models.Model):
             return "No answer provided"
 
         if self.question.allow_multiple:
-            return ", ".join([c.text for c in selected])
-        return self.choice.text if self.choice else "-"
+            return ", ".join([label(c) for c in selected])
+        return label(self.choice) if self.choice else "-"
 
 
 

@@ -83,7 +83,7 @@ export default function DocumentLibraryPage() {
     })();
     return () => { active = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, lang]);   // the question texts come in the UI language
 
   // The deleted row had the focus; an effect, because the open dialog blocks the page behind it.
   useEffect(() => { if (deleted) deletedNote.current?.focus({ preventScroll: true }); }, [deleted]);

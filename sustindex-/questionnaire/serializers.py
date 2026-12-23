@@ -462,11 +462,27 @@ class AttemptBreakdownMixin:
         return cat.get(f'name_{language}') or cat['name']
 
 
-class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
+class RequestLanguageMixin:
+    """Texts of related questions and choices in the language of the request."""
+
+    def _text(self, row):
+        if row is None:
+            return None
+        lang = LocalisedRepresentationMixin._get_lang(self.context.get('request'))
+        return getattr(row, f'text_{lang}', '') or row.text
+
+    def _choice_text(self, choice):
+        """Like ChoiceSerializer: old rows hold both languages in one text ("Evet / Yes")."""
+        lang = LocalisedRepresentationMixin._get_lang(self.context.get('request'))
+        text = self._text(choice)
+        return LocalisedRepresentationMixin._split_bilingual(text, lang) if lang else text
+
+
+class UserDocumentSerializer(RequestLanguageMixin, SurveyNamesMixin, serializers.ModelSerializer):
     file_size_display = serializers.CharField(source='get_file_size_display', read_only=True)
     # Contextual fields for the document library view
     answer_id         = serializers.IntegerField(source='answer.id', read_only=True)
-    question_text     = serializers.CharField(source='answer.question.text', read_only=True)
+    question_text     = serializers.SerializerMethodField()
     criterion_code    = serializers.CharField(source='answer.question.criterion_code', read_only=True)
     attempt_id        = serializers.IntegerField(source='answer.attempt.id', read_only=True)
     # Owner: staff see everyone's documents but can delete only their own
@@ -480,6 +496,9 @@ class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
             'answer_id', 'question_text', 'criterion_code',
             'survey_name', 'survey_name_tr', 'survey_name_en', 'attempt_id', 'user',
         ]
+
+    def get_question_text(self, obj):
+        return self._text(obj.answer.question)
 
     def _survey_of(self, obj):
         try:
@@ -495,10 +514,10 @@ def reject_not_applicable(question, not_applicable):
         )
 
 
-class AnswerSerializer(serializers.ModelSerializer):
-    question_text = serializers.CharField(source='question.text', read_only=True)
+class AnswerSerializer(RequestLanguageMixin, serializers.ModelSerializer):
+    question_text = serializers.SerializerMethodField()
     choice_text = serializers.SerializerMethodField()
-    choices_display = serializers.CharField(source='get_selected_choices_display', read_only=True)
+    choices_display = serializers.SerializerMethodField()
     documents = UserDocumentSerializer(many=True, read_only=True)
     total_score = serializers.IntegerField(source='get_total_score', read_only=True)
     # "📎 Belge (+N pt)" points this answer earns with its attached documents
@@ -511,13 +530,18 @@ class AnswerSerializer(serializers.ModelSerializer):
                   'numerical_value', 'answered_at', 'total_score', 'document_bonus', 'documents']
     
     def validate(self, data):
-        reject_not_applicable(data.get('question') or getattr(self.instance, 'question', None), data.get('not_applicable'))
+        question = data.get('question') or getattr(self.instance, 'question', None)
+        reject_not_applicable(question, data.get('not_applicable'))
         return data
 
+    def get_question_text(self, obj):
+        return self._text(obj.question)
+
     def get_choice_text(self, obj):
-        if obj.choice:
-            return obj.choice.text
-        return None
+        return self._choice_text(obj.choice)
+
+    def get_choices_display(self, obj):
+        return obj.get_selected_choices_display(self._choice_text)
 
 
 class AnswerCreateSerializer(serializers.ModelSerializer):

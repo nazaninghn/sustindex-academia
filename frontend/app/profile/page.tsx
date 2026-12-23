@@ -9,6 +9,7 @@ import { expireSession } from '@/lib/session';
 import AppNav from '@/components/AppNav';
 import ConfirmDelete from '@/components/ConfirmDelete';
 import { useLang } from '@/lib/i18n';
+import { serverMessage } from '@/lib/server-messages';
 import { Icon } from '@/components/shared';
 import { emitDataChange } from '@/lib/events';
 import logger from '@/lib/logger';
@@ -123,9 +124,8 @@ export default function ProfilePage() {
     } catch (err: unknown) {
       // L1: narrow err from unknown before property access.
       const e = err as { response?: { data?: { detail?: string | string[] } } };
-      const detail = e.response?.data?.detail;
       setPwError(
-        (Array.isArray(detail) ? detail.join(' ') : detail) ||
+        serverMessage(e.response?.data?.detail, lang) ||
         (lang === 'tr' ? 'Şifre değiştirilemedi. Mevcut şifrenizi kontrol edin.' : 'Could not change password. Check your current password.')
       );
     } finally {
@@ -178,7 +178,7 @@ export default function ProfilePage() {
         ? Object.values(errData).flat().find((v): v is string => typeof v === 'string')
         : null;
       setSaveError(
-        firstMsg ||
+        serverMessage(firstMsg, lang) ||
         (lang === 'tr'
           ? 'Profil güncellenemedi. Lütfen tekrar deneyin.'
           : 'Failed to update profile. Please try again.')
