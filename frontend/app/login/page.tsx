@@ -5,11 +5,15 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 import { beginOAuthState, consumeOAuthState, clearOAuthState } from '@/lib/oauth-state';
 import { takeSessionNotice } from '@/lib/session';
 import Logo from '@/components/Logo';
+import FormLoading from '@/components/FormLoading';
 import { Icon } from '@/components/shared';
 import { NAME_FIELD } from '@/lib/utils';
+
+const LOGIN_FORM_HEIGHT = 364;   // px, so that the text above does not move when the form appears
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 // Public OAuth client ID (safe in the browser). The client SECRET lives only on the backend.
@@ -212,15 +216,6 @@ export default function LoginPage() {
     }
   };
 
-  // Don't flash the login form while the auth state is still being determined.
-  // All hooks are above this point — safe to early-return here.
-  // Fix R5-L-08: use t() so the loading label is bilingual
-  if (authLoading) return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: 'var(--ink-3)', letterSpacing: '0.1em' }}>{t('t_loading_auth')}</span>
-    </div>
-  );
-
   return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', flexDirection: 'column' }}>
       {/* Top bar */}
@@ -229,8 +224,8 @@ export default function LoginPage() {
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           padding: '14px 32px',
         }}>
-          <Link href="/" style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
-          <Link href="/" style={{ textDecoration: 'none', fontSize: 11.5, color: 'var(--ink-3)' }}>
+          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
+          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none', fontSize: 11.5, color: 'var(--ink-3)' }}>
             ← {t('nav_back_home')}
           </Link>
         </div>
@@ -340,7 +335,7 @@ export default function LoginPage() {
               <span>
                 {lang === 'tr'
                   ? 'Sunucu başlatılıyor, lütfen bekleyin… (ilk bağlantı ~30 sn sürebilir)'
-                  : 'سرور در حال راه‌اندازی است، لطفاً صبر کنید… (اولین اتصال تا ۳۰ ثانیه ممکن است طول بکشد)'}
+                  : 'The server is starting, please wait… (the first connection can take about 30 s)'}
               </span>
             </div>
           )}
@@ -365,6 +360,7 @@ export default function LoginPage() {
             </div>
           )}
 
+          {authLoading ? <FormLoading height={LOGIN_FORM_HEIGHT} /> : (<>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div className="field">
               <label htmlFor="login-username">{t('login_username')}</label>
@@ -435,6 +431,7 @@ export default function LoginPage() {
               {t('login_create')}
             </button>
           </Link>
+          </>)}
           </>)}
         </div>
       </main>

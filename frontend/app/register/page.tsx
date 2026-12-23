@@ -5,10 +5,14 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 import { serverMessage } from '@/lib/server-messages';
 import Logo from '@/components/Logo';
+import FormLoading from '@/components/FormLoading';
 import { Icon } from '@/components/shared';
 import { NAME_FIELD } from '@/lib/utils';
+
+const REGISTER_FORM_HEIGHT = 649;   // px, so that the text above does not move when the form appears
 
 function Field({
   id, label, placeholder, type = 'text', required, value, onChange, autoComplete, exact,
@@ -97,15 +101,6 @@ export default function RegisterPage() {
     }
   };
 
-  // Don't flash the registration form while the auth state is still being determined.
-  // All hooks are above this point — safe to early-return here.
-  // Fix R5-L-08: use t() for bilingual loading label
-  if (authLoading) return (
-    <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: 'var(--ink-3)', letterSpacing: '0.1em' }}>{t('t_loading_auth')}</span>
-    </div>
-  );
-
   const steps = [
     [t('reg_sec_1_t'), 'active'],
     [t('reg_sec_2_t'), ''],
@@ -118,7 +113,7 @@ export default function RegisterPage() {
       {/* Top bar */}
       <header style={{ borderBottom: '1px solid var(--line)' }}>
         <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 32px' }}>
-          <Link href="/" style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
+          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: 'var(--ink-3)' }}>
             {t('reg_top_member')}
             <Link href="/login" style={{ textDecoration: 'none' }}>
@@ -159,6 +154,7 @@ export default function RegisterPage() {
         </aside>
 
         {/* Form */}
+        {authLoading ? <FormLoading height={REGISTER_FORM_HEIGHT} /> : (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           {error && (
             <div style={{
@@ -218,6 +214,7 @@ export default function RegisterPage() {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

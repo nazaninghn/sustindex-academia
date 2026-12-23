@@ -12,7 +12,7 @@ export default function Logo({ size = 18, dark = false }: LogoProps) {
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <Image
         src="/assets/logo-leaf.png"
-        alt="sustindex leaf"
+        alt=""
         width={Math.round(size * 1.4)}
         height={Math.round(size * 1.4)}
         style={{ objectFit: 'contain', display: 'block' }}

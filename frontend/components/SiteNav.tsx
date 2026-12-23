@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 import Logo from './Logo';
 import LangToggle from './LangToggle';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 
 export default function SiteNav() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const path   = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -20,9 +21,9 @@ export default function SiteNav() {
   }, [open]);
 
   const links = [
-    { label: t('nav_platform'),    href: '/' },
-    { label: t('nav_methodology'), href: '/#methodology' },
-    { label: t('nav_about'),       href: '/about' },
+    { label: t('nav_platform'),    href: addressIn(lang, '/') },
+    { label: t('nav_methodology'), href: addressIn(lang, '/#methodology') },
+    { label: t('nav_about'),       href: addressIn(lang, '/about') },
   ];
 
   return (
@@ -31,7 +32,7 @@ export default function SiteNav() {
       <div className="wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 32px', height: 58 }}>
 
         {/* Logo */}
-        <Link href="/" style={{ textDecoration: 'none', flexShrink: 0 }}><Logo size={24} /></Link>
+        <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none', flexShrink: 0 }}><Logo size={24} /></Link>
 
         {/* Desktop nav — hidden on mobile */}
         <nav className="sitenav-links" style={{ display: 'flex', gap: 28, justifyContent: 'center' }}>
@@ -66,7 +67,7 @@ export default function SiteNav() {
           <LangToggle />
           <button
             onClick={() => setOpen(!open)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={t(open ? 'nav_menu_close' : 'nav_menu_open')}
             aria-expanded={open}
             style={{
               background: 'none', border: 'none', cursor: 'pointer',

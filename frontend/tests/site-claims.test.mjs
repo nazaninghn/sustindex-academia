@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pageTitle, SITE_DESCRIPTION, SITE_TITLE } from '../lib/page-titles.ts';
+import { PAGE_DESCRIPTIONS, pageTitle, SITE_DESCRIPTION, SITE_TITLE } from '../lib/page-titles.ts';
+import { plainPath } from '../lib/site-paths.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -58,15 +59,22 @@ test('only GRI and TCFD are named as the basis of the site: SASB and the SDGs ar
 
 test('the description for search engines promises nothing the site does not do', () => {
   // There is no comparison with other companies.
-  for (const text of [SITE_DESCRIPTION, SITE_TITLE.en, SITE_TITLE.tr]) assert.doesNotMatch(text, /benchmark|peer|ISO|SASB|aligned/i);
-  assert.ok(SITE_DESCRIPTION.length > 80 && SITE_DESCRIPTION.length < 260);
+  const descriptions = Object.values(PAGE_DESCRIPTIONS).flatMap(({ en, tr }) => [en, tr]);
+  for (const text of [SITE_TITLE.en, SITE_TITLE.tr, ...descriptions]) {
+    assert.doesNotMatch(text, /benchmark|kıyasla|\bpeer|\bISO\b|SASB|aligned|uyumlu|certif|sertifika/i);
+  }
+  // Each page has its own, and a search result shows it whole.
+  assert.equal(new Set(descriptions).size, 8);
+  for (const text of descriptions) assert.ok(text.length > 80 && text.length <= 165, `${text.length}: ${text}`);
+  assert.equal(SITE_DESCRIPTION, PAGE_DESCRIPTIONS['/'].en);
   assert.match(read('app/layout.tsx'), /description: SITE_DESCRIPTION/);
 });
 
 test('every page has its own name in the browser tab, in both languages', () => {
   const pages = readdirSync(join(root, 'app'), { recursive: true }).map(String)
     .filter((file) => file.endsWith('page.tsx') && file !== 'page.tsx')
-    .map((file) => '/' + file.replaceAll('\\', '/').replace('/page.tsx', '').replace('[id]', '7'));
+    .map((file) => plainPath('/' + file.replaceAll('\\', '/').replace('/page.tsx', '').replace('[id]', '7')))
+    .filter((path) => path !== '/');   // app/tr/page.tsx is the first page in Turkish
   assert.ok(pages.length > 15);
   for (const lang of ['en', 'tr']) {
     for (const path of pages) assert.notEqual(pageTitle(path, lang), SITE_TITLE[lang], path);
