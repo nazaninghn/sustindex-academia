@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { userAPI } from '@/lib/api';
+import { expireSession } from '@/lib/session';
 import AppNav from '@/components/AppNav';
+import ConfirmDelete from '@/components/ConfirmDelete';
 import { useLang } from '@/lib/i18n';
 import { Icon } from '@/components/shared';
 import { emitDataChange } from '@/lib/events';
@@ -35,6 +37,10 @@ export default function ProfilePage() {
   const [pwSaving,  setPwSaving]  = useState(false);
   const [pwError,   setPwError]   = useState('');
   const [pwSuccess, setPwSuccess] = useState(false);
+
+  // ── Account deletion ──
+  const [deleting,     setDeleting]     = useState(false);
+  const [confirmation, setConfirmation] = useState('');   // the password, or the username of an account without one
 
   // ── Timer refs — cleared on unmount to prevent setState-on-unmounted-component ──
   const pwSuccessTimer   = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,6 +84,18 @@ export default function ProfilePage() {
   const handleLogout = () => {
     logout();
     router.push('/login');  // Fix HIGH: use Next.js router, not hard navigation
+  };
+
+  const hasPassword = user.has_password !== false;
+  const deleteAccount = async () => {
+    await userAPI.deleteAccount(hasPassword ? { password: confirmation } : { username: confirmation });
+    expireSession('deleted');   // signs out the other tabs too and goes to the login page, which says it is done
+  };
+  const deleteError = (status?: number) => {
+    if (status === 429) return lang === 'tr' ? 'Çok fazla deneme yapıldı. Bir dakika sonra tekrar deneyin.' : 'Too many attempts. Please try again in a minute.';
+    if (status !== 400) return '';
+    if (hasPassword) return lang === 'tr' ? 'Şifre yanlış.' : 'The password is incorrect.';
+    return lang === 'tr' ? 'Kullanıcı adı eşleşmiyor.' : 'The username does not match.';
   };
 
   const handlePasswordChange = async () => {
@@ -555,11 +573,69 @@ export default function ProfilePage() {
                     {lang === 'tr' ? 'Bu Cihazdan Çıkış Yap' : 'Log Out of This Device'}
                   </button>
                 </div>
+
+                {/* ── Delete account ── */}
+                <div style={{ borderTop: '1px solid var(--line)', marginTop: 28, paddingTop: 28 }}>
+                  <p style={{ fontSize: 11, fontWeight: 500, color: 'var(--ink-3)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>
+                    {lang === 'tr' ? 'Hesabı Sil' : 'Delete Account'}
+                  </p>
+                  <p style={{ maxWidth: 520, marginBottom: 16, fontSize: 13, lineHeight: 1.6, color: 'var(--ink-2)' }}>
+                    {user.is_staff
+                      ? (lang === 'tr'
+                        ? 'Ekip hesapları buradan silinemez. Yönetim panelinden silinir.'
+                        : 'Staff accounts cannot be deleted here. They are deleted in the admin panel.')
+                      : (lang === 'tr'
+                        ? 'Hesabınız ve içindeki her şey kalıcı olarak silinir.'
+                        : 'Your account and everything in it is deleted permanently.')}
+                  </p>
+                  {!user.is_staff && (
+                    <button type="button" className="btn btn-remove" onClick={() => { setConfirmation(''); setDeleting(true); }}>
+                      {lang === 'tr' ? 'Hesabımı Sil' : 'Delete My Account'}
+                    </button>
+                  )}
+                </div>
               </>
             )}
           </div>
         </div>
       </main>
+
+      {deleting && (
+        <ConfirmDelete
+          title={lang === 'tr' ? 'Hesabınız silinsin mi?' : 'Delete your account?'}
+          item={[user.username, user.email].filter(Boolean).join(' · ')}
+          field={(
+            <label className="cd-field">
+              {hasPassword
+                ? (lang === 'tr' ? 'Onaylamak için şifrenizi yazın' : 'Type your password to confirm')
+                : (lang === 'tr' ? `Onaylamak için kullanıcı adınızı yazın: ${user.username}` : `Type your username to confirm: ${user.username}`)}
+              <input
+                type={hasPassword ? 'password' : 'text'}
+                autoComplete={hasPassword ? 'current-password' : 'off'}
+                autoCapitalize="none"
+                spellCheck={false}
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+              />
+            </label>
+          )}
+          ready={confirmation !== ''}
+          errorText={deleteError}
+          onConfirm={deleteAccount}
+          onClose={() => setDeleting(false)}
+        >
+          <p>
+            {lang === 'tr'
+              ? 'Hesap ve şirket bilgileriniz, değerlendirmeleriniz, yüklediğiniz belgeler, eylem planınız ve eğitim kayıtlarınız kalıcı olarak silinir. Bu işlem geri alınamaz.'
+              : 'Your account and company details, assessments, uploaded documents, action plan and training records are deleted permanently. This cannot be undone.'}
+          </p>
+          <p>
+            {lang === 'tr'
+              ? 'Raporlarınızı saklamak istiyorsanız önce indirin.'
+              : 'If you want to keep your reports, download them first.'}
+          </p>
+        </ConfirmDelete>
+      )}
     </div>
   );
 }

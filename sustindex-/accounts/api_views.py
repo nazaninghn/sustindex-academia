@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from .throttles import LoginRateThrottle
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
 from rest_framework.exceptions import PermissionDenied
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.session_tokens import issue_session_tokens
 from django.contrib.auth import get_user_model, update_session_auth_hash
@@ -14,6 +15,8 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.conf import settings
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 
@@ -27,7 +30,7 @@ from .serializers import (
     UserSerializer, UserRegistrationSerializer,
     CompanyProfileSerializer, MembershipHistorySerializer
 )
-from .throttles import RegisterRateThrottle, PasswordResetThrottle
+from .throttles import DeleteAccountThrottle, RegisterRateThrottle, PasswordResetThrottle
 
 User = get_user_model()
 
@@ -40,9 +43,9 @@ class UserViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     # Fix R (Round 4): non-staff users must not be able to create users via
-    # POST /api/v1/users/ (registration goes through the `register` action), and
-    # must not be able to delete their own account silently.
-    # Staff retains full CRUD access.
+    # POST /api/v1/users/ (registration goes through the `register` action).
+    # Nobody deletes an account with DELETE /users/{id}/: people delete their own
+    # with `delete_me`, which asks for the password; staff use the admin panel.
     def get_queryset(self):
         if self.request.user.is_staff:
             return User.objects.all().prefetch_related('profile')   # Fix N
@@ -59,10 +62,7 @@ class UserViewSet(viewsets.ModelViewSet):
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, *args, **kwargs):
-        # Fix R: disallow account self-deletion via the API.
-        if not request.user.is_staff:
-            raise PermissionDenied('Account deletion is not permitted via the API.')
-        return super().destroy(request, *args, **kwargs)
+        raise PermissionDenied('Use /api/v1/users/delete_me/ for your own account, or the admin panel.')
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def me(self, request):
@@ -70,7 +70,12 @@ class UserViewSet(viewsets.ModelViewSet):
         # is_staff is exposed for the caller's OWN account only (never through the
         # shared UserSerializer), so the frontend can show the admin console link.
         # It grants nothing: every admin endpoint enforces IsAdminUser server-side.
-        return Response({**serializer.data, 'is_staff': request.user.is_staff})
+        # has_password is false for people who only sign in with Google.
+        return Response({
+            **serializer.data,
+            'is_staff': request.user.is_staff,
+            'has_password': request.user.has_usable_password(),
+        })
 
     @action(detail=False, methods=['patch'], permission_classes=[IsAuthenticated],
             url_path='update_me')
@@ -161,6 +166,39 @@ class UserViewSet(viewsets.ModelViewSet):
             pass  # token_blacklist app not installed — skip silently
 
         return Response({'detail': 'Password changed successfully.'})
+
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated],
+            throttle_classes=[DeleteAccountThrottle], url_path='delete_me')
+    def delete_me(self, request):
+        """
+        Delete the authenticated user's own account for good, with everything in it:
+        company profile, assessments, documents and their files, action plan, course
+        progress, Google link and sign-in tokens.
+
+        Body: {"password": "..."}; {"username": "..."} for an account without a password.
+        A wrong one is a 400, not a 401, which the site would take for an ended session.
+        """
+        if request.user.is_staff or request.user.is_superuser:
+            raise PermissionDenied('Staff accounts are deleted in the admin panel.')
+
+        body = request.data if isinstance(request.data, dict) else {}
+        if request.user.has_usable_password():
+            password = body.get('password')
+            if not isinstance(password, str) or not request.user.check_password(password):
+                return Response({'detail': 'The password is incorrect.', 'code': 'invalid_password'},
+                                status=status.HTTP_400_BAD_REQUEST)
+        elif body.get('username') != request.user.username:
+            return Response({'detail': 'The username does not match.', 'code': 'invalid_username'},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            # The lock keeps another tab from saving something new for the account meanwhile.
+            user = get_object_or_404(User.objects.select_for_update(), pk=request.user.pk)
+            # These rows only lose their link to the user, and each token names the account.
+            OutstandingToken.objects.filter(user=user).delete()
+            user.delete()
+        logger.info('account deleted by its owner: uid=%s', request.user.pk)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['post'], permission_classes=[AllowAny],
             throttle_classes=[PasswordResetThrottle])

@@ -397,6 +397,11 @@ export const userAPI = {
     });
     return data;
   },
+  /** Delete the user's own account with everything in it. Someone who signs in only with Google has no
+   *  password and confirms with the username. */
+  deleteAccount: async (confirmation: { password: string } | { username: string }): Promise<void> => {
+    await api.post('/api/v1/users/delete_me/', confirmation);
+  },
   forgotPassword: async (email: string) => {
     const { data } = await api.post('/api/v1/users/forgot_password/', { email });
     return data;

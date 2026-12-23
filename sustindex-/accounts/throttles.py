@@ -5,7 +5,7 @@ Rates are configured in settings.py under REST_FRAMEWORK['DEFAULT_THROTTLE_RATES
     'login'    → strict per-IP limit on POST /api/v1/auth/token/
     'register' → strict per-IP limit on POST /api/v1/users/register/
 """
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 
 class LoginRateThrottle(AnonRateThrottle):
@@ -31,3 +31,11 @@ class PasswordResetThrottle(AnonRateThrottle):
     email enumeration via timing, link flooding, and brute-force token guessing.
     """
     scope = 'password_reset'
+
+
+class DeleteAccountThrottle(UserRateThrottle):
+    """
+    Same limit as a login, per account: deleting an account checks its password.
+    The limits above count anonymous requests only, so they would not apply here.
+    """
+    scope = 'login'

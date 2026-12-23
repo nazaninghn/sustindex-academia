@@ -1,7 +1,7 @@
 /**
  * Session lifecycle helpers shared by the auth provider and the axios interceptors (no React in here).
  *
- *  - expireSession():  the session ended (12 h limit reached / server says it is invalid) → clear everything,
+ *  - expireSession():  the session ended (12 h limit reached / server says it is invalid / account deleted) → clear everything,
  *                      remember a one-time message for the login page, go to /login.
  *  - Cross-tab sync:   sessionStorage is per tab, so tabs of one browser session talk over a BroadcastChannel:
  *                        · logout in one tab logs out the others;
@@ -13,7 +13,7 @@ import { clearTokens, exportSession, getToken, importSession } from '@/lib/token
 const NOTICE_KEY = 'sx_session_notice';     // sessionStorage: shown once on the login page
 const CHANNEL    = 'sustindex-session';
 
-export type SessionEndReason = 'expired' | 'invalid';
+export type SessionEndReason = 'expired' | 'invalid' | 'deleted';
 
 /** Per-user data the app keeps in localStorage that should not outlive the session. Language preference stays. */
 export function clearPrivateLocalData(): void {
@@ -33,7 +33,7 @@ export function takeSessionNotice(): SessionEndReason | null {
   try {
     const v = sessionStorage.getItem(NOTICE_KEY) as SessionEndReason | null;
     if (v) sessionStorage.removeItem(NOTICE_KEY);
-    return v === 'expired' || v === 'invalid' ? v : null;
+    return v === 'expired' || v === 'invalid' || v === 'deleted' ? v : null;
   } catch { return null; }
 }
 

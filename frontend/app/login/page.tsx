@@ -49,13 +49,13 @@ export default function LoginPage() {
 
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error,    setError]    = useState('');
-  const [notice,   setNotice]   = useState('');      // neutral message (e.g. Google popup cancelled)
+  const [notice,   setNotice]   = useState('');      // key of a neutral message (e.g. Google popup cancelled); translated when
+                                                     // shown, because the first render does not know the language yet
   const [loading,  setLoading]  = useState(false);
   // One-time message when the previous session ended (12 h limit reached / no longer valid)
   useEffect(() => {
     const why = takeSessionNotice();
-    if (why) setNotice(t('login_session_ended'));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (why) setNotice(why === 'deleted' ? 'login_account_deleted' : 'login_session_ended');
   }, []);
   const [gLoading, setGLoading] = useState(false);
   // Set when Google's email matches an existing, unlinked SustIndex account: the user must
@@ -145,7 +145,7 @@ export default function LoginPage() {
           if (!isCurrent()) return;                      // stale popup from an earlier attempt
           if (!resp.code) {
             clearOAuthState(); setGLoading(false);
-            if (resp.error === 'access_denied') setNotice(t('g_err_cancel')); else setError(t('g_err_generic'));
+            if (resp.error === 'access_denied') setNotice('g_err_cancel'); else setError(t('g_err_generic'));
             return;
           }
           if (!consumeOAuthState(resp.state)) {          // forged / mismatched / reused / expired state
@@ -171,7 +171,7 @@ export default function LoginPage() {
         error_callback: (e: { type?: string }) => {
           if (!isCurrent()) return;
           clearOAuthState(); setGLoading(false);
-          if (e?.type === 'popup_closed')              setNotice(t('g_err_cancel'));
+          if (e?.type === 'popup_closed')              setNotice('g_err_cancel');
           else if (e?.type === 'popup_failed_to_open') setError(t('g_err_popup'));
           else                                         setError(t('g_err_generic'));
         },
@@ -360,7 +360,7 @@ export default function LoginPage() {
               color: 'var(--ink-3)', fontSize: 12, padding: '12px 16px',
               marginBottom: 20, lineHeight: 1.5,
             }}>
-              {notice}
+              {t(notice)}
             </div>
           )}
 
