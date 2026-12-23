@@ -538,6 +538,9 @@ a.da-course:hover { border-color: var(--olive-deep); box-shadow: 0 4px 14px rgba
   .da-col-val { font-size: 12px; }
   .da-cols-x b { font-size: 10.5px; letter-spacing: -.01em; }
   .da-cols-x small { font-size: 10.5px; }
+  /* "Değerlendirilmedi" is wider than a column here: show a dash, screen readers still get the word */
+  .da-cols-x .is-na small { font-size: 0; }
+  .da-cols-x .is-na small::after { content: '–'; font-size: 12px; }
   .da-legend-inline { padding-left: 0; }
   .da-chart > svg { min-width: 520px; }
   .da-hrow { grid-template-columns: minmax(0, 1fr) 42px; gap: 6px 10px; }
