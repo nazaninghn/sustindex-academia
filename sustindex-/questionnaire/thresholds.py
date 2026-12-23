@@ -134,6 +134,14 @@ def score_numerical(thresholds, value):
     return 0
 
 
+def within_limits(value, minimum, maximum):
+    """Whether ``value`` is possible for a question that takes ``minimum`` … ``maximum`` (None = no limit).
+
+    Mirrors ``withinLimits`` in frontend/lib/questionnaire-answers.ts.
+    """
+    return (minimum is None or value >= minimum) and (maximum is None or value <= maximum)
+
+
 def max_numerical_score(thresholds):
     return max((int(t.get('score', 0) or 0) for t in thresholds or []), default=0)
 

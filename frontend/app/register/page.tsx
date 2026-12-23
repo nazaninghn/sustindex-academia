@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
+import { serverMessage } from '@/lib/server-messages';
 import Logo from '@/components/Logo';
 import { Icon } from '@/components/shared';
 
@@ -39,7 +40,7 @@ function Section({ num, title, subtitle, children }: { num: string; title: strin
 export default function RegisterPage() {
   const router     = useRouter();
   const { register, user, isLoading: authLoading } = useAuth();
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   // M4: redirect already-authenticated users away from the register page.
   useEffect(() => {
@@ -75,16 +76,18 @@ export default function RegisterPage() {
         setError(t('err_throttle'));
       } else {
         setError(
-          e.response?.data?.username?.[0] ||
-          e.response?.data?.email?.[0] ||
-          // Fix R6-07: surface password validation errors from Django's
-          // AUTH_PASSWORD_VALIDATORS (e.g. "too common", "too short") so the
-          // user knows exactly what to fix rather than seeing a generic message.
-          e.response?.data?.password?.[0] ||
-          e.response?.data?.password_confirm?.[0] ||
-          e.response?.data?.non_field_errors?.[0] ||
-          e.response?.data?.detail ||
-          t('reg_fail')
+          serverMessage(
+            e.response?.data?.username?.[0] ||
+            e.response?.data?.email?.[0] ||
+            // Fix R6-07: surface password validation errors from Django's
+            // AUTH_PASSWORD_VALIDATORS (e.g. "too common", "too short") so the
+            // user knows exactly what to fix rather than seeing a generic message.
+            e.response?.data?.password?.[0] ||
+            e.response?.data?.password_confirm?.[0] ||
+            e.response?.data?.non_field_errors?.[0] ||
+            e.response?.data?.detail,
+            lang,
+          ) || t('reg_fail')
         );
       }
     } finally {

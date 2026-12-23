@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useLang } from '@/lib/i18n';
 
 export default function NotFound() {
+  const { t } = useLang();
   return (
     <div style={{
       minHeight: '100vh', background: 'var(--cream)',
@@ -21,18 +23,18 @@ export default function NotFound() {
         <div style={{ width: 48, height: 1, background: 'var(--olive)', margin: '0 auto 24px' }}></div>
 
         <h1 style={{ fontSize: 22, fontWeight: 500, marginBottom: 12, letterSpacing: '-0.01em' }}>
-          Page not found
+          {t('nf_title')}
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-3)', lineHeight: 1.6, marginBottom: 36 }}>
-          The page you&apos;re looking for doesn&apos;t exist or has been moved.
+          {t('nf_text')}
         </p>
 
         <div style={{ display: 'inline-flex', gap: 10 }}>
           <Link href="/" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-primary">← Back to home</button>
+            <button className="btn btn-primary">← {t('nf_home')}</button>
           </Link>
           <Link href="/dashboard" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-outline">Dashboard</button>
+            <button className="btn btn-outline">{t('nav_overview')}</button>
           </Link>
         </div>
       </div>

@@ -1300,3 +1300,10 @@ button, input, select, textarea { font: inherit; }
   .sx3-section .sx3-mark::before { transform: none !important; }
   .sx3-section *, .sx3-section *::before { animation: none !important; transition: none !important; }
 }
+
+/* ── Compare page: category | A | difference | B ── */
+.cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 80px 80px; }
+.cmp-row > :first-child { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .cmp-row { grid-template-columns: minmax(0, 1fr) 48px 64px 48px; }
+}

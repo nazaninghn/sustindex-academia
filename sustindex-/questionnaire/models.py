@@ -1,3 +1,5 @@
+from operator import attrgetter
+
 from django.db import models
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -6,7 +8,7 @@ from ckeditor.fields import RichTextField
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
-from .thresholds import max_numerical_score, score_numerical
+from .thresholds import max_numerical_score, score_numerical, within_limits
 from .visibility import GATE_NO_FULL, GATE_NO_SKIP, GATE_NO_ZERO, is_gate, questions_and_gates
 
 # Most points a core PDCA layer question can give (P 4 + I 6 + M 6 + R 4 = 20
@@ -264,6 +266,19 @@ class Question(models.Model):
         help_text=_('For numerical questions: list of {min, max, score} bands. Evaluated top-to-bottom; first match wins.'),
     )
 
+    # Numbers that are possible at all: a share of 500% or -5 data breaches is a
+    # typing mistake, and the bands alone would give it the top score.
+    numerical_min = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        verbose_name=_('Smallest Number Allowed'),
+        help_text=_('For numerical questions: smaller numbers are refused. Empty = no limit.'),
+    )
+    numerical_max = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True,
+        verbose_name=_('Largest Number Allowed'),
+        help_text=_('For numerical questions: larger numbers are refused (100 for a percentage). Empty = no limit.'),
+    )
+
     # Same band format, matched against the NUMBER of options selected (GRI
     # master bank, G2 I: "4+ fonksiyon=6, 2–3=4, 1=2, 0=0").
     selection_bands = models.JSONField(
@@ -354,6 +369,10 @@ class Question(models.Model):
                 raise ValidationError({
                     'category': _('Selected category belongs to a different survey.')
                 })
+        if None not in (self.numerical_min, self.numerical_max) and self.numerical_min > self.numerical_max:
+            raise ValidationError({
+                'numerical_max': _('The largest number is smaller than the smallest one.')
+            })
         # Auto-set survey from category if not set
         if self.category_id and self.category.survey_id and not self.survey_id:
             self.survey = self.category.survey
@@ -879,13 +898,21 @@ class Answer(models.Model):
             base_score = self.get_total_score()
         return points if base_score > 0 else 0
 
+    @property
+    def valid_number(self):
+        """The number entered, or None when there is none or it is not possible for the question."""
+        value = self.numerical_value
+        if value is None or not within_limits(value, self.question.numerical_min, self.question.numerical_max):
+            return None
+        return value
+
     def _score_numerical(self):
-        """Apply the threshold table to self.numerical_value (first match wins).
+        """Apply the threshold table to the number entered (first match wins).
 
         Bands may carry explicit ``min``/``max`` bounds or only a ``range``
         label such as "≥90%" / "60–89%" / "<30%"; see questionnaire.thresholds.
         """
-        return score_numerical(self.question.numerical_thresholds, self.numerical_value)
+        return score_numerical(self.question.numerical_thresholds, self.valid_number)
     
     def is_cannot_answer(self):
         """Check if user selected 'cannot answer'.
@@ -895,8 +922,11 @@ class Answer(models.Model):
         """
         return not self.choice and not list(self.choices.all()) and not self.text_answer
 
-    def get_selected_choices_display(self):
+    def get_selected_choices_display(self, label=attrgetter('text')):
         """Display selected choices or text answer.
+
+        ``label`` turns a choice into its text; the API passes one that uses the
+        language of the request.
 
         M1: evaluate choices once with list() so the prefetch cache is used
         for all subsequent accesses — avoids multiple .exists()/.all() calls.
@@ -907,9 +937,9 @@ class Answer(models.Model):
             if self.choice or selected:
                 # Mixed: show both choices and text
                 if self.question.allow_multiple:
-                    choice_text = ", ".join([c.text for c in selected])
+                    choice_text = ", ".join([label(c) for c in selected])
                 else:
-                    choice_text = self.choice.text if self.choice else ""
+                    choice_text = label(self.choice) if self.choice else ""
                 return f"{choice_text} | {self.text_answer}" if choice_text else self.text_answer
             return self.text_answer
 
@@ -917,8 +947,8 @@ class Answer(models.Model):
             return "No answer provided"
 
         if self.question.allow_multiple:
-            return ", ".join([c.text for c in selected])
-        return self.choice.text if self.choice else "-"
+            return ", ".join([label(c) for c in selected])
+        return label(self.choice) if self.choice else "-"
 
 
 

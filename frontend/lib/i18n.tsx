@@ -381,6 +381,11 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   /* Login extras */
   login_remember:      { en: 'Remember me',                  tr: 'Beni hatırla' },
   login_account_deleted: { en: 'Your account was deleted.', tr: 'Hesabınız silindi.' },
+
+  // Page not found
+  nf_title: { en: 'Page not found', tr: 'Sayfa bulunamadı' },
+  nf_text:  { en: "The page you're looking for doesn't exist or has been moved.", tr: 'Aradığınız sayfa yok veya taşınmış.' },
+  nf_home:  { en: 'Back to home', tr: 'Ana sayfaya dön' },
   login_session_ended: { en: 'Your session has ended. Please sign in again.', tr: 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.' },
   login_no_account:    { en: 'No account?',                  tr: 'Hesabınız yok mu?' },
   login_fail:          { en: 'Login failed. Please check your credentials.', tr: 'Giriş başarısız. Bilgilerinizi kontrol edin.' },

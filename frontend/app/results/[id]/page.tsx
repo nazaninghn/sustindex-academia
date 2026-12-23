@@ -207,6 +207,13 @@ export default function ResultsPage() {
   }
   if (!attempt.is_completed) return null;
 
+  /* Render every tab, wait two frames for the paint, print, then go back to the open tab */
+  const savePdf = () => {
+    setIsPrinting(true);
+    window.addEventListener('afterprint', () => setIsPrinting(false), { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  };
+
   const score       = Math.round(attempt.total_score ?? 0);
   const grade       = attempt.overall_grade ?? '—';
   const categories  = attempt.category_scores ?? [];
@@ -303,18 +310,7 @@ export default function ResultsPage() {
             )}
             <button
               className="btn btn-primary btn-sm"
-              onClick={() => {
-                // Set isPrinting so React renders all tab panels into the DOM,
-                // then wait two animation frames for the paint to complete before
-                // opening the print dialog.  afterprint restores the single-tab view.
-                setIsPrinting(true);
-                const cleanup = () => {
-                  setIsPrinting(false);
-                  window.removeEventListener('afterprint', cleanup);
-                };
-                window.addEventListener('afterprint', cleanup);
-                requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
-              }}
+              onClick={savePdf}
             >
               <Icon.download /> {lang === 'tr' ? 'Yazdır / PDF Kaydet' : 'Print / Save as PDF'}
             </button>
@@ -575,7 +571,7 @@ export default function ResultsPage() {
                     : 'All sections included — board-ready and investor-ready format.'}
                 </p>
               </div>
-              <button className="btn btn-primary btn-sm" onClick={() => window.print()} style={{ flexShrink: 0 }}>
+              <button className="btn btn-primary btn-sm" onClick={savePdf} style={{ flexShrink: 0 }}>
                 {/* Fix L-11: window.print() opens the browser print dialog, not a real PDF.
     Relabel honestly — jspdf/html2canvas are in package.json for a future upgrade. */}
 <Icon.download /> {lang === 'tr' ? 'Yazdır / PDF Kaydet' : 'Print / Save as PDF'}

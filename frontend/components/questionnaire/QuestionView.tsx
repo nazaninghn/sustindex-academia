@@ -10,7 +10,7 @@ import DownloadButton from '@/components/DownloadButton';
 import { questionAttachmentPath } from '@/lib/api';
 import { getGriRef } from '@/lib/gri-references';
 import { Ic } from '@/components/dashboard/icons';
-import { allowsNotApplicable, gateNote, isMultiSelect, isYesChoice, parseNumberInput, phaseMatchName } from '@/lib/questionnaire-answers';
+import { allowsNotApplicable, gateNote, isMultiSelect, isYesChoice, numberProblem, phaseMatchName } from '@/lib/questionnaire-answers';
 import { LETTERS, loc, PaperclipIcon } from './utils';
 import type { Question, GriPhase } from './types';
 import './questionnaire.css';
@@ -84,8 +84,8 @@ export function QuestionView({
   const isNumerical = q.question_type === 'numerical';
   const isBinary    = q.question_type === 'binary';
   const isMulti     = isMultiSelect(q);
-  /* A typed value that is not a number ("abc", "12..5") gets an inline hint. */
-  const numberInvalid = isNumerical && numericalValue.trim() !== '' && parseNumberInput(numericalValue) === null;
+  /* A typed value that is not a number ("abc", "12..5") or not a possible one (500%) gets an inline hint. */
+  const numberError = isNumerical ? numberProblem(numericalValue, q, lang) : '';
   const layerInfo   = q.layer ? LAYER_LABEL[q.layer] : null;
   const griRef      = getGriRef(phaseMatchName(q), q.criterion_code);
   const chapterName = (lang === 'tr' ? q.category_name_tr : q.category_name_en) || q.category_name || catLabel;
@@ -201,15 +201,11 @@ export function QuestionView({
                 onChange={(e) => onNumericalChange(e.target.value)}
                 placeholder={lang === 'tr' ? 'Örn. 45 veya 12,5' : 'e.g. 45 or 12.5'}
                 className="qx-input"
-                aria-invalid={numberInvalid || undefined}
-                aria-describedby={numberInvalid ? 'qa-numerical-error' : undefined}
+                aria-invalid={numberError ? true : undefined}
+                aria-describedby={numberError ? 'qa-numerical-error' : undefined}
               />
-              {numberInvalid && (
-                <p id="qa-numerical-error" className="qx-hint" style={{ color: 'var(--danger)' }}>
-                  {lang === 'tr'
-                    ? 'Yalnızca sayı girin (örnek: 45 veya 12,5).'
-                    : 'Enter a number only (e.g. 45 or 12.5).'}
-                </p>
+              {numberError && (
+                <p id="qa-numerical-error" className="qx-hint" style={{ color: 'var(--danger)' }}>{numberError}</p>
               )}
               {q.numerical_thresholds && q.numerical_thresholds.length > 0 && (
                 <div className="qx-thresholds">

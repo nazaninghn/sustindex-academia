@@ -10,22 +10,9 @@ import AppNav from '@/components/AppNav';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { attemptAPI } from '@/lib/api';
-import { categoryAvailable } from '@/lib/dashboard-data';
+import { assessmentNames, compareCycles } from '@/lib/compare-cycles';
+import type { DashAttempt } from '@/lib/dashboard-data';
 import { gradeColor } from '@/lib/utils';
-import type { CategoryScore } from '@/lib/types';
-
-/* ─── Types ─────────────────────────────────────────────── */
-interface AttemptSummary {
-  id: number;
-  cycle_name: string;
-  survey_name: string;
-  is_custom?: boolean;
-  total_score: number;
-  overall_grade: string;
-  category_scores: CategoryScore[];
-  completed_at: string | null;
-  is_completed: boolean;
-}
 
 /* ─── Helpers ────────────────────────────────────────────── */
 function diffColor(d: number): string {
@@ -47,7 +34,7 @@ export default function ComparePage() {
   const { user, isLoading: authLoading } = useAuth();
   const { lang } = useLang();
 
-  const [attempts,  setAttempts]  = useState<AttemptSummary[]>([]);
+  const [attempts,  setAttempts]  = useState<DashAttempt[]>([]);
   const [loading,   setLoading]   = useState(true);
   const [cycleA,    setCycleA]    = useState('');
   const [cycleB,    setCycleB]    = useState('');
@@ -65,7 +52,7 @@ export default function ComparePage() {
       try {
         const data = await attemptAPI.getMyAttempts();
         if (!active) return;
-        const list: AttemptSummary[] = Array.isArray(data) ? data
+        const list: DashAttempt[] = Array.isArray(data) ? data
           : Array.isArray(data?.results) ? data.results : [];
         // Questionnaires made in the admin have their own score; they are not part of a cycle's GRI score.
         setAttempts(list.filter(a => a.is_completed && !a.is_custom));
@@ -83,74 +70,13 @@ export default function ComparePage() {
     return names;
   }, [attempts, lang]);
 
-  /* Aggregate scores for a given cycle name (sum across surveys if multiple) */
-  const cycleSnapshot = useMemo(() => {
-    const snap: Record<string, {
-      total_score: number; overall_grade: string;
-      categories: CategoryScore[];
-    }> = {};
-    for (const name of cycleNames) {
-      const cycleAttempts = attempts.filter(
-        a => (a.cycle_name || tr('(unnamed)', '(isimsiz)')) === name
-      );
-      if (!cycleAttempts.length) continue;
-      // Use the most recent attempt's grade; average total scores
-      const sorted = cycleAttempts.slice().sort((a, b) =>
-        (b.completed_at ?? '').localeCompare(a.completed_at ?? '')
-      );
-      const avgScore = Math.round(
-        cycleAttempts.reduce((s, a) => s + a.total_score, 0) / cycleAttempts.length
-      );
-      // Merge category scores across surveys
-      const catMap: Record<string, CategoryScore & { count: number }> = {};
-      for (const at of cycleAttempts) {
-        for (const cs of (at.category_scores ?? [])) {
-          if (!catMap[cs.key]) {
-            catMap[cs.key] = { ...cs, count: 1 };
-          } else {
-            catMap[cs.key].score     += cs.score;
-            catMap[cs.key].max_score += cs.max_score;
-            catMap[cs.key].percentage = catMap[cs.key].max_score > 0
-              ? Math.round((catMap[cs.key].score / catMap[cs.key].max_score) * 100)
-              : 0;
-            catMap[cs.key].count++;
-          }
-        }
-      }
-      snap[name] = {
-        total_score:   avgScore,
-        overall_grade: sorted[0].overall_grade,
-        categories:    Object.values(catMap),
-      };
-    }
-    return snap;
-  }, [attempts, cycleNames, lang]);
-
-  const snapA = cycleA ? cycleSnapshot[cycleA] : null;
-  const snapB = cycleB ? cycleSnapshot[cycleB] : null;
-
-  /* Build merged category list from both snapshots */
-  const mergedCategories = useMemo(() => {
-    if (!snapA && !snapB) return [];
-    const keys = Array.from(new Set([
-      ...(snapA?.categories ?? []).map(c => c.key),
-      ...(snapB?.categories ?? []).map(c => c.key),
-    ]));
-    return keys.map(key => {
-      const a = snapA?.categories.find(c => c.key === key);
-      const b = snapB?.categories.find(c => c.key === key);
-      // A category that did not apply in a cycle has no percentage there.
-      const pctA = a && categoryAvailable(a) ? a.percentage : null;
-      const pctB = b && categoryAvailable(b) ? b.percentage : null;
-      return {
-        key,
-        name:   b?.name ?? a?.name ?? key,
-        pctA,
-        pctB,
-        diff:   pctA != null && pctB != null ? pctB - pctA : null,
-      };
-    });
-  }, [snapA, snapB]);
+  const comparison = useMemo(() => {
+    if (!cycleA || !cycleB) return null;
+    const of = (name: string) => attempts.filter(a => (a.cycle_name || tr('(unnamed)', '(isimsiz)')) === name);
+    return compareCycles(of(cycleA), of(cycleB));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempts, cycleA, cycleB, lang]);
+  const total = comparison?.total ?? null;
 
   /* ── Loading / auth guard ── */
   if (authLoading || loading) {
@@ -251,12 +177,12 @@ export default function ComparePage() {
             </div>
 
             {/* Results */}
-            {snapA && snapB && (
+            {comparison && (
               <>
                 {/* Overall score card */}
-                <div style={{
+                {total && <div className="cmp-total" style={{
                   display: 'grid', gridTemplateColumns: '1fr auto 1fr',
-                  gap: 0, marginBottom: 32,
+                  gap: 0, marginBottom: 12,
                   border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden',
                 }}>
                   {/* Cycle A */}
@@ -265,10 +191,10 @@ export default function ComparePage() {
                       {cycleA}
                     </div>
                     <div style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 52, color: 'var(--ink)', lineHeight: 1, letterSpacing: '-2px' }}>
-                      {snapA.total_score}
+                      {total.a.score}
                     </div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: gradeColor(snapA.overall_grade), marginTop: 6 }}>
-                      {snapA.overall_grade || '—'}
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: gradeColor(total.a.grade), marginTop: 6 }}>
+                      {total.a.grade}
                     </div>
                   </div>
 
@@ -277,12 +203,12 @@ export default function ComparePage() {
                     <div style={{
                       fontFamily: "'IBM Plex Sans', sans-serif",
                       fontWeight: 600, fontSize: 28,
-                      color: diffColor(snapB.total_score - snapA.total_score),
+                      color: diffColor(total.diff),
                     }}>
-                      {snapB.total_score - snapA.total_score > 0 ? '+' : ''}{snapB.total_score - snapA.total_score}
+                      {total.diff > 0 ? '+' : ''}{total.diff}
                     </div>
-                    <div style={{ fontSize: 22, color: diffColor(snapB.total_score - snapA.total_score), marginTop: 2 }}>
-                      {diffArrow(snapB.total_score - snapA.total_score)}
+                    <div style={{ fontSize: 22, color: diffColor(total.diff), marginTop: 2 }}>
+                      {diffArrow(total.diff)}
                     </div>
                     <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', marginTop: 6, textTransform: 'uppercase' }}>
                       {tr('overall', 'toplam')}
@@ -295,20 +221,39 @@ export default function ComparePage() {
                       {cycleB}
                     </div>
                     <div style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 52, color: 'var(--ink)', lineHeight: 1, letterSpacing: '-2px' }}>
-                      {snapB.total_score}
+                      {total.b.score}
                     </div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: gradeColor(snapB.overall_grade), marginTop: 6 }}>
-                      {snapB.overall_grade || '—'}
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: gradeColor(total.b.grade), marginTop: 6 }}>
+                      {total.b.grade}
                     </div>
                   </div>
+                </div>}
+
+                {/* What the totals are made of */}
+                <div className="cmp-note" style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 12.5, color: 'var(--ink-3)', lineHeight: 1.6, marginBottom: 32 }}>
+                  <p>
+                    {total
+                      ? tr(
+                          `The overall score covers the assessments completed in both cycles: ${assessmentNames(comparison.common, lang)}.`,
+                          `Toplam puan, iki dönemde de tamamlanan değerlendirmelerden hesaplanır: ${assessmentNames(comparison.common, lang)}.`,
+                        )
+                      : tr(
+                          'No assessment was completed in both cycles, so there is no overall score to compare.',
+                          'İki dönemde de tamamlanmış ortak bir değerlendirme yok; bu yüzden toplam puan karşılaştırılamaz.',
+                        )}
+                  </p>
+                  {[{ cycle: cycleA, only: comparison.onlyA }, { cycle: cycleB, only: comparison.onlyB }].map(({ cycle, only }) => only.length > 0 && (
+                    <p key={cycle}>
+                      {tr(`Only in ${cycle}: `, `Yalnızca ${cycle} döneminde: `)}{assessmentNames(only, lang)}.
+                    </p>
+                  ))}
                 </div>
 
                 {/* Category breakdown table */}
-                {mergedCategories.length > 0 && (
+                {comparison.categories.length > 0 && (
                   <div style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden' }}>
                     {/* Table header */}
-                    <div style={{
-                      display: 'grid', gridTemplateColumns: '1fr 80px 80px 80px',
+                    <div className="cmp-row" style={{
                       padding: '10px 20px', borderBottom: '1px solid var(--line)',
                       background: 'var(--surface)',
                     }}>
@@ -321,14 +266,14 @@ export default function ComparePage() {
                     </div>
 
                     {/* Rows */}
-                    {mergedCategories.map((cat, idx) => {
+                    {comparison.categories.map((cat, idx) => {
                       const d = cat.diff ?? 0;
-                      const isLast = idx === mergedCategories.length - 1;
+                      const isLast = idx === comparison.categories.length - 1;
                       return (
                         <div
                           key={cat.key}
+                          className="cmp-row"
                           style={{
-                            display: 'grid', gridTemplateColumns: '1fr 80px 80px 80px',
                             padding: '14px 20px',
                             borderBottom: isLast ? 'none' : '1px solid var(--line-soft)',
                             alignItems: 'center',
@@ -342,13 +287,13 @@ export default function ComparePage() {
 
                           {/* Score A */}
                           <div style={{ textAlign: 'right' }}>
-                            {cat.pctA != null ? (
+                            {cat.a != null ? (
                               <>
                                 <div style={{ height: 3, background: 'var(--line)', borderRadius: 2, marginBottom: 4 }}>
-                                  <div style={{ width: `${Math.min(cat.pctA, 100)}%`, height: '100%', background: 'var(--ink-3)', borderRadius: 2 }} />
+                                  <div style={{ width: `${Math.min(cat.a, 100)}%`, height: '100%', background: 'var(--ink-3)', borderRadius: 2 }} />
                                 </div>
                                 <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--ink-2)' }}>
-                                  {cat.pctA}
+                                  {cat.a}
                                 </span>
                               </>
                             ) : <span style={{ color: 'var(--ink-4)', fontSize: 12 }}>—</span>}
@@ -369,13 +314,13 @@ export default function ComparePage() {
 
                           {/* Score B */}
                           <div style={{ textAlign: 'right' }}>
-                            {cat.pctB != null ? (
+                            {cat.b != null ? (
                               <>
                                 <div style={{ height: 3, background: 'var(--line)', borderRadius: 2, marginBottom: 4 }}>
-                                  <div style={{ width: `${Math.min(cat.pctB, 100)}%`, height: '100%', background: gradeColor(snapB.overall_grade), borderRadius: 2 }} />
+                                  <div style={{ width: `${Math.min(cat.b, 100)}%`, height: '100%', background: gradeColor(total?.b.grade), borderRadius: 2 }} />
                                 </div>
                                 <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 13, color: 'var(--ink-2)' }}>
-                                  {cat.pctB}
+                                  {cat.b}
                                 </span>
                               </>
                             ) : <span style={{ color: 'var(--ink-4)', fontSize: 12 }}>—</span>}
@@ -403,7 +348,7 @@ export default function ComparePage() {
             )}
 
             {/* Prompt to select both */}
-            {(!snapA || !snapB) && (cycleA || cycleB) && (
+            {!comparison && (cycleA || cycleB) && (
               <div style={{ padding: '24px', textAlign: 'center', color: 'var(--ink-4)', fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 13 }}>
                 {tr('Select both cycles to see the comparison.', 'Karşılaştırmayı görmek için her iki dönemi de seçin.')}
               </div>

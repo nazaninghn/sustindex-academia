@@ -147,6 +147,44 @@ export function normaliseNumberInput(raw: string | null | undefined): string | n
   return String(Math.round(n * 100) / 100);
 }
 
+/** Which numbers are possible for a question; empty = no limit (or an older backend). */
+export interface NumberLimits {
+  numerical_min?: string | number | null;
+  numerical_max?: string | number | null;
+}
+
+const limit = (value: string | number | null | undefined): number | null =>
+  value == null || value === '' ? null : Number(value);
+
+/** A share of 500% or -5 data breaches is a typing mistake (within_limits in thresholds.py). */
+export function withinLimits(value: number, q: NumberLimits): boolean {
+  const min = limit(q.numerical_min);
+  const max = limit(q.numerical_max);
+  return (min === null || value >= min) && (max === null || value <= max);
+}
+
+/** The value sent to the API, or null when the input is no number or not a possible one for `q`. */
+export function acceptedNumber(raw: string | null | undefined, q: NumberLimits): string | null {
+  const value = normaliseNumberInput(raw);
+  return value !== null && withinLimits(Number(value), q) ? value : null;
+}
+
+/** Why a typed number cannot be used, or '' when it can (or nothing was typed). */
+export function numberProblem(raw: string | null | undefined, q: NumberLimits, lang: string): string {
+  if (!String(raw ?? '').trim() || acceptedNumber(raw, q) !== null) return '';
+  const tr = lang === 'tr';
+  if (normaliseNumberInput(raw) === null) {
+    return tr ? 'Yalnızca sayı girin (örnek: 45 veya 12,5).' : 'Enter a number only (e.g. 45 or 12.5).';
+  }
+  const min = limit(q.numerical_min);
+  const max = limit(q.numerical_max);
+  if (min !== null && max !== null) {
+    return tr ? `Bu soruda sayı ${min} ile ${max} arasında olmalıdır.` : `The number must be between ${min} and ${max}.`;
+  }
+  if (min !== null) return tr ? `Bu soruda sayı en az ${min} olmalıdır.` : `The number must be at least ${min}.`;
+  return tr ? `Bu soruda sayı en fazla ${max} olmalıdır.` : `The number must be at most ${max}.`;
+}
+
 /* Legacy rows stored both languages in one field: "Evet / Yes",
  * "Hayır / No", "Kısmen / Partially".  Only such pairs are split; a " / "
  * inside one language ("CEO / çalışan ücret oranı", "Hayır / Uygulanamaz")

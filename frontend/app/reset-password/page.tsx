@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { useLang } from '@/lib/i18n';
+import { serverMessage } from '@/lib/server-messages';
 import { userAPI } from '@/lib/api';
 import { Icon } from '@/components/shared';
 
@@ -12,7 +13,7 @@ import { Icon } from '@/components/shared';
 function ResetPasswordForm() {
   // Fix R13-03: destructure `t` — all strings now go through t() for consistent
   // bilingual i18n instead of raw lang === 'tr' ? … : … ternaries.
-  const { t }          = useLang();
+  const { t, lang }    = useLang();
   const router         = useRouter();
   const searchParams   = useSearchParams();
 
@@ -49,11 +50,7 @@ function ResetPasswordForm() {
     } catch (err: unknown) {
       // Fix #1: narrow err from unknown before property access.
       const e = err as { response?: { data?: { detail?: string | string[] } } };
-      const detail = e?.response?.data?.detail;
-      setError(
-        (Array.isArray(detail) ? detail.join(' ') : detail) ||
-        t('rp_err_expired')
-      );
+      setError(serverMessage(e?.response?.data?.detail, lang) || t('rp_err_expired'));
     } finally {
       setLoading(false);
     }

@@ -455,6 +455,12 @@ class QuestionAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
             'fields': ('question_type', 'allow_multiple',),
             'description': _('Choose question type: Choice for options, Text for open-ended, Mixed for both')
         }),
+        (_('Number Limits'), {
+            'fields': ('numerical_min', 'numerical_max'),
+            'classes': ('collapse',),
+            'description': _('For numerical questions only. A number outside the limits is refused, '
+                             'e.g. 0 and 100 for a percentage.'),
+        }),
         (_('Content'), {
             'fields': ('text',)
         }),

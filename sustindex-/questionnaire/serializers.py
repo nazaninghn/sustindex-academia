@@ -2,7 +2,7 @@ import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from rest_framework import serializers
-from .thresholds import normalise_number_input
+from .thresholds import normalise_number_input, within_limits
 from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
@@ -148,7 +148,7 @@ class QuestionSerializer(LocalisedRepresentationMixin, serializers.ModelSerializ
                   'question_type', 'order', 'is_active', 'allow_multiple', 'attachment',
                   'sector', 'choices',
                   'is_gate', 'gate_no_effect', 'allow_not_applicable', 'criterion_code', 'layer',
-                  'numerical_thresholds',
+                  'numerical_thresholds', 'numerical_min', 'numerical_max',
                   'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
                   'condition_note', 'bonus_points',
                   'document_bonus_points', 'document_bonus_label',
@@ -462,11 +462,27 @@ class AttemptBreakdownMixin:
         return cat.get(f'name_{language}') or cat['name']
 
 
-class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
+class RequestLanguageMixin:
+    """Texts of related questions and choices in the language of the request."""
+
+    def _text(self, row):
+        if row is None:
+            return None
+        lang = LocalisedRepresentationMixin._get_lang(self.context.get('request'))
+        return getattr(row, f'text_{lang}', '') or row.text
+
+    def _choice_text(self, choice):
+        """Like ChoiceSerializer: old rows hold both languages in one text ("Evet / Yes")."""
+        lang = LocalisedRepresentationMixin._get_lang(self.context.get('request'))
+        text = self._text(choice)
+        return LocalisedRepresentationMixin._split_bilingual(text, lang) if lang else text
+
+
+class UserDocumentSerializer(RequestLanguageMixin, SurveyNamesMixin, serializers.ModelSerializer):
     file_size_display = serializers.CharField(source='get_file_size_display', read_only=True)
     # Contextual fields for the document library view
     answer_id         = serializers.IntegerField(source='answer.id', read_only=True)
-    question_text     = serializers.CharField(source='answer.question.text', read_only=True)
+    question_text     = serializers.SerializerMethodField()
     criterion_code    = serializers.CharField(source='answer.question.criterion_code', read_only=True)
     attempt_id        = serializers.IntegerField(source='answer.attempt.id', read_only=True)
     # Owner: staff see everyone's documents but can delete only their own
@@ -480,6 +496,9 @@ class UserDocumentSerializer(SurveyNamesMixin, serializers.ModelSerializer):
             'answer_id', 'question_text', 'criterion_code',
             'survey_name', 'survey_name_tr', 'survey_name_en', 'attempt_id', 'user',
         ]
+
+    def get_question_text(self, obj):
+        return self._text(obj.answer.question)
 
     def _survey_of(self, obj):
         try:
@@ -495,10 +514,24 @@ def reject_not_applicable(question, not_applicable):
         )
 
 
-class AnswerSerializer(serializers.ModelSerializer):
-    question_text = serializers.CharField(source='question.text', read_only=True)
+def reject_impossible_number(question, data):
+    """A share of 500% or -5 data breaches is a typing mistake, not an answer."""
+    value = data.get('numerical_value')
+    if question is None or value is None or data.get('not_applicable'):
+        return
+    low, high = question.numerical_min, question.numerical_max
+    if not within_limits(value, low, high):
+        limits = ' and '.join(filter(None, (
+            None if low is None else f'at least {low.normalize():f}',
+            None if high is None else f'at most {high.normalize():f}',
+        )))
+        raise serializers.ValidationError({'numerical_value': f'The number must be {limits}.'})
+
+
+class AnswerSerializer(RequestLanguageMixin, serializers.ModelSerializer):
+    question_text = serializers.SerializerMethodField()
     choice_text = serializers.SerializerMethodField()
-    choices_display = serializers.CharField(source='get_selected_choices_display', read_only=True)
+    choices_display = serializers.SerializerMethodField()
     documents = UserDocumentSerializer(many=True, read_only=True)
     total_score = serializers.IntegerField(source='get_total_score', read_only=True)
     # "📎 Belge (+N pt)" points this answer earns with its attached documents
@@ -511,13 +544,19 @@ class AnswerSerializer(serializers.ModelSerializer):
                   'numerical_value', 'answered_at', 'total_score', 'document_bonus', 'documents']
     
     def validate(self, data):
-        reject_not_applicable(data.get('question') or getattr(self.instance, 'question', None), data.get('not_applicable'))
+        question = data.get('question') or getattr(self.instance, 'question', None)
+        reject_not_applicable(question, data.get('not_applicable'))
+        reject_impossible_number(question, data)
         return data
 
+    def get_question_text(self, obj):
+        return self._text(obj.question)
+
     def get_choice_text(self, obj):
-        if obj.choice:
-            return obj.choice.text
-        return None
+        return self._choice_text(obj.choice)
+
+    def get_choices_display(self, obj):
+        return obj.get_selected_choices_display(self._choice_text)
 
 
 class AnswerCreateSerializer(serializers.ModelSerializer):
@@ -578,6 +617,7 @@ class AnswerCreateSerializer(serializers.ModelSerializer):
                 {'choice': 'The selected choice does not belong to this question.'}
             )
         reject_not_applicable(question, data.get('not_applicable'))
+        reject_impossible_number(question, data)
         # N/A answers must not carry any choice selection — clear them so the
         # DB is consistent and scoring logic can rely solely on not_applicable=True.
         if data.get('not_applicable'):

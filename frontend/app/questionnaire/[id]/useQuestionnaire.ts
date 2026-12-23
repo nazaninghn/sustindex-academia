@@ -12,7 +12,8 @@ import { emitDataChange } from '@/lib/events';
 import logger from '@/lib/logger';
 import { loc, cleanQuestionText } from '@/components/questionnaire/utils';
 import {
-  allowsNotApplicable, griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, phaseMatchName, toggleSelection,
+  acceptedNumber, allowsNotApplicable, griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, numberProblem,
+  phaseMatchName, toggleSelection,
 } from '@/lib/questionnaire-answers';
 import { isQuestionVisible, nextVisibleIdx, prevVisibleIdx, type GivenAnswers } from '@/lib/questionnaire-visibility';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
@@ -171,6 +172,7 @@ export function useQuestionnaire() {
       // as "answered" for resume purposes — if a record exists, the user has
       // already visited and progressed past that question.
       const answeredQIds = new Set<number>();
+      const byId         = new Map(qs.map((question) => [question.id, question]));
       const needsAnswer  = new Set(qs.filter((question) => !allowsNotApplicable(question)).map((question) => question.id));
 
       for (const ans of attempt.answers || []) {
@@ -183,6 +185,8 @@ export function useQuestionnaire() {
         // Marked N/A before that was no longer possible here: ask the question again.
         if (ans.not_applicable && needsAnswer.has(ans.question)) continue;
         if (ans.not_applicable)   preNA[ans.question]        = true;
+        // The same for a number saved before impossible ones were refused.
+        else if (numberProblem(preNumerical[ans.question], byId.get(ans.question) ?? {}, 'en')) continue;
         answeredQIds.add(ans.question);
       }
       setAnswers(preAnswers);
@@ -260,7 +264,7 @@ export function useQuestionnaire() {
     naAnswers[qItem.id] ||
     (answers[qItem.id] ?? []).length > 0 ||
     (textAnswers[qItem.id] ?? '').trim().length > 0 ||
-    normaliseNumberInput(numericalAnswers[qItem.id]) !== null
+    acceptedNumber(numericalAnswers[qItem.id], qItem) !== null
   ).length;
   const visibleTotal  = visibleQuestions.length;
   const progress      = visibleTotal > 0 ? Math.round((answeredCount / visibleTotal) * 100) : 0;
@@ -286,8 +290,8 @@ export function useQuestionnaire() {
   const hasChoices  = (q?.choices?.length ?? 0) > 0 && !isTextType && !isNumericalType;
   /** Multi-select when flagged allow_multiple OR typed 'multi' (some rows carry only one). */
   const isMulti     = isMultiSelect(q);
-  /** The typed number in API form ("12,5" → "12.5"), or null when it is not a number. */
-  const numericalParsed = isNumericalType ? normaliseNumberInput(numericalValue) : null;
+  /** The typed number in API form ("12,5" → "12.5"), or null when it is not a number or not a possible one. */
+  const numericalParsed = isNumericalType && q ? acceptedNumber(numericalValue, q) : null;
 
   const canSubmit =
     isNA ||
@@ -305,8 +309,10 @@ export function useQuestionnaire() {
     }
     if (isNumericalType) {
       return numericalValue.trim()
-        ? (tr ? `"${numericalValue.trim()}" geçerli bir sayı değil. Örnek: 45 veya 12,5. Bilmiyorsanız "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.`
-              : `"${numericalValue.trim()}" is not a valid number. Example: 45 or 12.5. If it does not apply, tick "Not applicable".`)
+        ? normaliseNumberInput(numericalValue) !== null
+          ? numberProblem(numericalValue, q ?? {}, lang)
+          : (tr ? `"${numericalValue.trim()}" geçerli bir sayı değil. Örnek: 45 veya 12,5. Bilmiyorsanız "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.`
+                : `"${numericalValue.trim()}" is not a valid number. Example: 45 or 12.5. If it does not apply, tick "Not applicable".`)
         : (tr ? 'Lütfen sayısal bir değer girin (örnek: 45 veya 12,5) ya da "Bu soru geçerli değil (N/A)" seçeneğini işaretleyin.'
               : 'Please enter a number (e.g. 45 or 12.5) or tick "Not applicable".');
     }
@@ -363,13 +369,13 @@ export function useQuestionnaire() {
   const isPhaseComplete = useCallback((phaseNum: number): boolean => {
     const boundary = phaseBoundaries[phaseNum];
     if (!boundary) return true; // phase not present → treat as complete
-    return boundary.qIds.every((qid) =>
-      naAnswers[qid] ||
-      (answers[qid] ?? []).length > 0 ||
-      (textAnswers[qid] ?? '').trim().length > 0 ||
-      normaliseNumberInput(numericalAnswers[qid]) !== null
+    return questions.slice(boundary.start, boundary.end + 1).filter((x) => boundary.qIds.includes(x.id)).every((x) =>
+      naAnswers[x.id] ||
+      (answers[x.id] ?? []).length > 0 ||
+      (textAnswers[x.id] ?? '').trim().length > 0 ||
+      acceptedNumber(numericalAnswers[x.id], x) !== null
     );
-  }, [phaseBoundaries, naAnswers, answers, textAnswers, numericalAnswers]);
+  }, [questions, phaseBoundaries, naAnswers, answers, textAnswers, numericalAnswers]);
 
   /**
    * The highest GRI phase the user may currently access.
@@ -735,7 +741,7 @@ export function useQuestionnaire() {
       const done = !!naAnswers[qItem.id] ||
         (answers[qItem.id] ?? []).length > 0 ||
         (textAnswers[qItem.id] ?? '').trim().length > 0 ||
-        normaliseNumberInput(numericalAnswers[qItem.id]) !== null;
+        acceptedNumber(numericalAnswers[qItem.id], qItem) !== null;
       ch.total += 1;
       ch.idxs.push(i);
       if (done) ch.answered += 1;

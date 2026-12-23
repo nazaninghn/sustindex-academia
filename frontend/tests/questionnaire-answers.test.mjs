@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isMultiSelect, isExclusiveChoice, toggleSelection, parseNumberInput,
-  normaliseNumberInput, splitBilingual, localText, isYesChoice,
+  normaliseNumberInput, acceptedNumber, numberProblem, splitBilingual, localText, isYesChoice,
   phaseMatchName, griPhaseOf, allowsNotApplicable, gateNote,
 } from '../lib/questionnaire-answers.ts';
 
@@ -129,4 +129,19 @@ test('a core criterion is in no GRI phase in either language', () => {
 test('without an English name the localised name is matched', () => {
   assert.equal(griPhaseOf({ category_name: 'GRI 2: General Disclosures' })?.num, 2);
   assert.equal(phaseMatchName(null), '');
+});
+
+test('impossible numbers are not accepted, and the message names the limits', () => {
+  const share = { numerical_min: '0.00', numerical_max: '100.00' };
+  const count = { numerical_min: '0.00', numerical_max: null };
+  const change = { numerical_min: null, numerical_max: '100.00' };
+  for (const [raw, q, expected] of [
+    ['0', share, '0'], ['%100', share, '100'], ['100,004', share, '100'], ['100,01', share, null], ['500', share, null], ['-1', share, null],
+    ['-5', count, null], ['5000', count, '5000'], ['-250', change, '-250'], ['101', change, null], ['500', {}, '500'], ['yok', share, null], ['', share, null],
+  ]) assert.equal(acceptedNumber(raw, q), expected, raw);
+  assert.equal(numberProblem('500', share, 'tr'), 'Bu soruda sayı 0 ile 100 arasında olmalıdır.');
+  assert.equal(numberProblem('-5', count, 'en'), 'The number must be at least 0.');
+  assert.equal(numberProblem('101', change, 'tr'), 'Bu soruda sayı en fazla 100 olmalıdır.');
+  assert.equal(numberProblem('abc', share, 'en'), 'Enter a number only (e.g. 45 or 12.5).');
+  for (const fine of ['', '  ', '45', '12,5', null]) assert.equal(numberProblem(fine, share, 'tr'), '');
 });

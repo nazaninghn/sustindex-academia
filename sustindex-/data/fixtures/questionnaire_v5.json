@@ -1588,7 +1588,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -1921,7 +1922,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -2157,7 +2160,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -2518,7 +2522,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -2655,7 +2661,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -3130,7 +3138,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -3239,7 +3249,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -3545,7 +3557,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -3766,7 +3779,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -3906,7 +3921,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -3959,7 +3975,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -4097,7 +4114,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "15.00"
     }
   },
   {
@@ -4573,7 +4592,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -4739,7 +4759,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -4849,7 +4871,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -4935,7 +4958,8 @@
       "document_bonus_label_tr": "",
       "document_bonus_label_en": "",
       "condition_note_tr": "Yalnızca su stresli bölgelerde faaliyetiniz varsa yanıtlayın; yoksa \"Bu soru geçerli değil (N/A)\" seçin.",
-      "condition_note_en": "Answer only if you operate in water-stressed areas; otherwise select \"Not applicable\"."
+      "condition_note_en": "Answer only if you operate in water-stressed areas; otherwise select \"Not applicable\".",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -5016,7 +5040,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -5097,7 +5122,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -5207,7 +5234,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "-100.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -5596,7 +5625,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -5793,7 +5824,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -5930,7 +5963,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -6289,7 +6324,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -6318,7 +6354,8 @@
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
       "document_bonus_label_en": "",
-      "conditional_on_min_value": "0.01"
+      "conditional_on_min_value": "0.01",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -6427,7 +6464,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -6622,7 +6661,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -6760,7 +6801,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -6955,7 +6997,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "-100.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -7093,7 +7137,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -7259,7 +7304,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -7340,7 +7387,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -7450,7 +7499,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -7617,7 +7667,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -7727,7 +7778,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -7808,7 +7861,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -7836,7 +7891,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -8085,7 +8142,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -8362,7 +8421,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -8668,7 +8729,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -9114,7 +9177,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -9308,7 +9373,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -9642,7 +9709,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -9671,7 +9739,8 @@
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
       "document_bonus_label_en": "",
-      "conditional_on_min_value": "1.00"
+      "conditional_on_min_value": "1.00",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -9948,7 +10017,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -10030,7 +10101,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -10100,7 +10172,9 @@
       ],
       "conditional_on_question": 2110,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -10321,7 +10395,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -10515,7 +10591,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -10765,7 +10842,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -10793,7 +10872,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -11100,7 +11181,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -11267,7 +11350,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -11433,7 +11518,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -11561,7 +11648,9 @@
       ],
       "conditional_on_question": 2156,
       "conditional_on_min_score": 1,
-      "bonus_points": 0
+      "bonus_points": 0,
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -11645,7 +11734,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -12062,7 +12153,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -12143,7 +12236,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -12367,7 +12461,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -12451,7 +12546,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -12532,7 +12629,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -12613,7 +12712,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -12642,7 +12742,8 @@
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
       "document_bonus_label_en": "",
-      "conditional_on_min_value": "1.00"
+      "conditional_on_min_value": "1.00",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -12779,7 +12880,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00"
     }
   },
   {
@@ -12888,7 +12990,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -12969,7 +13073,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13106,7 +13211,8 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13271,7 +13377,9 @@
       "bonus_points": 0,
       "document_bonus_points": 5,
       "document_bonus_label_tr": "LEED/BREEAM/EDGE sertifikaları",
-      "document_bonus_label_en": "LEED/BREEAM/EDGE certificates"
+      "document_bonus_label_en": "LEED/BREEAM/EDGE certificates",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13352,7 +13460,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13433,7 +13543,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13738,7 +13850,9 @@
       "bonus_points": 0,
       "document_bonus_points": 3,
       "document_bonus_label_tr": "Deneme kayıt verileri",
-      "document_bonus_label_en": "Trial registration data"
+      "document_bonus_label_en": "Trial registration data",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13766,7 +13880,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -13903,7 +14019,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -14152,7 +14270,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -14485,7 +14605,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -14513,7 +14635,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -14821,7 +14945,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {
@@ -14849,7 +14975,9 @@
       "bonus_points": 0,
       "document_bonus_points": 0,
       "document_bonus_label_tr": "",
-      "document_bonus_label_en": ""
+      "document_bonus_label_en": "",
+      "numerical_min": "0.00",
+      "numerical_max": "100.00"
     }
   },
   {

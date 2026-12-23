@@ -32,6 +32,9 @@ fixture match the master document; review it before deploying.
   options, not by adding up option scores: G2 I ("4+ fonksiyon=6, 2–3=4, 1=2, 0=0") and
   the follow-up of G4 ("3+ paydaş grubu dahil edilmişse +1 puan bonus").
   The source has no "Hiçbiri" option there, so the 0 band only applies to an empty answer.
+- **Number limits** are not printed in the source. They follow from what is asked: a share
+  is 0–100, a count or a measurement starts at 0, a change against a base year is at most
+  100 and may be negative. Exceptions are listed in `NUMBER_LIMITS` in the script.
 - **Follow-up conditions** come from the line above each follow-up: a number ("≥60%",
   "LTIR > 0") is compared with the number entered, "A veya B" opens it for those two
   options only and "Her durumda" always asks it. Four conditions cannot be told from
@@ -328,6 +331,12 @@ fixture match the master document; review it before deploying.
 
 ## Scores (40)
 
+- **G4 COND:I:0 (q1857)** c6363 "Çalışanlar": 0 → 1
+- **G4 COND:I:0 (q1857)** c6364 "Müşteriler / son kullanıcılar": 0 → 1
+- **G4 COND:I:0 (q1857)** c6365 "Tedarikçiler": 0 → 1
+- **G4 COND:I:0 (q1857)** c6366 "Yatırımcılar / finansörler": 0 → 1
+- **G4 COND:I:0 (q1857)** c6367 "STK / topluluk temsilcileri": 0 → 1
+- **G4 COND:I:0 (q1857)** c6368 "Düzenleyici kurumlar": 0 → 1
 - **G16 P (q1909)** c6546 "Bağımsız bölüm olarak yayımlanmış; kartel davranışına sıfır tolerans; YK onaylı": 2 → 4
 - **G16 P (q1909)** c6547 "Daha geniş bir etik kodun içinde yayımlanmış": 2 → 3
 - **G16 R (q1913)** c6555 "Onaylanmış ihlal yok; sistematik uyum programı aktif": 12 → 4
@@ -362,12 +371,6 @@ fixture match the master document; review it before deploying.
 - **RET-12 SEC (q2259)** c7528 "Yüksek riskli fabrikalar denetlendi; boşluk belirlendi; plan devrede": 12 → 7
 - **RET-12 SEC (q2259)** c7529 "Fabrika denetimleri yasal ücret uyumunu kapsıyor; yaşam ücreti analizi yok": 7 → 3
 - **RET-12 SEC (q2259)** c7530 "Ücret denetimi yok": 3 → 0
-- **G4 COND:I:0 (q1857)** c6363 "Çalışanlar": 0 → 1
-- **G4 COND:I:0 (q1857)** c6364 "Müşteriler / son kullanıcılar": 0 → 1
-- **G4 COND:I:0 (q1857)** c6365 "Tedarikçiler": 0 → 1
-- **G4 COND:I:0 (q1857)** c6366 "Yatırımcılar / finansörler": 0 → 1
-- **G4 COND:I:0 (q1857)** c6367 "STK / topluluk temsilcileri": 0 → 1
-- **G4 COND:I:0 (q1857)** c6368 "Düzenleyici kurumlar": 0 → 1
 
 ## Question type (28)
 
@@ -509,6 +512,86 @@ fixture match the master document; review it before deploying.
 - EC7 I (q2143)
 - EC8 I (q2148)
 - EC9 I (q2153)
+
+## Number limits (77)
+
+- **G1** (q1841): 0 … no limit — "Son 12 ayda kaç YK toplantısında ESG gündem maddesi olarak ele alındı?"
+- **G3** (q1851): 0 … 100 — "Değişken ücretin yüzde kaçı ESG KPI'larına bağlı?"
+- **G4** (q1858): 0 … no limit — "Belirlenen önemli konu sayısı kaçtır?"
+- **G7** (q1870): 0 … 100 — "Çalışanların yüzde kaçı toplu iş sözleşmesiyle kapsanıyor?"
+- **G8** (q1874): 0 … 100 — "Son 12 ayda yolsuzlukla mücadele eğitimi alan çalışan oranı kaçtır?"
+- **G11** (q1890): 0 … 100 — "Son rapordaki GRI açıklama tamamlanma oranı nedir?"
+- **G12** (q1893): 0 … 100 — "Raporlama yılında yeni tedarikçilerin yüzde kaçı ESG kriterleriyle tarandı?"
+- **G14** (q1903): 0 … no limit — "EVG&D kaç yıllık trend verisiyle raporlanıyor?"
+- **G16** (q1910): 0 … 100 — "Son raporlama yılında ticari rollerdeki çalışanların yüzde kaçı rekabet hukuku eğitimi aldı?"
+- **E1** (q1917): 0 … no limit — "Son raporlama yılındaki toplam Kapsam 1 + 2 emisyonu (tCO₂e) nedir?"
+- **E1** (q1918): no limit … 100 — "Baz yıla kıyasla Kapsam 1 + 2 mutlak emisyon azalma yüzdesi nedir?"
+- **E2** (q1922): 0 … 15 — "Ölçülen Kapsam 3 kategori sayısı kaçtır? (GHG Protokolü 15 kategori baz alınır)"
+- **E5** (q1938): 0 … no limit — "Uyguladığınız dahili karbon fiyatı (USD/tCO₂e) nedir?"
+- **E6** (q1943): 0 … 100 — "Toplam enerji tüketimi içinde yenilenebilir enerji payı nedir?"
+- **E6** (q1946): no limit … 100 — "Baz yıla kıyasla enerji yoğunluğu iyileşme yüzdesi nedir?"
+- **E7** (q1949): no limit … 100 — "Su stresli bölgelerdeki toplam su çekiminin yüzde kaçı azaltıldı (baz yıla göre)?"
+- **E7** (q1951): no limit … 100 — "Su stresli bölgelerdeki tesislerde su yoğunluğu iyileşme yüzdesi nedir?"
+- **E8** (q1953): 0 … 100 — "Toplam atık saptırma oranı nedir? (geri dönüşüm + yeniden kullanım + geri kazanım; depolama ve yakma hariç)"
+- **E8** (q1956): -100 … 100 — "Saptırma oranı son 3 yılda yıllık ortalama kaç yüzde puanı arttı?"
+- **E11** (q1969): 0 … 100 — "Raporlama yılında yeni tedarikçilerin yüzde kaçı çevresel kriterlerle tarandı?"
+- **E12** (q1976): 0 … 100 — "Tedarik hacminin yüzde kaçı ormansızlaşma-özgür sertifikalı veya doğrulanmış?"
+- **E13** (q1980): 0 … 100 — "Tüm varlıkların yüzde kaçı fiziksel iklim riski değerlendirmesinden (WRI Aqueduct, IPCC veya eşdeğer) geçirildi?"
+- **S1** (q1993): 0 … no limit — "Son 12 ayda 200.000 çalışma saatine göre Kayıp İş Günü Kaza Oranı (LTIR) nedir?"
+- **S1** (q1994): 0 … no limit — "Aynı dönemde Toplam Kayıt Edilebilir Kaza Oranı (TRIR) nedir?"
+- **S2** (q1997): 0 … 100 — "Son raporlama yılında İSG eğitimi alan çalışan oranı nedir?"
+- **S3** (q2003): 0 … 100 — "Stres veya tükenmişlik kaynaklı hastalık devamsızlık oranı (%) nedir?"
+- **S4** (q2007): 0 … no limit — "Gönüllü çalışan devir oranı (son raporlama yılı) nedir?"
+- **S5** (q2013): -100 … 100 — "Kadın-erkek medyan ücret boşluğu (%) nedir?"
+- **S6** (q2017): 0 … no limit — "CEO toplam ücreti / medyan çalışan ücreti oranı nedir?"
+- **S7** (q2022): 0 … 100 — "Ebeveyn iznine hak kazananların yüzde kaçı izni fiilen kullandı?"
+- **S7** (q2024): 0 … 100 — "Ebeveyn izni sonrası 12 ay elde tutma oranı (%) nedir?"
+- **S8** (q2027): 0 … no limit — "Etkilenen çalışanlara önceden verilen bildirim süresi kaç haftaydı?"
+- **S9** (q2032): 0 … no limit — "Çalışan başına yıllık ortalama eğitim süresi kaç saattir?"
+- **S9** (q2035): 0 … 100 — "İç terfi oranı nedir? (terfi eden / toplam çalışan)"
+- **S10** (q2037): 0 … 100 — "Yönetim kurulunda kadın üye oranı nedir?"
+- **S10** (q2038): 0 … 100 — "Orta ve üst yönetimde kadın oranı nedir?"
+- **S12** (q2046): 0 … 100 — "Çalışanlar arasında engelli birey oranı nedir?"
+- **S14** (q2055): 0 … 100 — "Yeni tedarikçilerin yüzde kaçı insan hakları anketi ile tarandı?"
+- **S16** (q2065): 0 … 100 — "Çalışanların yüzde kaçı toplu iş sözleşmesiyle (TİS) kapsanıyor?"
+- **S19** (q2080): 0 … 100 — "Tier 1 tedarikçilerin yüzde kaçı için ücret boşluğu analizi tamamlandı?"
+- **S20** (q2086): 0 … 100 — "Son raporlama yılında yüksek riskli fabrikaların yüzde kaçı bağımsız ücret denetimine tabi tutuldu?"
+- **S22** (q2097): 0 … no limit — "Son 12 ayda bildirilebilir nitelikte kaç veri ihlali yaşandı?"
+- **S22** (q2098): 0 … no limit — "Ortalama ihlal çözüm süresi kaç gündü?"
+- **S24** (q2107): 0 … 100 — "Gelir ağırlıklı ürün hatlarının yüzde kaçı için LCA tamamlandı?"
+- **S24** (q2109): 0 … no limit — "Son 12 ayda kaç ürün geri çağırması (recall) yaşandı?"
+- **S24** (q2111): 0 … 100 — "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?"
+- **EC2** (q2118): 0 … 100 — "Son raporlama yılında ticari rollerdeki çalışanların yüzde kaçı yolsuzlukla mücadele eğitimi aldı?"
+- **EC3** (q2124): 0 … no limit — "EVG&D kaç yıllık karşılaştırmalı veriyle raporlanıyor?"
+- **EC5** (q2132): 0 … 100 — "Önemli faaliyet bölgelerinde toplam tedarik harcamasının yüzde kaçı yerel tedarikçilere yapılıyor?"
+- **EC5** (q2133): 0 … 100 — "Önemli faaliyet lokasyonlarında üst yönetimin yüzde kaçı yerel personelden oluşuyor?"
+- **EC7** (q2143): 0 … 100 — "Toplam sermaye harcamasının yüzde kaçı taxonomy uyumlu veya yeşil olarak sınıflandırıldı?"
+- **EC8** (q2148): 0 … 100 — "Raporlama yılında önemli sermaye kararlarının yüzde kaçı ESG değerlendirmesinden geçirildi?"
+- **EC9** (q2153): 0 … 100 — "Toplam Ar-Ge harcamasının yüzde kaçı sürdürülebilirlik odaklı ürün/süreç geliştirmeye ayrılıyor?"
+- **EC9** (q2157): 0 … 100 — "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?"
+- **AG-02** (q2160): 0 … 100 — "Hacmin yüzde kaçı ormansızlaşma-özgür olarak doğrulandı?"
+- **EN-04** (q2174): 0 … 100 — "Toplam enerji üretimi veya satış kapasitesinde sıfır-karbon kaynaklarının payı nedir?"
+- **EN-06** (q2176): no limit … 100 — "Su yoğunluğu (m³ / MWh veya üretim birimi) baz yıla göre ne kadar iyileşti?"
+- **FIN-01** (q2184): 0 … no limit — "Portföyün kaç trilyon USD'si ölçüm kapsamında?"
+- **FIN-03** (q2187): 0 … 100 — "ESG değerlendirmesi yapılan yeni kredi / yatırım işlemlerinin oranı nedir?"
+- **FIN-05** (q2189): 0 … 100 — "Toplam yeni kredi / AUM içinde sürdürülebilir finans (taxonomy uyumlu veya eşdeğeri) payı nedir?"
+- **FIN-07** (q2191): 0 … no limit — "Son 12 ayda bildirilebilir nitelikte kaç müşteri veri ihlali yaşandı?"
+- **FIN-07** (q2192): 0 … no limit — "Veri ihlallerinin ortalama çözüm süresi kaç gündü?"
+- **FIN-11** (q2196): 0 … no limit — "CEO toplam ücreti / medyan çalışan ücreti oranı nedir?"
+- **MFG-02** (q2199): 0 … 100 — "Toplam giriş malzemelerinde geri dönüştürülmüş veya yeniden kullanılmış içerik payı nedir?"
+- **MFG-04** (q2201): no limit … 100 — "Enerji yoğunluğu (GJ / çıktı tonu veya eşdeğer) baz yıla kıyasla ne kadar iyileşti?"
+- **MFG-08** (q2205): no limit … 100 — "Su yoğunluğu (m³ / üretim birimi) baz yıla göre ne kadar iyileşti?"
+- **CON-01** (q2210): 0 … 100 — "Yönetilen / sahip olunan portföyün yüzde kaçı (zemin alanı veya varlık değeri bazında) yeşil bina sertifikasına sahip?"
+- **CON-03** (q2212): 0 … 100 — "Yönetilen portföyün yüzde kaçı EPC B veya üzeri (ya da eşdeğer) enerji performans sınıflandırmasına sahip?"
+- **CON-05** (q2214): 0 … 100 — "Tüm projeler genelinde inşaat ve yıkım atığı saptırma oranı nedir?"
+- **HC-03** (q2224): 0 … 100 — "Raporlama yılında tamamlanan klinik denemelerin yüzde kaçının sonuçları 12 ay içinde yayımlandı?"
+- **HC-03** (q2225): 0 … 100 — "Tüm klinik denemeler WHO onaylı kayıt kuruluşuna kaydedildi mi? (% olarak)"
+- **HC-07** (q2229): 0 … 100 — "Sağlık profesyoneli çalışanların yüzde kaçı yasal minimumun üzerinde sürekli mesleki gelişim (CPD) alıyor?"
+- **TECH-03** (q2237): 0 … 100 — "Ürün geri alma programı kapsamında cihazların yüzde kaçı yeniden kullanım, yenileme veya geri dönüşüme yönlendiriliyor?"
+- **RET-02** (q2248): 0 … 100 — "Tüm ambalajların yüzde kaçı geri dönüştürülebilir, yeniden kullanılabilir veya kompostlanabilir?"
+- **RET-02** (q2249): 0 … 100 — "Birincil ambalajlarda plastik azaltma hedefi (baz yıla göre %) nedir?"
+- **AG-11** (q9001): 0 … 100 — "Hacmin yüzde kaçı sertifikalı?"
+- **RET-09** (q9002): 0 … 100 — "Kendi marka ürünlerin yüzde kaçı cruelty-free sertifikalı?"
 
 ## Selection count bands (2)
 
