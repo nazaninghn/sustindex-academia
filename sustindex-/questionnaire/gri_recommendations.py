@@ -82,14 +82,14 @@ def maturity_label(pct: float, lang: str = 'en') -> str:
     band = _band(pct)
     labels = {
         'en': {
-            'excellent':  'Leading',
+            'excellent':  'Mature',
             'good':       'Established',
             'developing': 'Developing',
             'initial':    'Initial',
             'critical':   'Critical',
         },
         'tr': {
-            'excellent':  'Lider',
+            'excellent':  'Olgun',
             'good':       'Yerleşik',
             'developing': 'Gelişmekte',
             'initial':    'Başlangıç',
@@ -192,13 +192,13 @@ _RECS = {
         'excellent': [
             {
                 'title': 'Embed Integrated Thinking (IR Framework)',
-                'description': 'Your governance maturity is leading-class. Consider publishing an Integrated Report aligned to IIRC/VRF principles, linking financial and non-financial value creation.',
+                'description': 'Your answers show mature governance practice. Consider publishing an Integrated Report aligned to IIRC/VRF principles, linking financial and non-financial value creation.',
                 'gri_standard': 'GRI 2-22 · IIRC Framework',
                 'timeline_days': 365,
                 'effort': 'High',
                 'quick_win': 'Map your existing disclosures to the six capitals of the Integrated Reporting Framework.',
                 'title_tr': 'Entegre Düşünceyi Kurumsallaştırın (Entegre Raporlama Çerçevesi)',
-                'description_tr': 'Yönetişim olgunluğunuz lider düzeyde. Finansal ve finansal olmayan değer yaratımını birbirine bağlayan, IIRC/VRF ilkeleriyle uyumlu bir Entegre Rapor yayımlamayı değerlendirin.',
+                'description_tr': 'Yanıtlarınız olgun yönetişim uygulamaları gösteriyor. Finansal ve finansal olmayan değer yaratımını birbirine bağlayan, IIRC/VRF ilkeleriyle uyumlu bir Entegre Rapor yayımlamayı değerlendirin.',
                 'quick_win_tr': "Mevcut açıklamalarınızı Entegre Raporlama Çerçevesi'ndeki altı sermaye öğesiyle eşleştirin.",
             },
         ],
@@ -293,13 +293,13 @@ _RECS = {
         'excellent': [
             {
                 'title': 'Achieve Net-Zero & Nature-Positive Commitments',
-                'description': 'Environmental leadership is confirmed. Formalise a net-zero commitment with interim milestones and disclose against TCFD + TNFD for comprehensive climate & nature transparency.',
+                'description': 'Your answers show mature environmental practice. Formalise a net-zero commitment with interim milestones and disclose against TCFD + TNFD for comprehensive climate & nature transparency.',
                 'gri_standard': 'GRI 305-5 · TCFD · TNFD',
                 'timeline_days': 365,
                 'effort': 'High',
                 'quick_win': 'Publish your net-zero roadmap with verified milestones.',
                 'title_tr': 'Net Sıfır ve Doğa Pozitif Taahhütlerini Hayata Geçirin',
-                'description_tr': "Çevresel liderliğiniz doğrulandı. Ara hedefler içeren bir net sıfır taahhüdünü resmileştirin; iklim ve doğa konusunda kapsamlı şeffaflık için TCFD ve TNFD'ye göre açıklama yapın.",
+                'description_tr': "Yanıtlarınız olgun çevre uygulamaları gösteriyor. Ara hedefler içeren bir net sıfır taahhüdünü resmileştirin; iklim ve doğa konusunda kapsamlı şeffaflık için TCFD ve TNFD'ye göre açıklama yapın.",
                 'quick_win_tr': 'Doğrulanmış kilometre taşları içeren net sıfır yol haritanızı yayımlayın.',
             },
         ],
@@ -394,13 +394,13 @@ _RECS = {
         'excellent': [
             {
                 'title': 'Benchmark Against UN SDGs and Social Value Reporting',
-                'description': 'Social leadership is confirmed. Quantify your social value creation using SROI methodology and map all programmes directly to the SDGs for investor and donor reporting.',
+                'description': 'Your answers show mature social practice. Quantify your social value creation using SROI methodology and map all programmes directly to the SDGs for investor and donor reporting.',
                 'gri_standard': 'GRI 413-1 · SDGs 1,3,8,10',
                 'timeline_days': 270,
                 'effort': 'High',
                 'quick_win': 'Commission a social value assessment (SROI) for the flagship community programme.',
                 'title_tr': 'BM Sürdürülebilir Kalkınma Amaçları ve Sosyal Değer Raporlamasına Göre Kıyaslama Yapın',
-                'description_tr': 'Sosyal liderliğiniz doğrulandı. Yarattığınız sosyal değeri SROI metodolojisiyle ölçün; yatırımcı ve bağışçı raporlaması için tüm programları doğrudan Sürdürülebilir Kalkınma Amaçları ile eşleştirin.',
+                'description_tr': 'Yanıtlarınız olgun sosyal uygulamalar gösteriyor. Yarattığınız sosyal değeri SROI metodolojisiyle ölçün; yatırımcı ve bağışçı raporlaması için tüm programları doğrudan Sürdürülebilir Kalkınma Amaçları ile eşleştirin.',
                 'quick_win_tr': 'Öncü toplum programınız için bir sosyal değer değerlendirmesi (SROI) yaptırın.',
             },
         ],
@@ -462,13 +462,13 @@ _RECS = {
         'excellent': [
             {
                 'title': 'Lead Sector Transformation Initiatives',
-                'description': 'Your sector ESG performance is leading. Take an active role in industry standard-setting groups and share best practices through published case studies.',
+                'description': 'Your answers show mature practice on the topics of your sector. Take an active role in industry standard-setting groups and share best practices through published case studies.',
                 'gri_standard': 'GRI 2-28 · GRI 2-29',
                 'timeline_days': 365,
                 'effort': 'Low',
                 'quick_win': 'Publish a sector sustainability best-practice case study.',
                 'title_tr': 'Sektör Dönüşümüne Öncülük Edin',
-                'description_tr': 'Sektörünüzdeki ESG performansınız lider düzeyde. Sektörün standart belirleme gruplarında aktif rol alın ve en iyi uygulamaları vaka çalışmaları yayımlayarak paylaşın.',
+                'description_tr': 'Yanıtlarınız sektörünüze özgü konularda olgun uygulamalar gösteriyor. Sektörün standart belirleme gruplarında aktif rol alın ve en iyi uygulamaları vaka çalışmaları yayımlayarak paylaşın.',
                 'quick_win_tr': 'Sektörünüzdeki en iyi sürdürülebilirlik uygulamasına dair bir vaka çalışması yayımlayın.',
             },
         ],
@@ -554,7 +554,10 @@ def maturity_narrative(pct: float, lang: str = 'en', esg: bool = True) -> str:
     """Return a one-paragraph interpretation of the score for use in reports.
 
     `esg=False` is for a survey about another subject: the text then speaks of
-    "this questionnaire" instead of ESG practice."""
+    "this questionnaire" instead of ESG practice.
+
+    The score comes from the company's own answers. The text must not claim more than that: no
+    comparison with other companies (there is none), no compliance, nothing "confirmed"."""
     band = _band(pct)
     if not esg:
         return _GENERAL_NARRATIVES.get(lang, _GENERAL_NARRATIVES['en'])[band].format(pct=round(pct))
@@ -563,15 +566,15 @@ def maturity_narrative(pct: float, lang: str = 'en', esg: bool = True) -> str:
             'critical':   f'Your current score of {round(pct)}% indicates that foundational ESG practices are largely absent. Immediate action is required to establish basic governance, measurement, and disclosure processes before regulatory and investor expectations intensify.',
             'initial':    f'A score of {round(pct)}% suggests that ESG efforts are underway but remain fragmented and informal. The priority is to formalise commitments, assign ownership, and begin systematic data collection.',
             'developing': f'At {round(pct)}%, your organisation has solid ESG foundations in place. The focus should shift from establishment to performance improvement — tightening targets, expanding scope, and improving disclosure quality.',
-            'good':       f'Your score of {round(pct)}% places you in the upper tier of ESG performers. Key priorities are third-party assurance, deeper supply-chain engagement, and alignment with advanced frameworks such as TCFD and CSRD.',
-            'excellent':  f'A score of {round(pct)}% reflects leading ESG practice. Your challenge is to maintain momentum, drive industry-level change, and move towards integrated value reporting that connects financial and non-financial performance.',
+            'good':       f'According to your answers, a score of {round(pct)}% means that good ESG practice is in place in most areas. Key priorities are third-party assurance, deeper supply-chain engagement, and alignment with advanced frameworks such as TCFD and CSRD.',
+            'excellent':  f'According to your answers, a score of {round(pct)}% means that most of the ESG practices asked about are in place. Your challenge is to maintain momentum, drive industry-level change, and move towards integrated value reporting that connects financial and non-financial performance.',
         },
         'tr': {
-            'critical':   f'Mevcut {round(pct)}% puanınız, temel ESG uygulamalarının büyük ölçüde eksik olduğunu göstermektedir. Düzenleyici ve yatırımcı beklentileri yoğunlaşmadan önce temel yönetişim, ölçüm ve açıklama süreçlerini oluşturmak için acil eylem gerekmektedir.',
-            'initial':    f'{round(pct)}% puanı, ESG çalışmalarının başladığını ancak parçalı ve gayri resmi kaldığını göstermektedir. Öncelik, taahhütleri resmileştirmek, sorumluluk atamak ve sistematik veri toplamaya başlamaktır.',
-            'developing': f'{round(pct)}% ile kuruluşunuz sağlam ESG temelleri atmıştır. Odak noktası artık oluşturma yerine performans iyileştirmesine kaymalıdır — hedeflerin sıkılaştırılması, kapsam genişlemesi ve açıklama kalitesinin artırılması.',
-            'good':       f'{round(pct)}% puanınız sizi ESG performansçılarının üst kademesine yerleştirmektedir. Temel öncelikler, üçüncü taraf güvencesi, daha derin tedarik zinciri etkileşimi ve TCFD ile CSRD gibi gelişmiş çerçevelerle uyumdur.',
-            'excellent':  f'{round(pct)}% puanı, lider ESG pratiğini yansıtmaktadır. Zorluğunuz ivmeyi korumak, sektör düzeyinde değişimi yönlendirmek ve finansal ile finansal olmayan performansı birbirine bağlayan entegre değer raporlamasına geçmektir.',
+            'critical':   f'Mevcut %{round(pct)} puanınız, temel ESG uygulamalarının büyük ölçüde eksik olduğunu göstermektedir. Düzenleyici ve yatırımcı beklentileri yoğunlaşmadan önce temel yönetişim, ölçüm ve açıklama süreçlerini oluşturmak için acil eylem gerekmektedir.',
+            'initial':    f'%{round(pct)} puanı, ESG çalışmalarının başladığını ancak parçalı ve gayri resmi kaldığını göstermektedir. Öncelik, taahhütleri resmileştirmek, sorumluluk atamak ve sistematik veri toplamaya başlamaktır.',
+            'developing': f'%{round(pct)} ile kuruluşunuz sağlam ESG temelleri atmıştır. Odak noktası artık oluşturma yerine performans iyileştirmesine kaymalıdır — hedeflerin sıkılaştırılması, kapsam genişlemesi ve açıklama kalitesinin artırılması.',
+            'good':       f'Yanıtlarınıza göre %{round(pct)} puan, çoğu alanda iyi ESG uygulamalarının yerinde olduğunu göstermektedir. Temel öncelikler, üçüncü taraf güvencesi, daha derin tedarik zinciri etkileşimi ve TCFD ile CSRD gibi gelişmiş çerçevelerle uyumdur.',
+            'excellent':  f'Yanıtlarınıza göre %{round(pct)} puan, sorulan ESG uygulamalarının büyük bölümünün yerinde olduğunu göstermektedir. Bundan sonraki adım ivmeyi korumak, sektör düzeyinde değişimi yönlendirmek ve finansal ile finansal olmayan performansı birbirine bağlayan entegre değer raporlamasına geçmektir.',
         },
     }
     return narratives.get(lang, narratives['en'])[band]

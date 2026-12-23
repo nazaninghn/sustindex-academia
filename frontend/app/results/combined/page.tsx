@@ -14,6 +14,7 @@ import { PHASES, categoryAvailable, phaseOf } from '@/lib/dashboard-data';
 import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
 import type { IndexRow } from '@/lib/gri-content-index';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
+import { aboutReport, maturityLabel, maturityNarrative, scoreBasis } from '@/lib/report-texts';
 import { surveyLabel } from '@/lib/survey-names';
 import { sanitizeHtml, gradeColor, priorityColor, scoreColor, textColor } from '@/lib/utils';
 
@@ -59,30 +60,6 @@ function scoreLabel(pct: number, lang: string): string {
   if (pct >= 40) return lang === 'tr' ? 'Gelişiyor' : 'Developing';
   if (pct >= 20) return lang === 'tr' ? 'Başlangıç' : 'Initial';
   return lang === 'tr' ? 'Kritik' : 'Critical';
-}
-function maturityLabel(score: number, lang: string): string {
-  if (score >= 80) return lang === 'tr' ? 'Lider'     : 'Leader';
-  if (score >= 65) return lang === 'tr' ? 'Gelişmiş'  : 'Advanced';
-  if (score >= 50) return lang === 'tr' ? 'Yönetilen' : 'Managed';
-  if (score >= 35) return lang === 'tr' ? 'Gelişiyor' : 'Developing';
-  return lang === 'tr' ? 'Başlangıç' : 'Initial';
-}
-function maturityNarrative(score: number, lang: string): string {
-  if (score >= 80) return lang === 'tr'
-    ? 'Kuruluşunuz GRI standartlarına tam uyum sağlamış ve sektörde lider konumdadır. ESG performansı sistematik olarak izlenmekte ve kamuoyuyla paylaşılmaktadır.'
-    : 'Your organisation demonstrates full GRI alignment and leads the sector in sustainability maturity. ESG performance is systematically monitored and publicly disclosed.';
-  if (score >= 65) return lang === 'tr'
-    ? 'GRI uygulaması gelişmiş düzeyde olup çoğu alanda güçlü sistemler mevcuttur. Bazı boşluklar kapatıldığında sektör liderliğine ulaşılabilir.'
-    : 'GRI implementation is advanced with strong systems in most areas. Closing remaining gaps will position your organisation as a sector leader.';
-  if (score >= 50) return lang === 'tr'
-    ? 'Temel GRI çerçevesi uygulanmaktadır ancak tutarlılık ve derinlik artırılmalıdır. Ölçüm ve raporlama sistemlerinin güçlendirilmesi öncelikli odak noktası olmalıdır.'
-    : 'Core GRI framework is in place but consistency and depth need strengthening. Prioritise measurement systems and formalising reporting processes.';
-  if (score >= 35) return lang === 'tr'
-    ? 'GRI uyumuna yönelik ilk adımlar atılmış, ancak sistematik bir yaklaşım henüz geliştirilmemiştir. Politikaların resmileştirilmesi ve hedef belirlenmesi kritik öneme sahiptir.'
-    : 'Initial steps toward GRI alignment have been taken but a systematic approach is not yet in place. Formalising policies and setting measurable targets is the critical next step.';
-  return lang === 'tr'
-    ? 'GRI uyumu için önemli çalışmalar gerekmektedir. Acil öncelikler: temel politikaların yazılı hale getirilmesi, sorumlu kişilerin atanması ve veri toplama altyapısının kurulması.'
-    : 'Significant work is required for GRI alignment. Immediate priorities: documenting baseline policies, assigning owners, and establishing data collection infrastructure.';
 }
 
 /* ─── Score Ring SVG ─────────────────────────────────────────── */
@@ -421,7 +398,7 @@ function CombinedReport() {
                   {maturityLabel(combinedScore, lang)}
                 </span>
                 <span style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
-                  {lang === 'tr' ? 'GRI Olgunluk Seviyesi' : 'GRI Maturity Level'}
+                  {lang === 'tr' ? 'Olgunluk Seviyesi' : 'Maturity Level'}
                 </span>
               </div>
             </div>
@@ -445,6 +422,9 @@ function CombinedReport() {
             fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.7,
           }}>
             {maturityNarrative(combinedScore, lang)}
+            <p style={{ marginTop: 8, fontSize: 12, color: 'var(--ink-3)' }}>
+              {scoreBasis(phasesCompleted, phaseTotal, lang)}
+            </p>
           </div>
         </div>
 
@@ -1115,7 +1095,7 @@ function CombinedReport() {
               );
             })}
 
-            {/* GRI Statement of Use */}
+            {/* What this report is */}
             <div style={{ marginTop: 20, padding: '18px 22px', background: 'var(--paper)', border: '2px solid var(--olive-deep)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
                 <div>
@@ -1123,16 +1103,10 @@ function CombinedReport() {
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--olive-deep)',
                     letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8, fontWeight: 700,
                   }}>
-                    {lang === 'tr' ? 'GRI Kullanım Beyanı' : 'GRI Statement of Use'}
+                    {lang === 'tr' ? 'Bu Rapor Hakkında' : 'About This Report'}
                   </div>
                   <p style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.65, maxWidth: 620 }}>
-                    {companyName
-                      ? `${companyName} ${lang === 'tr'
-                          ? `bu raporu GRI Standartları çerçevesini referans alarak hazırlamıştır. ${phasesCompleted}/${phaseTotal} aşama tamamlanmıştır.`
-                          : `has prepared this report with reference to the GRI Standards framework. ${phasesCompleted}/${phaseTotal} phases completed.`}`
-                      : lang === 'tr'
-                        ? `Bu rapor GRI Standartları çerçevesini referans alarak hazırlanmıştır. ${phasesCompleted}/${phaseTotal} aşama tamamlanmıştır.`
-                        : `This report has been prepared with reference to the GRI Standards framework. ${phasesCompleted}/${phaseTotal} phases completed.`}
+                    {aboutReport(companyName, phasesCompleted, phaseTotal, lang)}
                   </p>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
