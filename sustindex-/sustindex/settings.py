@@ -105,7 +105,6 @@ INSTALLED_APPS = [
     'crispy_bootstrap5',
     'ckeditor',
     'import_export',
-    'simple_history',
     # Local apps
     'accounts',
     'questionnaire',
@@ -140,7 +139,6 @@ MIDDLEWARE.extend([
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'simple_history.middleware.HistoryRequestMiddleware',
     'filestore.middleware.StorageFullMiddleware',
 ])
 
@@ -244,8 +242,11 @@ if os.path.exists(BASE_DIR / 'static'):
 else:
     STATICFILES_DIRS = []
 
-# WhiteNoise configuration
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# Where files are kept. "default" is for uploads, see UPLOADS_IN_DATABASE below.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
@@ -265,7 +266,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # at MEDIA_ROOT, set UPLOADS_IN_DATABASE=false to use the disk instead.
 UPLOADS_IN_DATABASE = os.environ.get('UPLOADS_IN_DATABASE', str(ON_RENDER)).lower() == 'true'
 if UPLOADS_IN_DATABASE:
-    DEFAULT_FILE_STORAGE = 'filestore.storage.DatabaseStorage'
+    STORAGES['default'] = {'BACKEND': 'filestore.storage.DatabaseStorage'}
 # All files together, and one file. Keeps uploads from filling up the database.
 UPLOADS_LIMIT_MB = int(os.environ.get('UPLOADS_LIMIT_MB', '500'))
 UPLOADS_FILE_LIMIT_MB = 50

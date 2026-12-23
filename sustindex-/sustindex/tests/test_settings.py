@@ -9,11 +9,17 @@ from django.test import SimpleTestCase
 
 HOST = 'sustindex-backend.onrender.com'
 RENDER = {'RENDER': 'true', 'RENDER_EXTERNAL_HOSTNAME': HOST}
+# The storages are asked from Django itself: it ignores a setting that it no longer knows.
 CODE = """
-import json
-from sustindex import settings as s
-print(json.dumps({k: getattr(s, k, None) for k in ('DEBUG', 'ALLOWED_HOSTS', 'SECRET_KEY', 'SECURE_SSL_REDIRECT',
-                                                     'DEFAULT_FILE_STORAGE')}))
+import json, os
+os.environ['DJANGO_SETTINGS_MODULE'] = 'sustindex.settings'
+import django
+from django.conf import settings as s
+from django.core.files.storage import storages
+django.setup()
+values = {k: getattr(s, k, None) for k in ('DEBUG', 'ALLOWED_HOSTS', 'SECRET_KEY', 'SECURE_SSL_REDIRECT')}
+values.update({name: type(storages[name]).__name__ for name in ('default', 'staticfiles')})
+print(json.dumps(values))
 """
 
 
@@ -55,7 +61,10 @@ class SettingsForEnvironmentTest(SimpleTestCase):
 
     def test_render_keeps_uploaded_files_in_the_database(self):
         """Render's own filesystem is emptied on every deploy."""
-        in_database = 'filestore.storage.DatabaseStorage'
-        self.assertEqual(self.values(**RENDER, SECRET_KEY='k')['DEFAULT_FILE_STORAGE'], in_database)
-        self.assertIsNone(self.values(**RENDER, SECRET_KEY='k', UPLOADS_IN_DATABASE='false')['DEFAULT_FILE_STORAGE'])
-        self.assertIsNone(self.values(DEBUG='True')['DEFAULT_FILE_STORAGE'])
+        self.assertEqual(self.values(**RENDER, SECRET_KEY='k')['default'], 'DatabaseStorage')
+        self.assertEqual(self.values(**RENDER, SECRET_KEY='k', UPLOADS_IN_DATABASE='false')['default'],
+                         'FileSystemStorage')
+        self.assertEqual(self.values(DEBUG='True')['default'], 'FileSystemStorage')
+
+    def test_static_files_are_compressed_and_have_a_hash_in_their_name(self):
+        self.assertEqual(self.values(**RENDER, SECRET_KEY='k')['staticfiles'], 'CompressedManifestStaticFilesStorage')

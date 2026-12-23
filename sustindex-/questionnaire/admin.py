@@ -17,7 +17,6 @@ except ImportError:
     DAL_AVAILABLE = False
     
 from import_export.admin import ImportExportModelAdmin
-from simple_history.admin import SimpleHistoryAdmin
 
 # Dropdown filter disabled due to template issues
 DROPDOWN_FILTER_AVAILABLE = False
@@ -87,7 +86,7 @@ class CategoryInline(admin.TabularInline):
 
 
 @admin.register(Survey)
-class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class SurveyAdmin(ImportExportModelAdmin):
     list_display = ['id', 'name', 'is_active', 'questions_count', 'sessions_count', 'attempts_count', 'created_at']
     list_filter = ['is_active', 'created_at']
     search_fields = ['name', 'description']
@@ -252,7 +251,7 @@ class SurveyAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 # ========== Survey Session Admin ==========
 
 @admin.register(SurveySession)
-class SurveySessionAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class SurveySessionAdmin(ImportExportModelAdmin):
     list_display = ['id', 'survey', 'name', 'start_date', 'end_date', 'status_badge', 'attempts_count', 'is_active']
     list_filter = ['survey' if not DROPDOWN_FILTER_AVAILABLE else ('survey', RelatedDropdownFilter), 'is_active', 'start_date', 'end_date']
     search_fields = ['name', 'description', 'survey__name']
@@ -374,7 +373,7 @@ class AnswerInline(admin.TabularInline):
 # ========== Category Admin ==========
 
 @admin.register(Category)
-class CategoryAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class CategoryAdmin(ImportExportModelAdmin):
     # Fix L-04: add score_weights to list_display — it was defined but never shown.
     list_display = ['id', 'name', 'survey', 'order', 'max_score', 'question_count', 'score_weights']
     list_editable = ['order']
@@ -428,7 +427,7 @@ class CategoryAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 # ========== Question Admin ==========
 
 @admin.register(Question)
-class QuestionAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class QuestionAdmin(ImportExportModelAdmin):
     list_display = ['id', 'survey', 'category', 'order', 'question_type', 'sector', 'text_preview', 'allow_multiple', 'choice_count', 'is_active', 'created_at']
     list_filter = ['survey' if not DROPDOWN_FILTER_AVAILABLE else ('survey', RelatedDropdownFilter), 'category' if not DROPDOWN_FILTER_AVAILABLE else ('category', RelatedDropdownFilter), 'sector', 'is_active', 'allow_multiple', 'question_type', 'created_at']
     list_editable = ['order', 'sector', 'is_active', 'allow_multiple', 'question_type']
@@ -516,7 +515,7 @@ class QuestionAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 # ========== Choice Admin ==========
 
 @admin.register(Choice)
-class ChoiceAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class ChoiceAdmin(ImportExportModelAdmin):
     list_display = ['id', 'question', 'text_preview', 'score', 'order']
     list_filter = ['question__category']
     list_editable = ['score', 'order']
@@ -532,7 +531,7 @@ class ChoiceAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 # ========== QuestionnaireAttempt Admin ==========
 
 @admin.register(QuestionnaireAttempt)
-class QuestionnaireAttemptAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class QuestionnaireAttemptAdmin(ImportExportModelAdmin):
     list_display = [
         'id', 'user_info', 'survey', 'session', 'started_at', 'completion_status', 
         'progress_bar', 'grade_display', 'total_score'
@@ -754,7 +753,7 @@ class QuestionnaireAttemptAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 # ========== Answer Admin ==========
 
 @admin.register(Answer)
-class AnswerAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class AnswerAdmin(ImportExportModelAdmin):
     list_display = ['id', 'attempt', 'question', 'selected_choices_display', 'is_cannot_display', 'answered_at']
     # Fix R12-05: 'attempt' and 'question' in list_display each call str(obj.fk) —
     # without list_select_related that's two extra SELECTs per row in the changelist.
@@ -804,7 +803,7 @@ class AnswerAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
 # ========== UserDocument Admin ==========
 
 @admin.register(UserDocument)
-class UserDocumentAdmin(ImportExportModelAdmin, SimpleHistoryAdmin):
+class UserDocumentAdmin(ImportExportModelAdmin):
     list_display = ['id', 'answer', 'title', 'file_link', 'uploaded_at', 'get_file_size_display']
     list_filter = ['uploaded_at']
     search_fields = ['title', 'answer__attempt__user__username']

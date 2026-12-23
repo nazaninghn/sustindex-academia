@@ -31,7 +31,7 @@ SUSIDEX/
 ## 🏗️ Architecture
 
 ### Backend (Django)
-- **Framework**: Django 5.0.6
+- **Framework**: Django 5.2 (LTS)
 - **Database**: PostgreSQL (Production) / SQLite (Development)
 - **API**: Django REST Framework with JWT authentication
 - **Deployment**: Render.com
@@ -149,13 +149,13 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ## 📦 Dependencies
 
 ### Backend (requirements.txt)
-- Django==5.0.6
-- djangorestframework==3.14.0
+- Django 5.2 (LTS)
+- djangorestframework 3.18
 - django-cors-headers==4.3.1
-- djangorestframework-simplejwt==5.3.1
+- djangorestframework-simplejwt 5.5
 - drf-spectacular==0.27.1
 - psycopg[binary]==3.2.3
-- gunicorn==21.2.0
+- gunicorn 27
 - whitenoise==6.6.0
 
 ### Frontend (package.json)

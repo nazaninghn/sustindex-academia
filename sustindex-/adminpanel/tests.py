@@ -195,7 +195,10 @@ class ContentTests(AdminApiTestCase):
 
 
 # Plain storage: the manifest storage used in production needs collectstatic output.
-@override_settings(STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage')
+@override_settings(STORAGES={
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+})
 class DjangoAdminDashboardTests(AdminApiTestCase):
     """The themed Django admin pages render with the shared overview numbers."""
 

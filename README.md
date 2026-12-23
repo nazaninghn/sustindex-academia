@@ -104,7 +104,7 @@ Once the backend is running, access the API documentation at:
 ## 🎨 Key Technologies
 
 ### Backend
-- Django 4.2
+- Django 5.2
 - Django REST Framework
 - JWT Authentication
 - SQLite (development) / PostgreSQL (production)
