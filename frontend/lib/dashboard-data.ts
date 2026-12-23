@@ -197,7 +197,8 @@ export function buildModel(attempts: DashAttempt[], surveys: SurveyLite[] = [], 
   });
 
   const scored = PHASES.map((p) => latest[p.num]).filter((r): r is ResultPoint => !!r);
-  // Weighted by number of questions, the same rule as the combined report (combined_report in api_views.py).
+  // Weighted by number of questions, like the combined report (combined_report in api_views.py), but over the latest
+  // result of each phase whatever its cycle; the report covers one cycle.
   const weight = (r: ResultPoint) => r.attempt.total_questions || 1;
   const overall = scored.length
     ? { score: scored.reduce((s, r) => s + r.score * weight(r), 0) / scored.reduce((s, r) => s + weight(r), 0), phases: scored.length }

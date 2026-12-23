@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import DocumentCard from '@/components/DocumentCard';
 import { attemptAPI } from '@/lib/api';
-import { indexStatus, mergeRecommendations, shortList } from '@/lib/combined-report';
+import { combinedReportHref, indexStatus, mergeRecommendations, shortList } from '@/lib/combined-report';
 import { PHASES, categoryAvailable, phaseOf } from '@/lib/dashboard-data';
 import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
 import type { IndexRow } from '@/lib/gri-content-index';
@@ -48,6 +48,9 @@ interface FullAttempt {
   shown_questions?: number;   // missing from an older backend
   total_questions?: number;
 }
+
+/** An assessment cycle that has a result, to choose the report from. */
+interface ReportCycle { name: string; phases_completed: number }
 
 /* ─── Colour helpers ─────────────────────────────────────────── */
 function scoreLabel(pct: number, lang: string): string {
@@ -126,13 +129,20 @@ function MiniGauge({ label, value, color }: { label: string; value: number | nul
    Combined Report Page
    ═══════════════════════════════════════════════════════════════ */
 export default function CombinedReportPage() {
+  return <Suspense><CombinedReport /></Suspense>;   // useSearchParams needs it
+}
+
+function CombinedReport() {
   const router = useRouter();
+  const wantedCycle = useSearchParams().get('cycle');   // null: the cycle with the most recent result
   const { lang } = useLang();
   const { user, isLoading: authLoading } = useAuth();
 
   const [attempts,       setAttempts]       = useState<FullAttempt[]>([]);   // one per completed phase
   const [combinedScore,  setCombinedScore]  = useState(0);
   const [combinedGrade,  setCombinedGrade]  = useState('');
+  const [cycle,          setCycle]          = useState<string | null>(null);   // the cycle of this report; null: older backend
+  const [cycles,         setCycles]         = useState<ReportCycle[]>([]);
   const [loading,        setLoading]        = useState(true);
   const [fetchError,     setFetchError]     = useState('');
   const [tab,            setTab]            = useState<'overview' | 'actions' | 'evidence' | 'index'>('overview');
@@ -145,24 +155,30 @@ export default function CombinedReportPage() {
 
   useEffect(() => {
     if (!user) return;
+    let active = true;   // another cycle or language may be chosen before this one has arrived
     (async () => {
       try {
         // Single API call — backend returns all phases + combined metrics
-        const report = await attemptAPI.getCombinedReport();
+        const report = await attemptAPI.getCombinedReport(wantedCycle);
+        if (!active) return;
         setAttempts((report.phases ?? [])
           .map((p: { attempt: FullAttempt | null }) => p.attempt)
           .filter((a: FullAttempt | null): a is FullAttempt => !!a && phaseOf(a.survey_name) > 0));
         setCombinedScore(report.combined_score ?? 0);
         setCombinedGrade(report.combined_grade ?? '—');
+        setCycle(report.cycle ?? null);
+        setCycles(report.cycles ?? []);
       } catch (e) {
+        if (!active) return;
         console.error('[combined-report] load error', e);
         setFetchError(lang === 'tr' ? 'Rapor yüklenemedi.' : 'Failed to load report.');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     })();
+    return () => { active = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, lang]);   // category names come in the UI language
+  }, [user, lang, wantedCycle]);   // category names come in the UI language
 
   /* ── Loading ── */
   if (authLoading || loading) {
@@ -220,6 +236,8 @@ export default function CombinedReportPage() {
       </div>
     );
   }
+
+  const cycleName = (c: string) => c || (lang === 'tr' ? 'Adsız dönem' : 'Unnamed cycle');
 
   const companyName = (user as { company_name?: string; username?: string })?.company_name || user?.username || '';
   const reportDate  = new Date().toLocaleDateString(
@@ -307,16 +325,18 @@ export default function CombinedReportPage() {
             <button
               className="btn btn-outline btn-sm"
               onClick={() => {
+                const of = cycle ? ` (${cycle})` : '';
                 const subject = encodeURIComponent(
                   lang === 'tr'
-                    ? `Birleşik GRI Raporu — ${combinedScore}%`
-                    : `Combined GRI Report — ${combinedScore}%`
+                    ? `Birleşik GRI Raporu${of} — ${combinedScore}%`
+                    : `Combined GRI Report${of} — ${combinedScore}%`
                 );
-                const url  = `${window.location.origin}/results/combined`;
+                const url  = window.location.origin + (cycle === null ? '/results/combined' : combinedReportHref(cycle));
+                const period = cycle ? `${lang === 'tr' ? 'Dönem' : 'Cycle'}: ${cycle}\n` : '';
                 const body = encodeURIComponent(
                   lang === 'tr'
-                    ? `Merhaba,\n\nBirleşik GRI sürdürülebilirlik raporumu paylaşmak istedim.\n\nGenel Puan: ${combinedScore}%  |  Not: ${combinedGrade}\n\nRapor: ${url}`
-                    : `Hello,\n\nI wanted to share my Combined GRI Sustainability Report.\n\nOverall Score: ${combinedScore}%  |  Grade: ${combinedGrade}\n\nReport: ${url}`
+                    ? `Merhaba,\n\nBirleşik GRI sürdürülebilirlik raporumu paylaşmak istedim.\n\n${period}Genel Puan: ${combinedScore}%  |  Not: ${combinedGrade}\n\nRapor: ${url}`
+                    : `Hello,\n\nI wanted to share my Combined GRI Sustainability Report.\n\n${period}Overall Score: ${combinedScore}%  |  Grade: ${combinedGrade}\n\nReport: ${url}`
                 );
                 window.location.href = `mailto:?subject=${subject}&body=${body}`;
               }}
@@ -358,6 +378,21 @@ export default function CombinedReportPage() {
                   </>
                 )}
               </h1>
+
+              {cycle !== null && (
+                <div className="rp-cycle">
+                  <strong id="rp-cycle-label">{lang === 'tr' ? 'Değerlendirme dönemi:' : 'Assessment cycle:'}</strong>
+                  {cycles.length > 1 && (
+                    <select className="no-print" value={cycle} aria-labelledby="rp-cycle-label"
+                      onChange={(e) => { setLoading(true); router.replace(combinedReportHref(e.target.value), { scroll: false }); }}>
+                      {cycles.map((c) => (
+                        <option key={c.name} value={c.name}>{cycleName(c.name)} · {c.phases_completed}/{phaseTotal}</option>
+                      ))}
+                    </select>
+                  )}
+                  <span className={cycles.length > 1 ? 'print-only' : undefined}>{cycleName(cycle)}</span>
+                </div>
+              )}
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginBottom: 12 }}>
                 <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>

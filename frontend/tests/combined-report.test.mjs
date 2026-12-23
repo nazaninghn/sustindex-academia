@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { indexStatus, mergeRecommendations, shortList } from '../lib/combined-report.ts';
+import { combinedReportHref, indexStatus, mergeRecommendations, shortList } from '../lib/combined-report.ts';
 import { CORE_INDEX, SECTOR_STANDARDS } from '../lib/gri-content-index.ts';
 import { PHASES, phaseOf } from '../lib/dashboard-data.ts';
 
@@ -67,4 +67,19 @@ test('mergeRecommendations keeps the score of each category, lowest first', () =
 test('shortList names the first three and counts the rest', () => {
   assert.equal(shortList(['A', 'B']), 'A · B');
   assert.equal(shortList(['A', 'B', 'C', 'D', 'E']), 'A · B · C +2');
+});
+
+test('the address of a report names its cycle, also when the name has special characters or is empty', () => {
+  for (const cycle of ['2026', 'Q1 & Q2 / 2026?', 'Çevre dönemi #1', '']) {
+    const { pathname, searchParams } = new URL(combinedReportHref(cycle), 'https://example.com');
+    assert.deepEqual([pathname, searchParams.get('cycle')], ['/results/combined', cycle]);
+  }
+});
+
+test('the report page names its cycle, on the screen and in the PDF', () => {
+  const page = readFileSync(new URL('../app/results/combined/page.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  assert.match(page, /getCombinedReport\(wantedCycle\)/);
+  assert.match(page, /<span className=\{cycles\.length > 1 \? 'print-only' : undefined\}>\{cycleName\(cycle\)\}<\/span>/);
+  assert.match(css, /\.rp-cycle \.print-only \{ display: none; \}/);
 });
