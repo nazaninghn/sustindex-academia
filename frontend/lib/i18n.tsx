@@ -489,6 +489,14 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
     en: 'Something went wrong. Please try again.',
     tr: 'Bir hata oluştu. Lütfen tekrar deneyin.',
   },
+  fp_err_throttle:  {
+    en: 'Too many requests. Please try again in an hour.',
+    tr: 'Çok fazla istek gönderildi. Lütfen bir saat sonra tekrar deneyin.',
+  },
+  fp_err_unavailable: {
+    en: 'We cannot send password-reset e-mails at the moment. Please write to info@sustindex.com and we will help you.',
+    tr: 'Şu anda şifre sıfırlama e-postası gönderemiyoruz. Lütfen info@sustindex.com adresine yazın, size yardımcı olalım.',
+  },
 
   /* ── Reset Password (R13-03) ─────────────────────────────────────────────── */
   rp_title:         { en: 'Set a new password',        tr: 'Yeni şifre belirle' },

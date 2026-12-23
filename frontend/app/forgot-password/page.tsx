@@ -28,9 +28,12 @@ export default function ForgotPasswordPage() {
     try {
       await userAPI.forgotPassword(email.trim());
       setSent(true);
-    } catch {
-      // The API always returns 200 — an error here means a network problem.
-      setError(t('fp_err_generic'));
+    } catch (err) {
+      // The API says nothing about the address. 503: this server cannot send e-mail to anybody.
+      const e = err as { response?: { status?: number; data?: { code?: string } } };
+      if (e.response?.data?.code === 'email_unavailable') setError(t('fp_err_unavailable'));
+      else if (e.response?.status === 429)                setError(t('fp_err_throttle'));
+      else                                                setError(t('fp_err_generic'));
     } finally {
       setLoading(false);
     }
@@ -66,7 +69,7 @@ export default function ForgotPasswordPage() {
               </p>
 
               {error && (
-                <div style={{ background: '#FFF5F3', border: '1px solid var(--danger)', color: 'var(--danger)', fontSize: 12, padding: '12px 16px', marginBottom: 20, lineHeight: 1.5 }}>
+                <div role="alert" style={{ background: '#FFF5F3', border: '1px solid var(--danger)', color: 'var(--danger)', fontSize: 12, padding: '12px 16px', marginBottom: 20, lineHeight: 1.5 }}>
                   {error}
                 </div>
               )}

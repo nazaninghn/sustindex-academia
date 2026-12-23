@@ -9,6 +9,7 @@ import { beginOAuthState, consumeOAuthState, clearOAuthState } from '@/lib/oauth
 import { takeSessionNotice } from '@/lib/session';
 import Logo from '@/components/Logo';
 import { Icon } from '@/components/shared';
+import { NAME_FIELD } from '@/lib/utils';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 // Public OAuth client ID (safe in the browser). The client SECRET lives only on the backend.
@@ -376,6 +377,7 @@ export default function LoginPage() {
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 required
                 autoComplete="username"
+                {...NAME_FIELD}
               />
             </div>
             <div className="field">

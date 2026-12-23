@@ -38,3 +38,18 @@ services:
         value: "https://sustindex.com,https://sustindex-academia.vercel.app"
       - key: CSRF_TRUSTED_ORIGINS
         value: "https://sustindex.com,https://sustindex-academia.vercel.app,https://sustindex-academia-sustindex.onrender.com"
+      # E-mail for "Forgot your password?". Without these the site says that it cannot send a link.
+      # Render asks for the values (EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend, EMAIL_PORT: 587)
+      # and never overwrites them. Free web services cannot reach ports 465 and 587.
+      - key: EMAIL_BACKEND
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false

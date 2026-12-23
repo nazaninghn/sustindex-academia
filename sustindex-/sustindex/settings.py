@@ -129,6 +129,7 @@ MIDDLEWARE.extend([
     'whitenoise.middleware.WhiteNoiseMiddleware',
     # Fix R6-15: inject Content-Security-Policy on every response.
     'sustindex.middleware.ContentSecurityPolicyMiddleware',
+    'sustindex.middleware.NoNulByteMiddleware',
 ])
 
 MIDDLEWARE.extend([
@@ -191,6 +192,9 @@ else:
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
+
+# "Elif" signs in to the account "elif" (accounts/usernames.py)
+AUTHENTICATION_BACKENDS = ['accounts.usernames.AnyCaseUsernameBackend']
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -331,6 +335,11 @@ if REST_FRAMEWORK_INSTALLED:
         'DEFAULT_PERMISSION_CLASSES': [
             'rest_framework.permissions.IsAuthenticated',
         ],
+        'DEFAULT_PARSER_CLASSES': [
+            'sustindex.parsers.JSONObjectParser',
+            'rest_framework.parsers.FormParser',
+            'rest_framework.parsers.MultiPartParser',
+        ],
         'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
         'PAGE_SIZE': 20,
         'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
@@ -414,18 +423,18 @@ from .spreadsheet import EXPORT_FORMATS  # noqa: E402,F401  texts typed by users
 
 # ── Email ──────────────────────────────────────────────────────────────────
 # Development default: prints email to the console (no SMTP needed).
-# Production: set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-# and the SMTP_* environment variables below.
-EMAIL_BACKEND = os.environ.get(
-    'EMAIL_BACKEND',
-    'django.core.mail.backends.console.EmailBackend',
-)
-EMAIL_HOST          = os.environ.get('EMAIL_HOST',     'smtp.gmail.com')
-EMAIL_PORT          = int(os.environ.get('EMAIL_PORT', '587'))
-EMAIL_USE_TLS       = os.environ.get('EMAIL_USE_TLS',  'True').lower() == 'true'
-EMAIL_HOST_USER     = os.environ.get('EMAIL_HOST_USER',     '')
+# Production: EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend and the variables below. Until then
+# the site says that it cannot send a password-reset link (accounts/reset_email.py).
+# `or`: a variable that exists but was left empty counts as not set.
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or 'django.core.mail.backends.console.EmailBackend'
+EMAIL_HOST          = os.environ.get('EMAIL_HOST') or 'smtp.gmail.com'
+EMAIL_PORT          = int(os.environ.get('EMAIL_PORT') or 587)
+EMAIL_USE_SSL       = EMAIL_PORT == 465      # this port speaks TLS from the first byte, the others switch to it
+EMAIL_USE_TLS       = not EMAIL_USE_SSL and (os.environ.get('EMAIL_USE_TLS') or 'True').lower() == 'true'
+EMAIL_HOST_USER     = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL  = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@sustindex.com')
+EMAIL_TIMEOUT       = 15                     # seconds; a mail server that does not answer must not hold a worker
+DEFAULT_FROM_EMAIL  = os.environ.get('DEFAULT_FROM_EMAIL') or 'noreply@sustindex.com'
 
 # URL of the Next.js frontend — used in password-reset emails.
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:3000')

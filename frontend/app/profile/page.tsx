@@ -13,6 +13,7 @@ import { serverMessage } from '@/lib/server-messages';
 import { Icon } from '@/components/shared';
 import { emitDataChange } from '@/lib/events';
 import logger from '@/lib/logger';
+import { NAME_FIELD } from '@/lib/utils';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -612,8 +613,7 @@ export default function ProfilePage() {
               <input
                 type={hasPassword ? 'password' : 'text'}
                 autoComplete={hasPassword ? 'current-password' : 'off'}
-                autoCapitalize="none"
-                spellCheck={false}
+                {...NAME_FIELD}
                 value={confirmation}
                 onChange={(e) => setConfirmation(e.target.value)}
               />

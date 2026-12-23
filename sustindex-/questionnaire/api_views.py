@@ -11,6 +11,7 @@ from django.db.models import F, Prefetch
 from django.http import Http404
 from django.utils import timezone
 from filestore.downloads import file_download
+from sustindex.query import number_param
 
 logger = logging.getLogger(__name__)
 from .models import (
@@ -175,11 +176,11 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
             .select_related('category', 'survey')   # Fix N
             .prefetch_related('choices')            # Fix N
         )
-        survey_id = self.request.query_params.get('survey')
-        category_id = self.request.query_params.get('category')
-        if survey_id:
+        survey_id = number_param(self.request, 'survey')
+        category_id = number_param(self.request, 'category')
+        if survey_id is not None:
             queryset = queryset.filter(survey_id=survey_id)
-        if category_id:
+        if category_id is not None:
             queryset = queryset.filter(category_id=category_id)
         # Sector filtering: when ?attempt=<id> is provided, look up the
         # attempt's selected_sector and include only universal + matching questions.

@@ -8,18 +8,20 @@ import { useLang } from '@/lib/i18n';
 import { serverMessage } from '@/lib/server-messages';
 import Logo from '@/components/Logo';
 import { Icon } from '@/components/shared';
+import { NAME_FIELD } from '@/lib/utils';
 
 function Field({
-  id, label, placeholder, type = 'text', required, value, onChange, autoComplete,
+  id, label, placeholder, type = 'text', required, value, onChange, autoComplete, exact,
 }: {
   id: string; label: string; placeholder: string; type?: string;
   required?: boolean; value: string; onChange: (v: string) => void;
   autoComplete?: string;
+  exact?: 'text' | 'email';   // a name or an address, kept as it is typed
 }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}{required && <span style={{ color: 'var(--olive-deep)', marginLeft: 4 }}>*</span>}</label>
-      <input id={id} className="input" type={type} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} required={required} autoComplete={autoComplete} />
+      <input id={id} className="input" type={type} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} required={required} autoComplete={autoComplete} {...(exact && { ...NAME_FIELD, inputMode: exact })} />
     </div>
   );
 }
@@ -169,8 +171,8 @@ export default function RegisterPage() {
 
           <Section num="01" title={t('reg_sec_1_t')} subtitle={t('reg_sec_1_s')}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-              <Field id="reg-username" label={t('reg_username')} placeholder="elif.demir" required value={formData.username} onChange={set('username')} autoComplete="username" />
-              <Field id="reg-email"    label={t('reg_email')}    placeholder="elif@atlas.com" required value={formData.email} onChange={set('email')} autoComplete="email" />
+              <Field id="reg-username" label={t('reg_username')} placeholder="elif.demir" required value={formData.username} onChange={set('username')} autoComplete="username" exact="text" />
+              <Field id="reg-email"    label={t('reg_email')}    placeholder="elif@atlas.com" required value={formData.email} onChange={set('email')} autoComplete="email" exact="email" />
             </div>
           </Section>
 

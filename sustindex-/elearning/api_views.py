@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.db import transaction
 from django.utils import timezone
 from filestore.downloads import file_download
+from sustindex.query import number_param
 from .models import Course, Lesson, LessonAttachment, LessonProgress
 from .serializers import CourseSerializer, LessonSerializer, LessonAttachmentSerializer, LessonProgressSerializer
 
@@ -36,13 +37,13 @@ class LessonViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Lesson.objects.none()  # schema-safe default; real qs in get_queryset()
 
     def get_queryset(self):
-        course_id = self.request.query_params.get('course')
+        course_id = number_param(self.request, 'course')
         queryset = (
             Lesson.objects.filter(course__is_active=True)
             .select_related('course')           # Fix N
             .prefetch_related('attachments')    # Fix N
         )
-        if course_id:
+        if course_id is not None:
             queryset = queryset.filter(course_id=course_id)
         return queryset.order_by('order')
 

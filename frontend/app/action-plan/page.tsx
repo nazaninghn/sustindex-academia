@@ -217,8 +217,8 @@ export default function ActionPlanPage() {
                 }}
               >
                 {/* Task header row */}
-                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="task-head">
+                  <div className="task-text">
                     {/* Title */}
                     <div style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 500, fontSize: 14, color: 'var(--ink)', marginBottom: 4, lineHeight: 1.4 }}>
                       {task.title}
@@ -254,7 +254,7 @@ export default function ActionPlanPage() {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: 'flex', gap: 6, flexShrink: 0, alignItems: 'center' }}>
+                  <div className="task-actions">
                     {/* Status selector */}
                     <select
                       aria-label={tr(`Status: ${task.title}`, `Durum: ${task.title}`)}

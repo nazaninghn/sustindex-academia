@@ -1,6 +1,7 @@
 """
 Custom middleware for sustindex project.
 """
+from django.http import JsonResponse
 
 
 class SecurityHeadersMiddleware:
@@ -77,3 +78,16 @@ class SecurityHeadersMiddleware:
 # Keep the old name as an alias so existing MIDDLEWARE entries that reference
 # ContentSecurityPolicyMiddleware continue to work without a settings change.
 ContentSecurityPolicyMiddleware = SecurityHeadersMiddleware
+
+
+class NoNulByteMiddleware:
+    """PostgreSQL cannot search for text with a NUL byte: "?search=%00" was a 500 in every view that filters by a
+    text. No real address contains one, so it is refused here (400), once for all views."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if '%00' in request.META.get('QUERY_STRING', ''):
+            return JsonResponse({'detail': 'The address contains a character that is not allowed.'}, status=400)
+        return self.get_response(request)
