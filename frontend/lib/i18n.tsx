@@ -48,8 +48,6 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   // Fix R4-H-02: distinct error message when the courses API call fails
   courses_load_error:    { en: 'Courses could not be loaded. Please try again later.', tr: 'Kurslar yüklenemedi. Lütfen daha sonra tekrar deneyin.' },
 
-  course_1_t: { en: 'ISO 26000 Fundamentals',          tr: 'ISO 26000 Temelleri' },
-  course_1_d: { en: 'A comprehensive introduction to the international social responsibility standard.', tr: 'Uluslararası sosyal sorumluluk standardına kapsamlı bir giriş.' },
   course_2_t: { en: 'GRI Standards Deep-Dive',         tr: 'GRI Standartları Derinlemesine' },
   course_2_d: { en: 'Master the Global Reporting Initiative framework for sustainability disclosures.', tr: 'Sürdürülebilirlik açıklamaları için GRI çerçevesinde uzmanlaşın.' },
   course_3_t: { en: 'Carbon Accounting · Scope 1–3',  tr: 'Karbon Muhasebesi · Kapsam 1–3' },
@@ -69,10 +67,6 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   hero_pill:     { en: 'Sustainability Index Platform',  tr: 'Sürdürülebilirlik Endeksi Platformu' },
   hero_h_1:      { en: 'Your sustainability,',           tr: 'Sürdürülebilirliğiniz,' },
   hero_h_2:      { en: 'indexed.',                       tr: 'endekslendi.' },
-  hero_sub: {
-    en: 'A comprehensive ESG measurement platform — score your performance, benchmark against peers, and generate board-ready reports aligned with ISO 26000, GRI, and SASB.',
-    tr: 'Kapsamlı bir ESG ölçüm platformu — performansınızı puanlayın, sektörle kıyaslayın ve ISO 26000, GRI ve SASB ile uyumlu yönetici raporları oluşturun.',
-  },
   hero_cta_main: { en: 'Start Assessment', tr: 'Değerlendirmeye Başla' },
   hero_cta_alt:  { en: 'View Dashboard',   tr: 'Paneli Görüntüle' },
   /* Hero (homepage redesign) */
@@ -408,7 +402,7 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   about_desc:      { en: "Sustindex is the ESG assessment platform from Academia Consulting. We've spent years guiding companies through their sustainability journeys — sustindex is the tool we wished we had.", tr: "Sustindex, Academia Danışmanlık'ın ESG değerlendirme platformudur. Yıllardır şirketleri sürdürülebilirlik yolculuklarında yönlendiriyoruz — sustindex, sahip olmak istediğimiz araçtı." },
   about_mission:   { en: 'Mission',   tr: 'Misyon' },
   about_mission_h: { en: 'Help every company measure, understand, and improve their sustainability performance.', tr: 'Her şirketin sürdürülebilirlik performansını ölçmesine, anlamasına ve iyileştirmesine yardımcı olmak.' },
-  about_mission_d: { en: 'We provide comprehensive ESG assessments based on international standards — GRI, SASB, UN SDGs, and ISO 26000 — and we package them in a workflow that respects the time of the people doing the work.', tr: 'GRI, SASB, BM SKA ve ISO 26000 gibi uluslararası standartlara dayalı kapsamlı ESG değerlendirmeleri sunuyoruz — ve bunları işi yapanların zamanına saygı duyan bir iş akışında paketliyoruz.' },
+  about_mission_d: { en: 'We provide comprehensive ESG assessments based on international standards — GRI, SASB, and UN SDGs — and we package them in a workflow that respects the time of the people doing the work.', tr: 'GRI, SASB ve BM SKA gibi uluslararası standartlara dayalı kapsamlı ESG değerlendirmeleri sunuyoruz — ve bunları işi yapanların zamanına saygı duyan bir iş akışında paketliyoruz.' },
   about_offer:     { en: 'What we offer',              tr: 'Sunduklarımız' },
   about_o_1_t:     { en: 'GRI-Based ESG Assessment',    tr: 'GRI Tabanlı ESG Değerlendirmesi' },
   about_o_1_d:     { en: '63 criteria across Governance, Environmental, Social, and Economic dimensions — each scored with a 4-layer PDCA model for accurate maturity measurement.', tr: 'Yönetişim, Çevre, Sosyal ve Ekonomi boyutlarında 63 kriter — her biri doğru olgunluk ölçümü için 4 katmanlı PDCA modeliyle puanlanır.' },
@@ -450,7 +444,7 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   ab_val:      { en: 'Our values', tr: 'Değerlerimiz' },
   ab_val_h:    { en: 'The principles behind SustIndex.', tr: "SustIndex'in ardındaki ilkeler." },
   ab_v1_t:     { en: 'Grounded in standards', tr: 'Standartlara dayalı' },
-  ab_v1_d:     { en: 'Assessments are based on international standards — GRI, SASB, UN SDGs and ISO 26000.', tr: 'Değerlendirmeler uluslararası standartlara dayanır: GRI, SASB, BM SKA ve ISO 26000.' },
+  ab_v1_d:     { en: 'Assessments are based on international standards — GRI, SASB and UN SDGs.', tr: 'Değerlendirmeler uluslararası standartlara dayanır: GRI, SASB ve BM SKA.' },
   ab_v2_t:     { en: 'Respectful of your time', tr: 'Zamanınıza saygılı' },
   ab_v2_d:     { en: 'A workflow that respects the time of the people doing the work, asking only the questions that are relevant.', tr: 'İşi yapanların zamanına saygı duyan bir iş akışı; yalnızca ilgili sorular sorulur.' },
   ab_v3_t:     { en: 'Clear and measurable', tr: 'Açık ve ölçülebilir' },

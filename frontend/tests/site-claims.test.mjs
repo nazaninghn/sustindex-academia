@@ -39,12 +39,16 @@ test('every font file the stylesheet names is in the repository', () => {
 
 test('the login page makes no ISO, GDPR or KVKK compliance claim', () => {
   const claim = /(ISO|GDPR|KVKK)[^'"\n]{0,12}(Aligned|Compliant|Uyumlu)/i;
-  assert.doesNotMatch(read('lib/i18n.tsx').replace(/ISO 26000/g, ''), claim);
+  assert.doesNotMatch(read('lib/i18n.tsx'), claim);
   assert.doesNotMatch(read('app/login/page.tsx'), claim);
 });
 
+test('ISO 26000 is not named as a basis of the site: no question refers to it', () => {
+  for (const file of sources) assert.doesNotMatch(read(file), /ISO[ -]?26000/, file);
+});
+
 test('the description for search engines promises nothing the site does not do', () => {
-  // There is no comparison with other companies, and no question refers to ISO 26000.
+  // There is no comparison with other companies.
   for (const text of [SITE_DESCRIPTION, SITE_TITLE.en, SITE_TITLE.tr]) assert.doesNotMatch(text, /benchmark|peer|ISO|SASB|aligned/i);
   assert.ok(SITE_DESCRIPTION.length > 80 && SITE_DESCRIPTION.length < 260);
   assert.match(read('app/layout.tsx'), /description: SITE_DESCRIPTION/);

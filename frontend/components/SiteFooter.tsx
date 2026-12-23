@@ -31,7 +31,7 @@ export default function SiteFooter() {
                 : 'A comprehensive ESG assessment platform from Academia Consulting — built on international standards.'}
             </p>
             <div style={{ marginTop: 20, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {['ISO 26000', 'GRI', 'SASB', 'UN SDG'].map((s) => (
+              {['GRI', 'SASB', 'UN SDG'].map((s) => (
                 <span key={s} style={{
                   fontFamily: "'IBM Plex Mono', monospace",
                   fontSize: 10, padding: '4px 9px',
