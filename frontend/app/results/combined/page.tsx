@@ -632,9 +632,9 @@ function CombinedReport() {
             ══════════════════════════════════════════════════════ */}
         {(tab === 'overview' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview"
-            className="print-section" style={{ marginTop: 24 }}>
+            style={{ marginTop: 24 }}>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
+            <div className="print-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
               <h2 style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
                 {lang === 'tr' ? 'Tüm Aşamalarda Kategori Performansı' : 'Category Performance — All Phases'}
               </h2>
@@ -734,7 +734,7 @@ function CombinedReport() {
             ══════════════════════════════════════════════════════ */}
         {(tab === 'actions' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-actions" aria-labelledby="tab-actions"
-            className="print-section print-break-before" style={{ marginTop: 24 }}>
+            className="print-break-before" style={{ marginTop: 24 }}>
             {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}</div>}
             {allRecs.length === 0 ? (
               <div style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '56px 40px', textAlign: 'center' }}>
@@ -773,7 +773,7 @@ function CombinedReport() {
                     const title  = r.title || r.text || r.recommendation || r.category;
                     const desc   = r.description || r.suggestion;
                     return (
-                      <div key={i} style={{
+                      <div key={i} className="print-section" style={{
                         background: 'var(--paper)', border: '1px solid var(--line)',
                         borderLeft: `4px solid ${pColor}`, padding: '18px 22px',
                       }}>
@@ -865,7 +865,7 @@ function CombinedReport() {
                 </div>
 
                 {/* Implementation Roadmap */}
-                <div style={{ marginTop: 24, padding: '20px 24px', background: 'var(--paper)', border: '1px solid var(--line)' }}>
+                <div className="print-section" style={{ marginTop: 24, padding: '20px 24px', background: 'var(--paper)', border: '1px solid var(--line)' }}>
                   <span style={{
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)',
                     letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 16,
@@ -934,7 +934,7 @@ function CombinedReport() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {allEvidence.map((ans, i) => (
-                  <div key={ans.id} style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '18px 22px' }}>
+                  <div key={ans.id} className="print-section" style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '18px 22px' }}>
                     <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'flex-start' }}>
                       <span style={{
                         fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)',
@@ -996,9 +996,9 @@ function CombinedReport() {
             ══════════════════════════════════════════════════════ */}
         {(tab === 'index' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-index" aria-labelledby="tab-index"
-            className="print-section print-break-before" style={{ marginTop: 24 }}>
+            className="print-break-before" style={{ marginTop: 24 }}>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
+            <div className="print-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
               <h2 style={{ fontSize: 15, fontWeight: 600 }}>
                 {lang === 'tr' ? 'GRI İçerik Endeksi' : 'GRI Content Index'}
               </h2>
@@ -1024,7 +1024,7 @@ function CombinedReport() {
               return (
                 <div key={`gri-${phase}`} style={{ marginBottom: 16, background: 'var(--paper)', border: '1px solid var(--line)' }}>
                   {/* Section header */}
-                  <div style={{
+                  <div className="print-heading" style={{
                     padding: '13px 22px',
                     background: completed ? 'var(--olive-wash)' : 'var(--cream-deep)',
                     borderBottom: '1px solid var(--line)',

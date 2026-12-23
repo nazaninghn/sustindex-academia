@@ -22,7 +22,7 @@
 .qx-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .qx-sep { width: 1px; height: 18px; background: var(--line); flex-shrink: 0; }
 .qx-survey { min-width: 0; line-height: 1.2; }
-.qx-cycle { display: block; white-space: nowrap; font: 600 10px var(--qx-font); letter-spacing: .08em; text-transform: uppercase; color: var(--olive-deep); }
+.qx-cycle { display: block; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 10px var(--qx-font); letter-spacing: .08em; text-transform: uppercase; color: var(--olive-deep); }
 .qx-survey-name { display: block; font: 500 13px var(--qx-font); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
 .qx-head-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
 .qx-prog-txt { display: inline-flex; align-items: center; gap: 4px; font: 400 12.5px var(--qx-font); font-variant-numeric: tabular-nums; color: var(--ink-3); white-space: nowrap; }
@@ -262,7 +262,7 @@
   .qx-rail-title { display: none; }
   .qx-rail-overall { margin-top: 0; }
   .qx-rail-head { padding-top: 12px; }
-  .qx-survey-name { max-width: 200px; }
+  .qx-survey-name, .qx-cycle { max-width: 200px; }
 }
 @media (max-width: 640px) {
   .qx-shell { padding: 10px 16px 20px; }

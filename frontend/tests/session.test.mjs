@@ -127,3 +127,18 @@ test('route guard: private areas are protected, public pages are not', () => {
   for (const p of ['/', '/login', '/register', '/forgot-password', '/reset-password', '/about', '/dashboardx', '/nope', null, undefined])
     assert.equal(isProtectedPath(p), false, String(p));
 });
+
+// "Hesabınız silindi." was missing now and then: the router showed the login form in the old document, which took the
+// message, and then the real login page loaded without one.
+test('the message of an ended session survives until the login page has loaded', async () => {
+  fresh();
+  const gone = []; globalThis.location = { replace: (u) => gone.push(u) };
+  const before = await import('../lib/session.ts?old-document');
+  before.expireSession('deleted');
+  assert.deepEqual(gone, ['/login']);
+  assert.equal(before.takeSessionNotice(), 'deleted');     // login form shown by the router, still in the old document
+  const after = await import('../lib/session.ts?new-document');
+  assert.equal(after.takeSessionNotice(), 'deleted');
+  assert.equal(after.takeSessionNotice(), null, 'shown once only');
+  delete globalThis.location;
+});

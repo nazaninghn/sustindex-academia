@@ -260,14 +260,14 @@ export default function ResultsPage() {
       <main className="wrap" style={{ padding: '32px 32px 80px', maxWidth: 900 }}>
 
         {/* ── Toolbar ── */}
-        <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
+        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px 24px', marginBottom: 32 }}>
           {/* The dashboard shows the GRI phases only */}
           <Link href={attempt.is_custom ? '/surveys' : '/dashboard'} style={{ textDecoration: 'none', fontSize: 11, color: 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             ← {attempt.is_custom
               ? (lang === 'tr' ? 'Değerlendirmelere Dön' : 'Back to Assessments')
               : (lang === 'tr' ? 'Panele Dön' : 'Back to Dashboard')}
           </Link>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <Link href="/action-plan" style={{ textDecoration: 'none' }}>
               <button className="btn btn-outline btn-sm">
                 📋 {lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}
@@ -463,7 +463,7 @@ export default function ResultsPage() {
             ══════════════════════════════════════ */}
         {(tab === 'overview' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview"
-            className="print-section" style={{ marginTop: 24 }}>
+            style={{ marginTop: 24 }}>
 
             {categories.length === 0 ? (
               <div style={{ padding: '40px', textAlign: 'center', color: 'var(--ink-3)', fontSize: 13 }}>
@@ -471,7 +471,7 @@ export default function ResultsPage() {
               </div>
             ) : (
               <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
+                <div className="print-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
                   <h2 style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
                     {lang === 'tr' ? 'Kategori Performans Analizi' : 'Category Performance Analysis'}
                   </h2>
@@ -578,7 +578,7 @@ export default function ResultsPage() {
             ══════════════════════════════════════ */}
         {(tab === 'actions' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-actions" aria-labelledby="tab-actions"
-            className="print-section print-break-before" style={{ marginTop: 24 }}>
+            className="print-break-before" style={{ marginTop: 24 }}>
             {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}</div>}
             {recs.length === 0 ? (
               <div style={{
@@ -626,7 +626,7 @@ export default function ResultsPage() {
                     const title  = r.title || r.text || r.recommendation || r.category;
                     const desc   = r.description || r.suggestion;
                     return (
-                      <div key={i} style={{
+                      <div key={i} className="print-section" style={{
                         background: 'var(--paper)', border: '1px solid var(--line)',
                         borderLeft: `4px solid ${pColor}`,
                         padding: '20px 24px',
@@ -763,7 +763,7 @@ export default function ResultsPage() {
                 </div>
 
                 {/* Action timeline summary */}
-                <div style={{ marginTop: 24, padding: '20px 24px', background: 'var(--paper)', border: '1px solid var(--line)' }}>
+                <div className="print-section" style={{ marginTop: 24, padding: '20px 24px', background: 'var(--paper)', border: '1px solid var(--line)' }}>
                   <span style={{
                     fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)',
                     letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 14,
@@ -831,7 +831,7 @@ export default function ResultsPage() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {evidenceAnswers.map((ans, i) => (
-                  <div key={ans.id} style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '20px 24px' }}>
+                  <div key={ans.id} className="print-section" style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '20px 24px' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 14 }}>
                       <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: 'var(--ink-4)', letterSpacing: '0.06em', flexShrink: 0, paddingTop: 2 }}>
                         Q{String(i + 1).padStart(2, '0')}

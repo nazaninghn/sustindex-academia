@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI, documentDownloadPath } from '@/lib/api';
 import { surveyLabel } from '@/lib/survey-names';
+import { matchesSearch } from '@/lib/text-search';
 import AppNav from '@/components/AppNav';
 import ConfirmDelete from '@/components/ConfirmDelete';
 import DownloadButton from '@/components/DownloadButton';
@@ -99,18 +100,11 @@ export default function DocumentLibraryPage() {
     let filtered = docs;
     if (surveyFilter !== 'all') filtered = filtered.filter((d) => (d.survey_name ?? '') === surveyFilter);
     if (search.trim()) {
-      const q = search.toLowerCase();
-      filtered = filtered.filter(
-        (d) =>
-          d.title.toLowerCase().includes(q) ||
-          (d.question_text ?? '').toLowerCase().includes(q) ||
-          surveyLabel(d, lang).toLowerCase().includes(q) ||
-          (d.criterion_code ?? '').toLowerCase().includes(q),
-      );
+      filtered = filtered.filter((d) => matchesSearch(search, [d.title, d.criterion_code], [d.question_text, surveyLabel(d, lang)]));
     }
     switch (sortBy) {
       case 'date_asc': return [...filtered].sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at));
-      case 'title':    return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+      case 'title':    return [...filtered].sort((a, b) => a.title.localeCompare(b.title, lang));
       case 'size':     return [...filtered].sort((a, b) => b.file_size - a.file_size);
       default:         return [...filtered].sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
     }
@@ -134,7 +128,7 @@ export default function DocumentLibraryPage() {
         // Put "— No …" groups last
         if (a.startsWith('—')) return 1;
         if (b.startsWith('—')) return -1;
-        return a.localeCompare(b);
+        return a.localeCompare(b, lang);
       }),
     );
   }, [visible, groupMode, lang]);

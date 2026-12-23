@@ -194,10 +194,10 @@ export default function CoursesPage() {
 
         {/* Filter chips */}
         <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px 16px',
           marginBottom: 18, paddingBottom: 14, borderBottom: '1px solid var(--line)',
         }}>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {filters.map(([k, l, count]) => (
               <button key={k} onClick={() => setFilter(k)} style={{
                 padding: '6px 14px', borderRadius: 999,

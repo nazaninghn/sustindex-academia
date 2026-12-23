@@ -792,8 +792,10 @@ button, input, select, textarea { font: inherit; }
   }
   main { padding: 0 !important; }
 
-  /* Section breaks */
-  .print-section      { page-break-inside: avoid; break-inside: avoid; }
+  /* Section breaks. .print-section is for boxes shorter than a page (a card, a chart): what is longer moves to the
+     next page as a whole and leaves an empty one behind, so a tab panel must not have it. */
+  .print-section, .rp-row, .rp-index tr { page-break-inside: avoid; break-inside: avoid; }
+  .print-heading, .print-section-header { page-break-after: avoid; break-after: avoid; }
   .print-break-before { page-break-before: always; break-before: always; }
   .print-break-after  { page-break-after:  always; break-after:  always; }
 

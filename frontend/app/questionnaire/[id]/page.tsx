@@ -72,7 +72,7 @@ export default function QuestionnairePage() {
             <Logo size={22} />
             <span className="qx-sep" />
             <div className="qx-survey">
-              {qs.cycleName && <span className="qx-cycle">{qs.cycleName}</span>}
+              {qs.cycleName && <span className="qx-cycle" title={qs.cycleName}>{qs.cycleName}</span>}
               <span className="qx-survey-name">{qs.surveyName}</span>
             </div>
           </div>
