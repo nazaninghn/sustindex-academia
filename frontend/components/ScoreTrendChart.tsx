@@ -9,7 +9,8 @@
  *   height    — SVG canvas height in px (default 120)
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { fullDate } from '@/lib/dates';
 import { surveyLabel } from '@/lib/survey-names';
 
 export interface TrendAttempt {
@@ -62,7 +63,19 @@ export default function ScoreTrendChart({
     x: number; y: number; score: number; date: string; survey: string;
   } | null>(null);
 
-  const width = 600; // viewBox width — SVG scales to container
+  // Drawn as wide as its box, so that texts and dots keep their size: a fixed width shrank them on a phone.
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(600);
+  const empty = attempts.length === 0;
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setWidth(Math.max(240, Math.round(el.clientWidth)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [empty]);
 
   const innerW = width - PAD.left - PAD.right;
   const innerH = height - PAD.top - PAD.bottom;
@@ -96,7 +109,7 @@ export default function ScoreTrendChart({
 
   // Dates below the axis: the first and the last result, then those with room for a label.
   const severalYears = new Date(minDate).getFullYear() !== new Date(maxDate).getFullYear();
-  const labelWidth = severalYears ? 66 : 44;
+  const labelWidth = severalYears ? 82 : 50;
   const dateLabels: number[] = [];
   for (const ts of [minDate, maxDate, ...allDates]) {
     if (dateLabels.every((other) => Math.abs(toSvgX(other) - toSvgX(ts)) >= labelWidth)) dateLabels.push(ts);
@@ -105,10 +118,10 @@ export default function ScoreTrendChart({
   // Y-axis tick marks
   const yTicks = [0, 25, 50, 75, 100];
 
-  if (attempts.length === 0) return null;
+  if (empty) return null;
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
+    <div ref={box} style={{ position: 'relative', width: '100%' }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         style={{ width: '100%', height, overflow: 'visible', display: 'block' }}
@@ -127,7 +140,7 @@ export default function ScoreTrendChart({
               <text
                 x={PAD.left - 6} y={y + 3.5}
                 textAnchor="end"
-                fontSize={9}
+                fontSize={10}
                 fontFamily="'IBM Plex Mono', monospace"
                 fill="var(--ink-4)"
               >
@@ -182,7 +195,7 @@ export default function ScoreTrendChart({
                       x: pt.x,
                       y: pt.y,
                       score: pt.attempt.total_score,
-                      date: new Date(pt.attempt.completed_at ?? 0).toLocaleDateString(),
+                      date: fullDate(pt.attempt.completed_at, lang),
                       survey: name,
                     })
                   }
@@ -207,9 +220,10 @@ export default function ScoreTrendChart({
         {dateLabels.map((ts) => (
           <text
             key={`label-${ts}`}
-            x={toSvgX(ts)} y={PAD.top + innerH + 14}
-            textAnchor="middle"
-            fontSize={8.5}
+            // A date with its year is wider than the space right of the last point.
+            x={severalYears && ts === maxDate ? width : toSvgX(ts)} y={PAD.top + innerH + 16}
+            textAnchor={severalYears && ts === maxDate ? 'end' : 'middle'}
+            fontSize={10}
             fontFamily="'IBM Plex Mono', monospace"
             fill="var(--ink-4)"
           >
@@ -224,8 +238,9 @@ export default function ScoreTrendChart({
       {tooltip && (
         <div style={{
           position: 'absolute',
-          left: `calc(${(tooltip.x / width) * 100}% + 8px)`,
-          top: `calc(${(tooltip.y / height) * 100}% - 36px)`,
+          // On the side with more room, so it never leaves the page.
+          ...(tooltip.x > width / 2 ? { right: width - tooltip.x + 8 } : { left: tooltip.x + 8 }),
+          top: tooltip.y - 36,
           background: 'var(--ink)',
           color: 'var(--cream)',
           padding: '6px 10px',

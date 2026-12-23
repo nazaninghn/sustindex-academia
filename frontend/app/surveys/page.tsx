@@ -15,6 +15,7 @@ import { surveyAPI, attemptAPI } from '@/lib/api';
 import { PHASES, buildModel, customSurveyStates, isInProgress, localised, phaseOfAttempt, questionsShown } from '@/lib/dashboard-data';
 import type { CustomSurvey, CustomSurveyState, DashAttempt, PhaseState, PhaseStatus } from '@/lib/dashboard-data';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
+import { fullDate } from '@/lib/dates';
 import { surveyLabel } from '@/lib/survey-names';
 import { Ic } from '@/components/dashboard/icons';
 import type { IconName } from '@/components/dashboard/icons';
@@ -37,8 +38,7 @@ type Survey = CustomSurvey;   // GET /surveys/ returns the phases and the questi
 type Attempt = DashAttempt;
 
 const T = (lang: string, en: string, tr: string) => (lang === 'tr' ? tr : en);
-const fmtDate = (iso: string | null | undefined, lang: string) =>
-  (iso ? new Date(iso).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
+const fmtDate = (iso: string | null | undefined, lang: string) => fullDate(iso, lang) || '—';
 const cycleLabel = (c: string | null | undefined, lang: string) => (c ? c : T(lang, 'Unnamed cycle', 'Adsız dönem'));
 const surveyMatches = (s: Survey, key: string) => !s.is_custom && ((s.name || '').includes(key) || (s.name_en || '').includes(key));
 const qCount = (s: Survey | null | undefined) => (s && typeof s.question_count === 'number' ? s.question_count : null);
@@ -234,10 +234,10 @@ export default function SurveysPage() {
   }, []);
 
   const handleNewCycleConfirm = useCallback(async () => {
-    const name = newCycleName.trim() || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const name = newCycleName.trim() || fullDate(new Date(), lang);
     setShowNewCycleModal(false);
     await handleStart(1, undefined, name);
-  }, [newCycleName, handleStart]);
+  }, [newCycleName, handleStart, lang]);
 
   /* ── Loading ─────────────────────────────────────────────── */
   if (authLoading || loading) {

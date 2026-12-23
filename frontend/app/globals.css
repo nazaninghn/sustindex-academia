@@ -237,6 +237,54 @@ table.t tbody tr:hover { background: var(--cream-deep); }
   gap: 16px;
 }
 
+/* A course card: the link in its title covers the card */
+.course-card {
+  position: relative; display: flex; flex-direction: column; padding: 26px;
+  background: var(--paper); border: 1px solid var(--line); transition: border-color 0.15s ease;
+}
+.course-card:hover { border-color: var(--ink-3); }
+.course-card h2 { margin-bottom: 10px; font-size: 18px !important; font-weight: 500; letter-spacing: -0.01em; }   /* !important: see below */
+.course-resume-title { margin-bottom: 8px; font-size: 20px !important; font-weight: 500; letter-spacing: -0.01em; color: var(--cream); }
+.course-card-link { color: inherit; text-decoration: none; }
+.course-card-link::after { content: ''; position: absolute; inset: 0; }
+.course-card-link:focus-visible { outline: none; }
+.course-card-link:focus-visible::after { outline: 2px solid var(--olive-deep); outline-offset: 2px; }
+.course-card-text {
+  margin-bottom: 22px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+
+/* Course page. The sizes of the headings need !important: the phone rule for all h1 and h2 has it too. */
+.course-main { flex: 1; padding: 48px 24px; }
+.course-box { margin-bottom: 32px; padding: 32px 36px; background: var(--paper); border: 1px solid var(--line); }
+.course-head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 20px; }
+.course-head h1 {
+  margin-bottom: 10px; font-size: 26px !important; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere;
+}
+.course-lessons-head {
+  margin-bottom: 16px; font-size: 13px !important; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+}
+.course-text ul { list-style: disc; }
+.course-text ol { list-style: decimal; }
+.course-text a { color: var(--olive-deep); text-decoration: underline; }
+.course-lesson-row { display: flex; align-items: center; }
+.course-lesson-open {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+  background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.course-lesson-row .course-lesson-done { flex-shrink: 0; width: auto; margin-right: 20px; padding: 6px 12px; font-size: 11px; }
+.course-lesson-body { padding: 0 20px 20px 64px; border-top: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .course-main { padding: 20px 0; }
+  .course-box { padding: 20px; }
+  .course-head { flex-direction: column; gap: 14px; }
+  .course-head h1 { font-size: 22px !important; }
+  .course-lesson-row { flex-wrap: wrap; }
+  .course-lesson-open { flex-basis: 100%; }
+  .course-lesson-row .course-lesson-done { margin: 0 20px 16px 64px; }
+  .course-lesson-body { padding-left: 20px; }
+}
+
 /* Profile tabs */
 .profile-tabs {
   display: flex;
@@ -728,6 +776,7 @@ button, input, select, textarea { font: inherit; }
 .cd-field input:focus-visible { outline: 2px solid var(--olive-deep); outline-offset: 2px; }
 .cd-field + .cd-error { margin-top: 10px; }
 .cd-actions   { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.hist-cat { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }   /* name of a category and its percentage */
 .hist-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .hist-actions .btn { width: 100%; justify-content: center; }
 .cd-done:not(:empty) { margin-bottom: 18px; padding: 10px 14px; font-size: 12.5px; color: var(--olive-deep); background: var(--olive-wash); outline: none; }
