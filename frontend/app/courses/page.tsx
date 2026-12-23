@@ -270,7 +270,7 @@ export default function CoursesPage() {
                         fontWeight: 600, color: 'var(--olive-deep)', letterSpacing: '0.1em',
                         textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: 5,
                       }}>
-                        <Icon.check /> {t('courses_certificate')}
+                        <Icon.check /> {t('courses_filter_done')}
                       </span>
                     )}
                     {status === 'new' && (

@@ -88,3 +88,7 @@ test('only components/PageTitle.tsx sets a title', () => {
   for (const f of files) assert.doesNotMatch(read('app/' + f), /export const metadata[^;]*\btitle:|<title>|document\.title/, f);
   assert.match(read('components/PageTitle.tsx'), /<title>\{pageTitle\(path, lang\)\}<\/title>/);
 });
+
+test('a completed course is not called a certificate: the site issues none', () => {
+  for (const file of sources) assert.doesNotMatch(read(file), /certificate|sertifika/i, file);
+});

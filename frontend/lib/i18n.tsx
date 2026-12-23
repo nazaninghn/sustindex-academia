@@ -40,7 +40,6 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   courses_resume:        { en: 'Resume',      tr: 'Devam Et' },
   courses_start:         { en: 'Start',       tr: 'Başla' },
   courses_review:        { en: 'Review',      tr: 'Gözden geçir' },
-  courses_certificate:   { en: 'Certificate', tr: 'Sertifika' },
   courses_level_beg:     { en: 'Beginner',    tr: 'Başlangıç' },
   courses_level_int:     { en: 'Intermediate',tr: 'Orta' },
   courses_level_adv:     { en: 'Advanced',    tr: 'İleri' },
