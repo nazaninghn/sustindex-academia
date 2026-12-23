@@ -1,4 +1,5 @@
 from django.contrib import admin
+from sustindex.text_search import text_fields
 from .models import Course, Lesson, LessonAttachment, LessonProgress
 
 
@@ -19,7 +20,7 @@ class CourseAdmin(admin.ModelAdmin):
     list_display_links  = ['icon_emoji', 'title']
     list_editable       = ['order', 'is_active']
     list_filter    = ['is_active', 'level', 'tag']
-    search_fields  = ['title', 'title_tr', 'title_en', 'tag']
+    search_fields  = text_fields('title', 'title_tr', 'title_en', 'tag')
     ordering       = ['order']
     inlines        = [LessonInline]
 
@@ -44,7 +45,7 @@ class CourseAdmin(admin.ModelAdmin):
 class LessonAdmin(admin.ModelAdmin):
     list_display = ['title', 'course', 'order', 'duration_minutes']
     list_filter  = ['course']
-    search_fields = ['title', 'title_tr', 'title_en']
+    search_fields = text_fields('title', 'title_tr', 'title_en')
     inlines      = [LessonAttachmentInline]
 
 
@@ -52,4 +53,4 @@ class LessonAdmin(admin.ModelAdmin):
 class LessonProgressAdmin(admin.ModelAdmin):
     list_display  = ['user', 'lesson', 'is_completed', 'completed_at']
     list_filter   = ['is_completed']
-    search_fields = ['user__username', 'lesson__title']
+    search_fields = text_fields('user__username', 'lesson__title')
