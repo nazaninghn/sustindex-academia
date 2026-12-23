@@ -20,6 +20,20 @@ export function sanitizeHtml(dirty: string): string {
   });
 }
 
+/* ─── The same content as plain text, for places with no room for formatting (cards) ── */
+export function htmlToText(html: string | null | undefined): string {
+  if (!html) return '';
+  let text = html.replace(/<[^>]*>/g, ' ');
+  if (typeof window !== 'undefined') {
+    // A parsed document is inert: nothing in it is loaded or run.
+    const { body } = new DOMParser().parseFromString(html, 'text/html');
+    body.querySelectorAll('script, style').forEach((el) => el.remove());
+    body.querySelectorAll('p, div, li, br, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th').forEach((el) => el.after(' '));
+    text = body.textContent ?? '';
+  }
+  return text.replace(/\s+/g, ' ').trim();
+}
+
 /* ─── Grade colour (single source of truth) ─────────────── */
 export function gradeColor(g: string | null | undefined): string {
   if (!g) return 'var(--ink-3)';

@@ -8,6 +8,7 @@ import Logo from '@/components/Logo';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { elearningAPI, lessonAttachmentPath } from '@/lib/api';
+import { courseDuration, levelKey } from '@/lib/course-info';
 import { Icon } from '@/components/shared';
 import DownloadButton from '@/components/DownloadButton';
 import { emitDataChange } from '@/lib/events';
@@ -51,7 +52,7 @@ export default function CourseDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   const courseId = Number(params?.id);
 
@@ -71,7 +72,7 @@ export default function CourseDetailPage() {
 
   /* ── Load course ── */
   const loadCourse = useCallback(async () => {
-    if (!courseId || isNaN(courseId)) return;
+    if (!courseId || isNaN(courseId)) { setLoadingCourse(false); return; }   // e.g. /courses/abc: "not found"
     setLoadingCourse(true);
     setError('');
     try {
@@ -139,6 +140,7 @@ export default function CourseDetailPage() {
   }
 
   const progressPct = Math.round(course.progress_percentage ?? 0);
+  const duration = courseDuration(course.duration_hours, lang);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', flexDirection: 'column' }}>
@@ -153,12 +155,12 @@ export default function CourseDetailPage() {
         </div>
       </header>
 
-      <main style={{ flex: 1, padding: '48px 24px' }}>
+      <main className="course-main">
         <div className="wrap" style={{ maxWidth: 820, margin: '0 auto' }}>
 
           {/* ── Course header ── */}
-          <div style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '32px 36px', marginBottom: 32 }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20, marginBottom: 20 }}>
+          <div className="course-box">
+            <div className="course-head">
               {/* Emoji icon */}
               <div style={{
                 width: 64, height: 64, fontSize: 32,
@@ -169,7 +171,7 @@ export default function CourseDetailPage() {
                 {course.icon_emoji || '📚'}
               </div>
 
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 {/* Tag + level badges */}
                 <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
                   {course.tag && (
@@ -181,31 +183,33 @@ export default function CourseDetailPage() {
                       {course.tag}
                     </span>
                   )}
-                  {course.level_display && (
+                  {course.level && (
                     <span style={{
                       fontSize: 10, fontWeight: 500, letterSpacing: '0.08em',
                       textTransform: 'uppercase', color: 'var(--ink-3)',
                       border: '1px solid var(--line)', padding: '3px 8px',
                     }}>
-                      {course.level_display}
+                      {t(levelKey(course.level))}
                     </span>
                   )}
-                  <span style={{
-                    fontSize: 10, color: 'var(--ink-4)',
-                    border: '1px solid var(--line)', padding: '3px 8px',
-                  }}>
-                    {course.duration_hours}h
-                  </span>
+                  {duration && (
+                    <span style={{
+                      fontSize: 10, color: 'var(--ink-4)',
+                      border: '1px solid var(--line)', padding: '3px 8px',
+                    }}>
+                      {duration.value} {duration.unit}
+                    </span>
+                  )}
                 </div>
 
-                <h1 style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em', marginBottom: 10, lineHeight: 1.25 }}>
+                <h1>
                   {course.title_display}
                 </h1>
                 {/* Fix R9-04: description is a CKEditor RichTextField — it contains HTML.
                     Rendering as a plain text child shows raw <p>, <strong> tags.
                     sanitizeHtml strips XSS vectors before passing to the DOM. */}
                 <div
-                  className="prose"
+                  className="prose course-text"
                   style={{ fontSize: 13, color: 'var(--ink-3)', lineHeight: 1.65 }}
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(course.description_display) }}
                 />
@@ -255,16 +259,17 @@ export default function CourseDetailPage() {
               <button
                 onClick={() => setCompleteErr('')}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: 'var(--danger)', lineHeight: 1 }}
-                aria-label="Dismiss"
+                aria-label={lang === 'tr' ? 'Kapat' : 'Close'}
               >×</button>
             </div>
           )}
 
           {/* ── Lesson list ── */}
           <div>
-            <h2 style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-3)', marginBottom: 16 }}>
-              {t('course_lessons_head')}
-            </h2>
+            <h2 className="course-lessons-head">{t('course_lessons_head')}</h2>
+            {course.lessons.length === 0 && (
+              <p style={{ fontSize: 13, color: 'var(--ink-3)' }}>{t('course_no_lessons')}</p>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {course.lessons.map((lesson, idx) => {
@@ -282,21 +287,17 @@ export default function CourseDetailPage() {
                         : '3px solid transparent',
                     }}
                   >
-                    {/* Lesson header row */}
-                    <div
-                      role="button"
+                    {/* Lesson header row: two buttons side by side, one inside the other is not usable with a screen reader */}
+                    <div className="course-lesson-row">
+                    <button
+                      type="button"
+                      className="course-lesson-open"
                       aria-expanded={isExpanded}
-                      aria-label={`${isExpanded ? 'Collapse' : 'Expand'} lesson: ${lesson.title_display}`}
-                      tabIndex={0}
+                      aria-controls={`lesson-${lesson.id}`}
                       onClick={() => setExpandedLesson(isExpanded ? null : lesson.id)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedLesson(isExpanded ? null : lesson.id); } }}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 16,
-                        padding: '16px 20px', cursor: 'pointer',
-                      }}
                     >
                       {/* Number / checkmark */}
-                      <div style={{
+                      <span style={{
                         width: 28, height: 28, flexShrink: 0,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: lesson.is_completed ? 14 : 11,
@@ -306,51 +307,51 @@ export default function CourseDetailPage() {
                         border: `1px solid ${lesson.is_completed ? 'var(--olive)' : 'var(--line)'}`,
                       }}>
                         {lesson.is_completed ? '✓' : String(idx + 1).padStart(2, '0')}
-                      </div>
+                      </span>
 
                       {/* Title */}
-                      <div style={{ flex: 1 }}>
-                        <p style={{
-                          fontSize: 13, fontWeight: 500,
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{
+                          display: 'block', fontSize: 13, fontWeight: 500,
                           color: lesson.is_completed ? 'var(--ink-3)' : 'var(--ink)',
                           marginBottom: 2,
                         }}>
                           {lesson.title_display}
-                        </p>
-                        <p style={{ fontSize: 11, color: 'var(--ink-4)' }}>
-                          {lesson.duration_minutes} {t('course_mins')}
-                          {lesson.attachments.length > 0 && (
-                            <span style={{ marginLeft: 8 }}>
-                              · {lesson.attachments.length} {t('course_attachment')}
-                            </span>
-                          )}
-                        </p>
-                      </div>
-
-                      {/* Mark-complete button (only for incomplete lessons) */}
-                      {!lesson.is_completed && (
-                        <button
-                          className="btn btn-outline"
-                          disabled={isBeingCompleted}
-                          onClick={(e) => { e.stopPropagation(); handleComplete(lesson.id); }}
-                          style={{ fontSize: 11, padding: '6px 12px', opacity: isBeingCompleted ? 0.5 : 1 }}
-                        >
-                          {isBeingCompleted ? t('course_completing') : t('course_mark_done')}
-                        </button>
-                      )}
+                        </span>
+                        <span style={{ display: 'block', fontSize: 11, color: 'var(--ink-4)' }}>
+                          {[
+                            lesson.duration_minutes > 0 && `${lesson.duration_minutes} ${t('course_mins')}`,
+                            lesson.attachments.length > 0 && `${lesson.attachments.length} ${t('course_attachment')}`,
+                          ].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
 
                       {/* Expand chevron */}
-                      <span style={{
+                      <span aria-hidden="true" style={{
                         fontSize: 10, color: 'var(--ink-4)',
                         transform: isExpanded ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.2s',
                         flexShrink: 0,
                       }}>▼</span>
+                    </button>
+
+                    {/* Mark-complete button (only for incomplete lessons) */}
+                    {!lesson.is_completed && (
+                      <button
+                        type="button"
+                        className="btn btn-outline course-lesson-done"
+                        disabled={isBeingCompleted}
+                        onClick={() => handleComplete(lesson.id)}
+                        style={{ opacity: isBeingCompleted ? 0.5 : 1 }}
+                      >
+                        {isBeingCompleted ? t('course_completing') : t('course_mark_done')}
+                      </button>
+                    )}
                     </div>
 
                     {/* Expanded lesson content */}
                     {isExpanded && (
-                      <div style={{ padding: '0 20px 20px 64px', borderTop: '1px solid var(--line)' }}>
+                      <div id={`lesson-${lesson.id}`} className="course-lesson-body">
                         {/* Video */}
                         {lesson.video_url && (
                           <div style={{ marginBottom: 16, paddingTop: 16 }}>
@@ -368,6 +369,7 @@ export default function CourseDetailPage() {
                         {/* Content */}
                         {lesson.content && (
                           <div
+                            className="prose course-text"
                             style={{ fontSize: 12.5, color: 'var(--ink-3)', lineHeight: 1.7, paddingTop: lesson.video_url ? 0 : 16 }}
                             dangerouslySetInnerHTML={{ __html: sanitizeHtml(lesson.content) }}
                           />
@@ -409,7 +411,7 @@ export default function CourseDetailPage() {
                 ← {t('dash_all_courses')}
               </button>
             </Link>
-            {progressPct < 100 && (
+            {progressPct < 100 && course.total_lessons > 0 && (
               <p style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>
                 {course.total_lessons - course.completed_lessons} {t('course_remaining')}
               </p>

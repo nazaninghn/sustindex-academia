@@ -8,6 +8,8 @@ import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI, elearningAPI, surveyAPI, actionTaskAPI } from '@/lib/api';
 import type { ActionTask } from '@/lib/api';
+import { courseDuration } from '@/lib/course-info';
+import { fullDate } from '@/lib/dates';
 import { onDataChange } from '@/lib/events';
 import { PHASES, buildModel, phaseOfAttempt, rankCategories } from '@/lib/dashboard-data';
 import type { DashAttempt, SurveyLite } from '@/lib/dashboard-data';
@@ -85,6 +87,7 @@ function CoursesStrip() {
           : courses.map((c, idx) => {
               const status = courseStatus(c);
               const pct = Math.min(100, Math.max(0, c.progress_percentage));
+              const duration = courseDuration(c.duration_hours, lang);
               return (
                 <Link key={c.id} href={`/courses/${c.id}`} className={`da-course is-${status}`}>
                   <div className="da-course-top">
@@ -103,7 +106,7 @@ function CoursesStrip() {
                     <span>{pct}%</span>
                   </div>
                   <div className="da-course-foot">
-                    <span>{c.total_lessons} {T(lang, 'modules', 'modül')} · {c.duration_hours}</span>
+                    <span>{c.total_lessons} {T(lang, 'modules', 'modül')}{duration && ` · ${duration.value} ${duration.unit}`}</span>
                     <span className="da-course-cta">
                       {status === 'done' ? T(lang, 'Review', 'Tekrar') : status === 'active' ? T(lang, 'Resume', 'Devam') : T(lang, 'Start', 'Başla')} <Ic name="arrow" size={12} />
                     </span>
@@ -185,8 +188,7 @@ export default function DashboardPage() {
   }, []);
 
   const handleNewAssessmentStart = useCallback(() => {
-    const name = newAssessmentName.trim() ||
-      new Date().toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const name = newAssessmentName.trim() || fullDate(new Date(), lang);
     try { localStorage.setItem('sx_pending_cycle', name); } catch { /* ignore */ }
     setShowNewModal(false);
     setTimeout(() => router.push('/surveys'), 80);

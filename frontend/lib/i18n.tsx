@@ -360,6 +360,7 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   course_progress:     { en: 'Progress',                     tr: 'İlerleme' },
   course_lessons_word: { en: 'lessons',                      tr: 'ders' },
   course_lessons_head: { en: 'Lessons',                      tr: 'Dersler' },
+  course_no_lessons:   { en: 'No lessons have been added to this course yet.', tr: 'Bu kursa henüz ders eklenmedi.' },
   course_complete_msg: { en: 'Course complete!',             tr: 'Kurs tamamlandı!' },
   course_start:        { en: 'Start lesson',                 tr: 'Derse başla' },
   course_mark_done:    { en: 'Mark complete',                tr: 'Tamamlandı olarak işaretle' },

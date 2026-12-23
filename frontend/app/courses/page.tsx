@@ -2,12 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AppNav from '@/components/AppNav';
 import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import { elearningAPI } from '@/lib/api';
+import { courseDuration, levelKey } from '@/lib/course-info';
+import { htmlToText } from '@/lib/utils';
 
 /* ─── Types ────────────────────────────────────────────────────── */
 interface ApiCourse {
@@ -54,9 +57,6 @@ function SkeletonCard() {
    Courses Page
    ═══════════════════════════════════════════════════════════════ */
 export default function CoursesPage() {
-  // Fix R7-12: destructure `lang` as well — it is used on line ~349 for the
-  // duration unit suffix ("hr" / "sa") but was missing from the destructure,
-  // causing a TypeScript ReferenceError at runtime.
   const { t, lang } = useLang();
   const { user, isLoading: authLoading } = useAuth();  // Fix C
   const router = useRouter();
@@ -93,13 +93,6 @@ export default function CoursesPage() {
     </div>
   );
 
-  const levelLabel = (l: string) =>
-    l === 'beg'
-      ? t('courses_level_beg')
-      : l === 'int'
-        ? t('courses_level_int')
-        : t('courses_level_adv');
-
   const filters = [
     ['all',    t('courses_filter_all'),    courses.length],
     ['active', t('courses_filter_active'), courses.filter((c) => getStatus(c) === 'active').length],
@@ -109,6 +102,7 @@ export default function CoursesPage() {
 
   const visible  = courses.filter((c) => filter === 'all' || getStatus(c) === filter);
   const activeCourse = courses.find((c) => getStatus(c) === 'active') ?? null;
+  const activeDuration = courseDuration(activeCourse?.duration_hours, lang);
 
   const num = (n: number) => String(n).padStart(2, '0');
 
@@ -154,16 +148,13 @@ export default function CoursesPage() {
               <span className="eyebrow" style={{ color: 'rgba(249,239,229,0.55)', display: 'block', marginBottom: 6 }}>
                 {t('dash_cont_learn')}
               </span>
-              <h3 style={{ fontSize: 20, fontWeight: 500, marginBottom: 8, color: 'var(--cream)', letterSpacing: '-0.01em' }}>
-                {activeCourse.title_display}
-              </h3>
+              <h2 className="course-resume-title">{activeCourse.title_display}</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 11.5, color: 'rgba(249,239,229,0.65)', marginBottom: 14 }}>
                 <span>
                   {Math.round(activeCourse.total_lessons * activeCourse.progress_percentage / 100)} / {activeCourse.total_lessons}{' '}
                   {t('courses_modules')}
                 </span>
-                <span>·</span>
-                <span>{activeCourse.duration_hours}</span>
+                {activeDuration && <><span>·</span><span>{activeDuration.value} {activeDuration.unit}</span></>}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, maxWidth: 480 }}>
                 <div style={{ flex: 1, height: 3, background: 'rgba(249,239,229,0.15)' }}>
@@ -242,27 +233,12 @@ export default function CoursesPage() {
           </div>
         ) : (
           <div className="courses-page-grid">
-            {/* Fix R5-M-07: role + tabIndex + onKeyDown for full keyboard accessibility */}
-            {/* Fix R7-05: moved comment outside map() return — JSX comments inside a
-                return(...) expression are syntax errors (creates two adjacent root nodes). */}
+            {/* The link in the title covers the whole card, so the card is one stop for keyboards and screen readers. */}
             {visible.map((c, idx) => {
               const status = getStatus(c);
+              const duration = courseDuration(c.duration_hours, lang);
               return (
-                <div
-                  key={c.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => router.push(`/courses/${c.id}`)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(`/courses/${c.id}`); } }}
-                  aria-label={c.title_display}
-                  style={{
-                    background: 'var(--paper)', border: '1px solid var(--line)',
-                    padding: 26, display: 'flex', flexDirection: 'column',
-                    cursor: 'pointer', transition: 'border-color 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--ink-3)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--line)')}
-                >
+                <div key={c.id} className="course-card">
                   {/* Top row: icon + number + status */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -283,7 +259,7 @@ export default function CoursesPage() {
                           fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 500,
                           fontSize: 11, color: 'var(--olive-deep)', letterSpacing: '0.04em',
                         }}>
-                          {c.tag} · {levelLabel(c.level)}
+                          {c.tag} · {t(levelKey(c.level))}
                         </span>
                       </div>
                     </div>
@@ -302,17 +278,16 @@ export default function CoursesPage() {
                         fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 10,
                         fontWeight: 600, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase',
                       }}>
-                        {t('courses_filter_new').toUpperCase()}
+                        {t('courses_filter_new')}
                       </span>
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 18, marginBottom: 10, fontWeight: 500, letterSpacing: '-0.01em' }}>
-                    {c.title_display}
-                  </h3>
-                  <p style={{ fontSize: 12.5, color: 'var(--ink-3)', marginBottom: 22, lineHeight: 1.65 }}>
-                    {c.description_display}
-                  </p>
+                  <h2>
+                    <Link href={`/courses/${c.id}`} className="course-card-link">{c.title_display}</Link>
+                  </h2>
+                  {/* The description is written in a rich-text editor: a card shows the start of it as plain text. */}
+                  <p className="course-card-text">{htmlToText(c.description_display)}</p>
 
                   {/* Progress bar — active courses only */}
                   {c.progress_percentage > 0 && c.progress_percentage < 100 && (
@@ -348,25 +323,22 @@ export default function CoursesPage() {
                         }}>{c.total_lessons}</span>
                         <span style={{ fontSize: 11, color: 'var(--ink-3)', marginLeft: 4 }}>{t('courses_modules')}</span>
                       </div>
-                      {/* Fix R5-L-04: append unit so "4" becomes "4 hr" / "4 sa" */}
-                      <span style={{
-                        fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300,
-                        fontSize: 20, letterSpacing: '-0.03em',
-                      }}>{c.duration_hours}{' '}<span style={{ fontSize: 11, color: 'var(--ink-3)' }}>{lang === 'tr' ? 'sa' : 'hr'}</span></span>
+                      {duration && (
+                        <span style={{
+                          fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300,
+                          fontSize: duration.unit ? 20 : 13, letterSpacing: duration.unit ? '-0.03em' : undefined,
+                        }}>{duration.value}{' '}<span style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0 }}>{duration.unit}</span></span>
+                      )}
                     </div>
-                    {/* Fix BUG-23: button had no onClick — click bubbled to outer div causing
-                        unclear semantics. Now button stopPropagates and navigates explicitly. */}
-                    <button
-                      className={status === 'done' ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}
-                      onClick={(e) => { e.stopPropagation(); router.push(`/courses/${c.id}`); }}
-                    >
+                    {/* Only looks like a button: the link of the card is over it. */}
+                    <span aria-hidden="true" className={status === 'done' ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm'}>
                       {status === 'done'
                         ? t('courses_review')
                         : status === 'active'
                           ? t('courses_resume')
                           : t('courses_start')}
                       <Icon.arrow />
-                    </button>
+                    </span>
                   </div>
                 </div>
               );

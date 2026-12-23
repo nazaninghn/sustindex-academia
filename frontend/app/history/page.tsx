@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
 import { categoryAvailable, isInProgress } from '@/lib/dashboard-data';
+import { fullDate } from '@/lib/dates';
 import { surveyLabel } from '@/lib/survey-names';
 import { matchesSearch } from '@/lib/text-search';
 import { gradeColor, textColor } from '@/lib/utils';
@@ -524,9 +525,9 @@ export default function HistoryPage() {
                               </span>
                             </div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, fontSize: 11.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace", alignItems: 'center' }}>
-                              <span>{t('hist_started')} {new Date(attempt.started_at).toLocaleDateString()}</span>
+                              <span>{t('hist_started')} {fullDate(attempt.started_at, lang)}</span>
                               {attempt.completed_at && (
-                                <span>{t('hist_finished')} {new Date(attempt.completed_at).toLocaleDateString()}</span>
+                                <span>{t('hist_finished')} {fullDate(attempt.completed_at, lang)}</span>
                               )}
                               {/* Bookmark toggle button */}
                               {(attempt.bookmarked_count ?? 0) > 0 && (
@@ -618,7 +619,7 @@ export default function HistoryPage() {
                               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
                                 {attempt.category_scores.map((cat) => (
                                   <div key={cat.id} style={{ minWidth: 120 }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                                    <div className="hist-cat">
                                       <span style={{ fontSize: 10.5, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 500 }}>
                                         {cat.name}
                                       </span>
@@ -736,7 +737,7 @@ export default function HistoryPage() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   const name = newCycleName.trim() ||
-                    new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                    fullDate(new Date(), lang);
                   try { localStorage.setItem('sx_pending_cycle', name); } catch { /* ignore */ }
                   setShowNewCycleModal(false);
                   router.push('/surveys');
@@ -762,7 +763,7 @@ export default function HistoryPage() {
                 className="btn btn-primary btn-sm"
                 onClick={() => {
                   const name = newCycleName.trim() ||
-                    new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                    fullDate(new Date(), lang);
                   try { localStorage.setItem('sx_pending_cycle', name); } catch { /* ignore */ }
                   setShowNewCycleModal(false);
                   router.push('/surveys');
