@@ -13,12 +13,11 @@ from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.mail import send_mail
 from django.conf import settings
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode
+from django.utils.encoding import force_str
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +25,7 @@ logger = logging.getLogger(__name__)
 # membership_type, is_staff, is_superuser and other sensitive fields from being changed.
 _USER_EDITABLE_FIELDS = {'first_name', 'last_name', 'email', 'company_name', 'phone'}
 from .models import CompanyProfile, MembershipHistory
+from .reset_email import can_send_email, send_reset_email
 from .serializers import (
     UserSerializer, UserRegistrationSerializer,
     CompanyProfileSerializer, MembershipHistorySerializer
@@ -33,6 +33,12 @@ from .serializers import (
 from .throttles import DeleteAccountThrottle, RegisterRateThrottle, PasswordResetThrottle
 
 User = get_user_model()
+
+
+def _text(request, name):
+    """A text from the request body, or '' when it is missing or not a text (a number, a list, a NUL byte)."""
+    value = request.data.get(name)
+    return value if isinstance(value, str) and '\x00' not in value else ''
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -113,8 +119,8 @@ class UserViewSet(viewsets.ModelViewSet):
         # Fix H-03: only strip for the presence check — do NOT strip the value
         # passed to check_password.  Users with passwords that have leading /
         # trailing spaces would otherwise be permanently locked out.
-        old_password_raw = request.data.get('old_password', '')
-        new_password_raw = request.data.get('new_password', '')
+        old_password_raw = _text(request, 'old_password')
+        new_password_raw = _text(request, 'new_password')
 
         old_password = old_password_raw  # preserve for check_password
         # Fix R7-03: do NOT strip() new_password before hashing — if a user
@@ -209,37 +215,20 @@ class UserViewSet(viewsets.ModelViewSet):
 
         Always returns HTTP 200 — even when the email is not found — to prevent
         user-enumeration attacks.  The actual email is only sent when a matching
-        account exists.
+        account exists.  The one exception is the same for every address: a server
+        without e-mail answers 503, instead of promising a link that never comes.
         """
-        email = (request.data.get('email') or '').strip().lower()
-        if email:
-            try:
-                user = User.objects.get(email__iexact=email)
-            except User.DoesNotExist:
-                pass  # Intentional: never reveal whether the email exists
-            else:
-                uid   = urlsafe_base64_encode(force_bytes(user.pk))
-                token = default_token_generator.make_token(user)
-                frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')
-                reset_link   = f'{frontend_url}/reset-password?uid={uid}&token={token}'
+        if not can_send_email():
+            logger.error('forgot_password: no e-mail is sent, EMAIL_BACKEND is %s', settings.EMAIL_BACKEND)
+            return Response({'detail': 'This server cannot send e-mail.', 'code': 'email_unavailable'},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-                # Fix H-06: strip newlines from username before embedding it in email
-                # to prevent header injection via a crafted username.
-                safe_username = user.username.replace('\n', ' ').replace('\r', ' ')
+        email = _text(request, 'email').strip()
+        if email:
+            # Accounts made in the admin panel can share an address: each one gets its own link.
+            for user in User.objects.filter(email__iexact=email, is_active=True).order_by('pk'):
                 try:
-                    send_mail(
-                        subject='Reset your Sustindex password',
-                        message=(
-                            f'Hello {safe_username},\n\n'
-                            f'Click the link below to set a new password.\n'
-                            f'This link is valid for 3 days.\n\n'
-                            f'{reset_link}\n\n'
-                            f'If you did not request this, you can safely ignore this email.'
-                        ),
-                        from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=[user.email],
-                        fail_silently=False,
-                    )
+                    send_reset_email(user)
                 except Exception:
                     # Fix #33: escalate to error so it reaches alerting tools (Sentry etc).
                     # HTTP response stays 200 to prevent user enumeration.
@@ -257,11 +246,11 @@ class UserViewSet(viewsets.ModelViewSet):
         Step 2 of password reset.
         Validate the uid + token from the email link, then set the new password.
         """
-        uid          = (request.data.get('uid')          or '').strip()
-        token        = (request.data.get('token')        or '').strip()
+        uid          = _text(request, 'uid').strip()
+        token        = _text(request, 'token').strip()
         # Fix R7-03: preserve raw value for set_password — consistent with how
         # Django's authenticate() uses the submitted password without stripping.
-        new_password = (request.data.get('new_password') or '')
+        new_password = _text(request, 'new_password')
 
         if not uid or not token or not new_password.strip():
             return Response(

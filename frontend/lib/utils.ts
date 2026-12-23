@@ -34,6 +34,10 @@ export function htmlToText(html: string | null | undefined): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+/* ─── Fields for a user name or an address ───────────────── */
+// A phone otherwise writes the first letter in capitals and "corrects" the rest.
+export const NAME_FIELD = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } as const;
+
 /* ─── Grade colour (single source of truth) ─────────────── */
 export function gradeColor(g: string | null | undefined): string {
   if (!g) return 'var(--ink-3)';

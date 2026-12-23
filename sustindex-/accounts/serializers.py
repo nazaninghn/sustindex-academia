@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import CompanyProfile, MembershipHistory
+from .usernames import accounts_named
 
 User = get_user_model()
 
@@ -29,6 +30,12 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         fields = ['username', 'email', 'password', 'password_confirm', 
                   'first_name', 'last_name', 'company_name', 'phone']
     
+    def validate_username(self, value):
+        # The exact name is already refused by the model; "Elif" beside "elif" would be one name for two people.
+        if accounts_named(value).exists():
+            raise serializers.ValidationError(User._meta.get_field('username').error_messages['unique'])
+        return value
+
     def validate_email(self, value):
         # Fix C-03: reject blank / whitespace-only emails before the uniqueness check.
         # The original `if value:` silently accepted "" and " " as valid emails,
