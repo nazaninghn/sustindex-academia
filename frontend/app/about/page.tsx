@@ -128,7 +128,7 @@ function Mission() {
           <div className="ab-std" data-ab="fade" style={d(1050)}>
             <span>{t('ab_std')}</span>
             <ul>
-              {['GRI', 'SASB', 'UN SDGs'].map((s) => (<li key={s}>{s}</li>))}
+              {['GRI', 'TCFD'].map((s) => (<li key={s}>{s}</li>))}
             </ul>
           </div>
         </div>
