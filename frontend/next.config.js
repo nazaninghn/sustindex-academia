@@ -27,9 +27,23 @@ const nextConfig = {
 // so Back after logout / session expiry cannot reveal a stale private page.
 const PRIVATE = ['/dashboard', '/surveys', '/questionnaire', '/results', '/history', '/action-plan',
                  '/compare', '/courses', '/documents', '/profile', '/admin'];
-nextConfig.headers = async () => PRIVATE.flatMap((p) => [p, `${p}/:path*`].map((source) => ({
-  source,
-  headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }],
-})));
+
+// Every page: another site must not show ours inside its own page (a trap for the password on /login),
+// and gets no more than our address as the referrer. The backend sends the same ones for its pages.
+const EVERY_PAGE = [
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  { key: 'X-Frame-Options', value: 'DENY' },   // the same for old browsers
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+];
+
+nextConfig.headers = async () => [
+  { source: '/:path*', headers: EVERY_PAGE },
+  ...PRIVATE.flatMap((p) => [p, `${p}/:path*`].map((source) => ({
+    source,
+    headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }],
+  }))),
+];
 
 module.exports = nextConfig
