@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
 import { categoryAvailable, isInProgress } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
-import { gradeColor } from '@/lib/utils';
+import { gradeColor, textColor } from '@/lib/utils';
 import AppNav from '@/components/AppNav';
 import ConfirmDelete from '@/components/ConfirmDelete';
 import { useLang } from '@/lib/i18n';
@@ -294,7 +294,7 @@ export default function HistoryPage() {
                 display: 'inline-flex', alignItems: 'center', gap: 6,
               }}>
                 {l}
-                <span style={{ fontSize: 10, opacity: 0.6, fontFamily: "'IBM Plex Mono', monospace" }}>{count}</span>
+                <span style={{ fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" }}>{count}</span>
               </button>
             ))}
           </div>
@@ -355,6 +355,7 @@ export default function HistoryPage() {
             {/* Survey dropdown — only when multiple surveys exist */}
             {surveyNames.length > 1 && (
               <select
+                aria-label={lang === 'tr' ? 'Ankete göre filtrele' : 'Filter by survey'}
                 value={surveyFilter}
                 onChange={(e) => setSurveyFilter(e.target.value)}
                 style={{
@@ -371,10 +372,11 @@ export default function HistoryPage() {
 
             {/* Date from */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <label style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
+              <label htmlFor="history-from" style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
                 {lang === 'tr' ? 'Başlangıç' : 'From'}
               </label>
               <input
+                id="history-from"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
@@ -388,10 +390,11 @@ export default function HistoryPage() {
 
             {/* Date to */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <label style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
+              <label htmlFor="history-to" style={{ fontSize: 10.5, color: 'var(--ink-4)', fontFamily: "'IBM Plex Mono', monospace" }}>
                 {lang === 'tr' ? 'Bitiş' : 'To'}
               </label>
               <input
+                id="history-to"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
@@ -517,7 +520,7 @@ export default function HistoryPage() {
                                 fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase',
                                 padding: '2px 8px',
                                 border: `1px solid ${attempt.is_completed ? 'var(--olive)' : isInProgress(attempt) ? 'var(--amber)' : 'var(--line)'}`,
-                                color: attempt.is_completed ? 'var(--olive-deep)' : isInProgress(attempt) ? 'var(--amber)' : 'var(--ink-3)',
+                                color: attempt.is_completed ? 'var(--olive-deep)' : isInProgress(attempt) ? 'var(--amber-text)' : 'var(--ink-3)',
                                 background: attempt.is_completed ? 'var(--olive-pale)' : isInProgress(attempt) ? 'rgba(217,148,68,0.08)' : 'transparent',
                               }}>
                                 {attempt.is_completed ? t('hist_status_done') : isInProgress(attempt) ? t('hist_status_ongoing') : t('hist_status_replaced')}
@@ -548,13 +551,13 @@ export default function HistoryPage() {
                                       ? 'rgba(194,153,62,0.15)'
                                       : 'transparent',
                                     border: '1px solid var(--amber)',
-                                    color: 'var(--amber)',
+                                    color: 'var(--amber-text)',
                                     fontSize: 10, letterSpacing: '0.06em',
                                     cursor: 'pointer', fontFamily: 'inherit',
                                   }}
                                 >
                                   🔖 {attempt.bookmarked_count} {lang === 'tr' ? 'işaretli' : 'flagged'}
-                                  <span style={{ fontSize: 8, opacity: 0.7 }}>
+                                  <span aria-hidden="true" style={{ fontSize: 8 }}>
                                     {expandedBookmarks.has(attempt.id) ? '▲' : '▼'}
                                   </span>
                                 </button>
@@ -573,7 +576,7 @@ export default function HistoryPage() {
                                 <div style={{
                                   fontFamily: "'IBM Plex Mono', monospace",
                                   fontSize: 9, letterSpacing: '0.12em',
-                                  textTransform: 'uppercase', color: 'var(--amber)',
+                                  textTransform: 'uppercase', color: 'var(--amber-text)',
                                   marginBottom: 10,
                                 }}>
                                   🔖 {lang === 'tr' ? 'İnceleme için işaretlenen sorular' : 'Questions flagged for review'}
@@ -593,7 +596,7 @@ export default function HistoryPage() {
                                         {bq.criterion_code && (
                                           <span style={{
                                             fontFamily: "'IBM Plex Mono', monospace",
-                                            fontSize: 9, color: 'var(--amber)',
+                                            fontSize: 9, color: 'var(--amber-text)',
                                             letterSpacing: '0.08em', whiteSpace: 'nowrap',
                                             marginTop: 1, minWidth: 36,
                                           }}>
@@ -643,7 +646,7 @@ export default function HistoryPage() {
                                   fontFamily: "'IBM Plex Sans', sans-serif",
                                   fontWeight: 300, fontSize: 40,
                                   letterSpacing: '-0.04em',
-                                  color: gradeColor(attempt.overall_grade),
+                                  color: textColor(gradeColor(attempt.overall_grade)),
                                   lineHeight: 1,
                                   marginBottom: 4,
                                 }}>

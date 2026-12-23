@@ -165,7 +165,7 @@ export function PhaseColumns({ cols, lang, onOpen }: { cols: PhaseCol[]; lang: s
             }
             const h = Math.min(Math.max(r.score, 0), 100);
             return (
-              <button key={c.num} type="button" className="da-col" aria-label={`${phaseLabel(c.num, lang)} ${r.score.toFixed(1)}%`}
+              <button key={c.num} type="button" className="da-col" aria-label={`${phaseLabel(c.num, lang)} ${Math.round(r.score)}%`}
                 onClick={() => onOpen?.(r.id)} {...tt.bind(resultTip(r, lang))}>
                 <span className="da-col-val da-anim-fade" style={{ bottom: `calc(${h}% + 6px)`, opacity: shown ? 1 : 0, transitionDelay: `${280 + i * 80}ms` }}>{Math.round(r.score)}%</span>
                 <span className="da-col-bar" style={{ height: shown ? `${h}%` : '0%', background: PHASE_COLORS[c.num], transitionDelay: `${i * 80}ms` }} />

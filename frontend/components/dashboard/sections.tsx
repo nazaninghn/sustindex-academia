@@ -12,6 +12,7 @@ import {
 } from '@/lib/dashboard-data';
 import type { Band, DashModel, PhaseState, RankedCategory, ResultPoint } from '@/lib/dashboard-data';
 import { combinedReportHref } from '@/lib/combined-report';
+import { useLang } from '@/lib/i18n';
 import { surveyLabel } from '@/lib/survey-names';
 import { levelLabel } from '@/lib/utils';
 import {
@@ -834,8 +835,9 @@ export function FirstTime({ m, lang }: P) {
 
 /* ═══════════════════════ Loading skeleton ═══════════════════════ */
 export function DashSkeleton() {
+  const { lang } = useLang();
   return (
-    <div aria-busy="true" aria-label="Loading dashboard" className="da-skeleton">
+    <div role="status" aria-busy="true" aria-label={lang === 'tr' ? 'Panel yükleniyor' : 'Loading dashboard'} className="da-skeleton">
       <div className="da-sk" style={{ height: 64, maxWidth: 420 }} />
       <div className="da-kpis">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="da-card da-sk" style={{ height: 132 }} />)}</div>
       <div className="da-row da-row-analytics"><div className="da-card da-sk" style={{ height: 360 }} /><div className="da-card da-sk" style={{ height: 360 }} /></div>

@@ -110,6 +110,9 @@
 .qx-note-line span { display: inline-flex; align-items: center; gap: 6px; }
 
 .qx-body { padding: 24px 28px 20px; }
+.qx-question { scroll-margin: 120px 0; }
+.qx-question:focus { outline: none; }
+.qx-question:focus-visible { outline: 2px solid var(--olive-deep); outline-offset: 6px; border-radius: 4px; }
 .qx-counter { margin-bottom: 8px; font: 500 12px var(--qx-font); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .qx-counter b { font-weight: 600; color: var(--ink); }
 .qx-qtext.prose { max-width: 70ch; font-family: var(--qx-font); font-size: 18px; line-height: 1.5; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }

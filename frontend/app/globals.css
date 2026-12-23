@@ -19,8 +19,10 @@
   --paper:       #FBFDFA;
   --ink:         #1E3A31;
   --ink-2:       #253B23;
-  --ink-3:       #5E8080;
-  --ink-4:       #98AFAD;
+  /* Secondary text: #5E8080 and #98AFAD of the palette, darkened until they can be read on
+     every light background here (4.5:1, WCAG AA). Covered by tests/contrast.test.mjs. */
+  --ink-3:       #4A6867;
+  --ink-4:       #587270;
   --line:        #DCE7DC;
   --line-soft:   #E8F0E5;
   --olive:       #7FCE80;
@@ -38,6 +40,11 @@
      amber = warning); remapping them onto green would remove that signal. */
   --danger:      #B0492B;
   --amber:       #B58A2E;
+  /* The colours of bars and rings that are too light for letters, as text: see textColor() in lib/utils.ts. */
+  --amber-text:  #8A6717;
+  --orange-text: #A44E1E;
+  --olive-text:  #3A733C;
+  --teal-text:   #427063;
 }
 
 /* ============================================================
@@ -976,7 +983,7 @@ button, input, select, textarea { font: inherit; }
 .sx2-marquee-group { display: flex; align-items: center; gap: 28px; padding-right: 28px; flex: none; }
 @keyframes sx2-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 .sx2-topic { font-size: clamp(15px, 1.45vw, 19px); font-weight: 500; letter-spacing: -0.01em; color: #1D4035; white-space: nowrap; }
-.sx2-topic-b { color: #718C79; }   /* messages alternate deep forest green / muted sage */
+.sx2-topic-b { color: #54705C; }   /* messages alternate deep forest green / muted sage */
 /* separator keeps the same 26px layout box as before (so the loop width and speed are unchanged); the star inside is tiny and quiet */
 .sx2-sep { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; color: #9DB5A4; }
 

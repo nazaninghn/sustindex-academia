@@ -231,6 +231,7 @@ export default function DocumentLibraryPage() {
           {/* Survey filter */}
           {surveys.length > 1 && (
             <select
+              aria-label={tr('Filter by survey', 'Ankete göre filtrele')}
               value={surveyFilter}
               onChange={(e) => setSurveyFilter(e.target.value)}
               style={{
@@ -271,6 +272,7 @@ export default function DocumentLibraryPage() {
 
           {/* Sort */}
           <select
+            aria-label={tr('Sort', 'Sıralama')}
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
             style={{

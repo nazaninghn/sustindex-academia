@@ -85,17 +85,23 @@ export function QuestionNav({
               || acceptedNumber(numericalAnswers[qItem.id], qItem) !== null;
             const isBookmarked = bookmarks[qItem.id] ?? false;
             const isCurrent    = i === currentIdx;
+            const label        = [
+              lang === 'tr' ? `Soru ${n + 1}` : `Question ${n + 1}`,
+              isAnswered   && (lang === 'tr' ? 'cevaplandı' : 'answered'),
+              isLocked     && (lang === 'tr' ? 'kilitli' : 'locked'),
+              isBookmarked && (lang === 'tr' ? 'işaretli' : 'flagged'),
+            ].filter(Boolean).join(' · ');
             return (
               <span
                 key={qItem.id}
                 role={isLocked ? undefined : 'button'}
                 tabIndex={isLocked ? -1 : 0}
                 aria-disabled={isLocked ? 'true' : undefined}
-                aria-label={`Question ${i + 1}${isAnswered ? ' (answered)' : ''}${isLocked ? ' (locked)' : ''}${isBookmarked ? ' (flagged)' : ''}`}
+                aria-label={label}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => { if (!isLocked) onJumpTo(i); }}
                 onKeyDown={(e) => { if (!isLocked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onJumpTo(i); } }}
-                title={`Q${i + 1}${isAnswered ? (lang === 'tr' ? ' · cevaplandı' : ' · answered') : ''}${isBookmarked ? (lang === 'tr' ? ' · işaretli' : ' · flagged') : ''}`}
+                title={label}
                 className={`qx-chip${isCurrent ? ' is-current' : isAnswered ? ' is-answered' : ''}${isBookmarked ? ' is-flagged' : ''}`}
               >
                 {n + 1}

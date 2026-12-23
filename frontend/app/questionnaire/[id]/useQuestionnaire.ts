@@ -9,12 +9,14 @@ import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { attemptAPI } from '@/lib/api';
 import { emitDataChange } from '@/lib/events';
+import { hasSession } from '@/lib/token-storage';
 import logger from '@/lib/logger';
 import { loc, cleanQuestionText } from '@/components/questionnaire/utils';
 import {
   acceptedNumber, allowsNotApplicable, griPhaseOf, isExclusiveChoice, isMultiSelect, normaliseNumberInput, numberProblem,
   phaseMatchName, toggleSelection,
 } from '@/lib/questionnaire-answers';
+import { answerKey, answerKind, answerToSave, isAnswer, isUnsaved, type Entries } from '@/lib/questionnaire-save';
 import { isQuestionVisible, nextVisibleIdx, prevVisibleIdx, type GivenAnswers } from '@/lib/questionnaire-visibility';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
 
@@ -47,6 +49,8 @@ export function useQuestionnaire() {
   const surveyIdRef   = useRef<number | null>(null);
   /* Fix #22: track mount state so refreshTexts never calls setState after unmount */
   const mountedRef    = useRef(true);
+  /** Key of the answer the server has for each question (see lib/questionnaire-save). */
+  const savedRef      = useRef<Record<number, string>>({});
 
   useEffect(() => {
     mountedRef.current = true;
@@ -167,15 +171,11 @@ export function useQuestionnaire() {
       const preNA:        Record<number, boolean>  = {};
       const preNumerical: Record<number, string>   = {};
 
-      // Track which question IDs have a saved answer record in the attempt.
-      // Any API answer record (even notes-only or an empty-save record) counts
-      // as "answered" for resume purposes — if a record exists, the user has
-      // already visited and progressed past that question.
-      const answeredQIds = new Set<number>();
-      const byId         = new Map(qs.map((question) => [question.id, question]));
-      const needsAnswer  = new Set(qs.filter((question) => !allowsNotApplicable(question)).map((question) => question.id));
+      const recorded    = new Set<number>();
+      const needsAnswer = new Set(qs.filter((question) => !allowsNotApplicable(question)).map((question) => question.id));
 
       for (const ans of attempt.answers || []) {
+        recorded.add(ans.question);
         if (Array.isArray(ans.choices) && ans.choices.length > 0) preAnswers[ans.question] = ans.choices;
         else if (ans.choice) preAnswers[ans.question] = [ans.choice];
         if (ans.notes)            preNotes[ans.question]     = ans.notes;
@@ -183,12 +183,12 @@ export function useQuestionnaire() {
         if (ans.numerical_value != null && ans.numerical_value !== '')
           preNumerical[ans.question] = String(ans.numerical_value);
         // Marked N/A before that was no longer possible here: ask the question again.
-        if (ans.not_applicable && needsAnswer.has(ans.question)) continue;
-        if (ans.not_applicable)   preNA[ans.question]        = true;
-        // The same for a number saved before impossible ones were refused.
-        else if (numberProblem(preNumerical[ans.question], byId.get(ans.question) ?? {}, 'en')) continue;
-        answeredQIds.add(ans.question);
+        if (ans.not_applicable && !needsAnswer.has(ans.question)) preNA[ans.question] = true;
       }
+      const loaded: Entries = { choices: preAnswers, notes: preNotes, texts: preText, numbers: preNumerical, na: preNA };
+      savedRef.current = Object.fromEntries(
+        qs.filter((question) => recorded.has(question.id)).map((question) => [question.id, answerKey(answerToSave(question, loaded))]),
+      );
       setAnswers(preAnswers);
       setNotes(preNotes);
       setTextAnswers(preText);
@@ -211,16 +211,17 @@ export function useQuestionnaire() {
       }
 
       // Resume from the first unanswered visible question.
-      //  • Brand-new attempt (answeredQIds empty) → first visible question = Q1.
+      //  • Brand-new attempt (nothing recorded) → first visible question = Q1.
       //  • Resumed attempt (e.g. answered Q1–Q30) → lands on Q31 so the user
       //    continues exactly where they left off, not back at Q1.
+      //  • A record with only a note, or with a number that is not possible, leaves its question open.
       // The "X / Y" counter uses visibleIdx (see below), so it always shows the
       // correct visible position regardless of hidden / gate-skipped questions.
       const preGiven = givenAnswers(preAnswers, preNumerical, preNA);
       const firstUnanswered = qs.findIndex(
         (question) =>
           isQuestionVisible(question, preGiven, qs) &&
-          !answeredQIds.has(question.id),
+          !(recorded.has(question.id) && isAnswer(question, answerToSave(question, loaded))),
       );
       setCurrentIdx(firstUnanswered >= 0 ? firstUnanswered : 0);
     } catch (err) {
@@ -283,11 +284,8 @@ export function useQuestionnaire() {
   // even when hidden questions precede the first visible one.
   const isFirst = visibleIdx <= 0;
 
-  const isNumericalType = q?.question_type === 'numerical';
-  const isBinaryType    = q?.question_type === 'binary';
-  const isTextType  = q?.question_type === 'text' || (!isNumericalType && !isBinaryType && q?.choices?.length === 0);
+  const { isNumerical: isNumericalType, isBinary: isBinaryType, isText: isTextType, hasChoices } = answerKind(q);
   const isMixedType = q?.question_type === 'mixed';
-  const hasChoices  = (q?.choices?.length ?? 0) > 0 && !isTextType && !isNumericalType;
   /** Multi-select when flagged allow_multiple OR typed 'multi' (some rows carry only one). */
   const isMulti     = isMultiSelect(q);
   /** The typed number in API form ("12,5" → "12.5"), or null when it is not a number or not a possible one. */
@@ -483,43 +481,41 @@ export function useQuestionnaire() {
     });
   };
 
+  const entries = useMemo<Entries>(
+    () => ({ choices: answers, notes, texts: textAnswers, numbers: numericalAnswers, na: naAnswers }),
+    [answers, notes, textAnswers, numericalAnswers, naAnswers],
+  );
+
   /**
-   * FM-1: Shared answer-save helper — eliminates the 3× duplicated submitAnswer
-   * dispatch logic that previously existed in handleNext, handleJumpTo, and
-   * handleSaveAndExit.
+   * FM-1: Shared answer-save helper for every way of leaving a question.
    *
    * @param saveEmpty  When true, also submits a record for "no-choice, non-text"
    *                   questions (Fix C-07) so progress is tracked server-side.
-   *                   Only handleNext passes true — jump/exit don't need it.
+   *                   Only handleNext passes true — the other ways don't need it.
    * @returns The answer ID returned by the API, or null when nothing was sent.
    */
-  const saveCurrentAnswer = useCallback(async (saveEmpty = false): Promise<number | null> => {
+  const saveCurrentAnswer = async (saveEmpty = false): Promise<number | null> => {
     if (!q) return null;
-    let answerId: number | null = null;
-    // N/A: always save, regardless of other fields.
-    if (isNA) {
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, true);
-      answerId = res?.id ?? null;
-    } else if (isNumericalType && numericalParsed !== null) {
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, false, numericalParsed);
-      answerId = res?.id ?? null;
-    } else if (hasChoices && isMulti && selection.length > 0) {
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, selection, note, textAns, false);
-      answerId = res?.id ?? null;
-    } else if (hasChoices && selection.length > 0) {
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, selection[0], undefined, note, textAns, false);
-      answerId = res?.id ?? null;
-    } else if (textAns.trim() || note.trim()) {
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, false);
-      answerId = res?.id ?? null;
-    } else if (saveEmpty && !hasChoices && !isTextType && !isNumericalType) {
-      // Fix C-07: "no-choice, non-text" question — still needs an answer record
-      // for progress to be recorded server-side.
-      const res = await attemptAPI.submitAnswer(Number(id), q.id, null, undefined, note, textAns, false);
-      answerId = res?.id ?? null;
-    }
-    return answerId;
-  }, [q, id, isNA, hasChoices, isMulti, isTextType, isNumericalType, selection, note, textAns, numericalParsed]);
+    const entered = answerToSave(q, entries);
+    if (!entered && !(saveEmpty && !hasChoices && !isTextType && !isNumericalType)) return null;
+    const res = await attemptAPI.submitAnswer(
+      Number(id), q.id, entered?.choice ?? null, entered?.choices, entered?.notes ?? '', entered?.text ?? '',
+      entered?.notApplicable ?? false, entered?.number,
+    );
+    savedRef.current[q.id] = answerKey(entered);
+    return res?.id ?? null;
+  };
+
+  /** Upload the files chosen for the current question. Those that fail stay in the list; their names are returned. */
+  const uploadFiles = async (answerId: number): Promise<string[]> => {
+    if (!q || files.length === 0) return [];
+    const qid = q.id;
+    // Fix FM-8: in parallel, so 5 files take as long as one. Promise.allSettled never throws.
+    const results = await Promise.allSettled(files.map((file) => attemptAPI.uploadDocument(answerId, file)));
+    const failed  = files.filter((_, i) => results[i].status === 'rejected');
+    setPendingFiles((prev) => ({ ...prev, [qid]: failed }));
+    return failed.map((file) => file.name);
+  };
 
   /** Flash the "✓ Saved" indicator for 1.8 s */
   const flashSaved = useCallback(() => {
@@ -544,24 +540,15 @@ export function useQuestionnaire() {
       const answerId = await saveCurrentAnswer(true);
       if (answerId !== null) flashSaved();
 
-      if (answerId && files.length > 0) {
-        // Fix FM-8: upload all files in parallel so 5 files × 200 ms = ~200 ms
-        // total instead of 5 × 200 ms = 1 s. Promise.allSettled never throws.
-        const uploadResults = await Promise.allSettled(
-          files.map((file) => attemptAPI.uploadDocument(answerId!, file))
-        );
-        const failedUploads = uploadResults
-          .map((r, i) => (r.status === 'rejected' ? files[i].name : null))
-          .filter((n): n is string => n !== null);
-        if (failedUploads.length > 0) {
-          setError(lang === 'tr'
-            ? `Bazı belgeler yüklenemedi: ${failedUploads.join(', ')}`
-            : `Some documents failed to upload: ${failedUploads.join(', ')}`);
-          // Fix H-06: do NOT complete the attempt when uploads failed on the
-          // last question — the user must retry or acknowledge before we mark
-          // the assessment complete.
-          return;
-        }
+      const failedUploads = answerId ? await uploadFiles(answerId) : [];
+      if (failedUploads.length > 0) {
+        setError(lang === 'tr'
+          ? `Bazı belgeler yüklenemedi: ${failedUploads.join(', ')}`
+          : `Some documents failed to upload: ${failedUploads.join(', ')}`);
+        // Fix H-06: do NOT complete the attempt when uploads failed on the
+        // last question — the user must retry or acknowledge before we mark
+        // the assessment complete.
+        return;
       }
 
       if (isLast) {
@@ -606,8 +593,48 @@ export function useQuestionnaire() {
     }
   };
 
-  const handlePrev = () => {
-    if (!isFirst) setCurrentIdx(prevVisibleIdx(currentIdx, questions, given));
+  /**
+   * Save what was entered for the current question before another one is shown.
+   * @returns false when the user has to stay here: the save failed, or is still running.
+   */
+  const saveBeforeLeaving = async (): Promise<boolean> => {
+    if (submitLockRef.current) return false;
+    if (!q || (!isUnsaved(q, entries, savedRef.current) && files.length === 0)) return true;
+    submitLockRef.current = true;
+    setSaving(true);
+    setError('');
+    try {
+      const answerId = await saveCurrentAnswer();
+      if (answerId === null) return true;   // files without an answer: they wait in the list of this question
+      flashSaved();
+      const failedUploads = await uploadFiles(answerId);
+      if (failedUploads.length === 0) return true;
+      // Fix R4-M-04: the user decides whether to go on without the files that failed.
+      const proceed = window.confirm(lang === 'tr'
+        ? `${failedUploads.length} dosya yüklenemedi: ${failedUploads.join(', ')}.\nYine de devam etmek istiyor musunuz? Dosyalar kaydedilmeyecek.`
+        : `${failedUploads.length} file(s) failed to upload: ${failedUploads.join(', ')}.\nProceed anyway? Those files will not be saved.`);
+      if (proceed) setPendingFiles((prev) => ({ ...prev, [q.id]: [] }));
+      return proceed;
+    } catch (err) {
+      logger.error('Failed to save the answer before leaving the question:', err);
+      setError(lang === 'tr'
+        ? 'Cevabınız kaydedilemedi, bu yüzden bu soruda kaldınız. Lütfen tekrar deneyin.'
+        : 'Your answer could not be saved, so you are still on this question. Please try again.');
+      return false;
+    } finally {
+      setSaving(false);
+      submitLockRef.current = false;
+    }
+  };
+
+  const goTo = async (targetIdx: number) => {
+    if (!(await saveBeforeLeaving())) return;
+    setError('');
+    setCurrentIdx(targetIdx);
+  };
+
+  const handlePrev = async () => {
+    if (!isFirst) await goTo(prevVisibleIdx(currentIdx, questions, given));
   };
 
   const handleJumpTo = async (targetIdx: number) => {
@@ -620,47 +647,7 @@ export function useQuestionnaire() {
       // Gate / conditional gate — block navigation to questions that are currently hidden
       if (!isQuestionVisible(targetQItem, given, questions)) return;
     }
-    if (q && (selection.length > 0 || note.trim() || textAns.trim() || numericalParsed !== null)) {
-      try {
-        // FM-1: single call replaces the 3-branch inline dispatch
-        const answerId = await saveCurrentAnswer();
-        // Fix M-6: upload pending files when jumping — previously they were
-        // silently discarded, leaving evidence permanently lost.
-        // Fix R4-M-04: surface upload failures with a user confirmation so they
-        // can decide whether to abort and retry rather than silently losing evidence.
-        if (answerId && files.length > 0) {
-          // Fix FM-8: parallel uploads; Fix SEC-4: replace window.confirm with
-          // inline setError so the app controls the dialog style and AT can
-          // announce it via role="alert".
-          const uploadResults = await Promise.allSettled(
-            files.map((file) => attemptAPI.uploadDocument(answerId!, file))
-          );
-          const failedUploads = uploadResults
-            .map((r, i) => (r.status === 'rejected' ? files[i].name : null))
-            .filter((n): n is string => n !== null);
-          if (failedUploads.length > 0) {
-            const proceed = window.confirm(
-              lang === 'tr'
-                ? `${failedUploads.length} dosya yüklenemedi: ${failedUploads.join(', ')}.\nYine de devam etmek istiyor musunuz? Dosyalar kaydedilmeyecek.`
-                : `${failedUploads.length} file(s) failed to upload: ${failedUploads.join(', ')}.\nProceed anyway? Those files will not be saved.`
-            );
-            if (!proceed) return; // stay on current question so user can retry
-          }
-        }
-      } catch (err) {
-        // Fix FH-1: surface the save failure instead of silently discarding it.
-        logger.error('handleJumpTo: answer save failed', err);
-        setError(lang === 'tr'
-          ? 'Geçerken cevap kaydedilemedi — lütfen geri dönüp tekrar deneyin.'
-          : 'Could not save answer while navigating — please go back and retry.');
-      }
-    }
-    // Fix R5-M-04: always clear pending files for the current question when
-    // jumping away, regardless of whether the answer or upload succeeded.
-    if (q) {
-      setPendingFiles((prev) => { const next = { ...prev }; delete next[q.id]; return next; });
-    }
-    setCurrentIdx(targetIdx);
+    await goTo(targetIdx);
   };
 
   /** Jump to the next bookmarked (flagged) visible question after currentIdx,
@@ -682,40 +669,71 @@ export function useQuestionnaire() {
   };
 
   const handleSaveAndExit = async () => {
-    if (exitSaving) return;
+    if (exitSaving || submitLockRef.current) return;
+    submitLockRef.current = true;
     setExitSaving(true);
     setExitErr('');
-    // Fix CRIT-3: track whether the answer save succeeded so we can inform the
-    // user instead of silently discarding their work.
-    let saveFailed = false;
+    // Fix CRIT-3: whatever could not be saved is named, and the user decides whether to leave.
+    let problem = '';
     try {
-      if (q) {
-        let answerId: number | null = null;
-        try {
-          // FM-1: single call replaces the 3-branch inline dispatch
-          answerId = await saveCurrentAnswer();
-        } catch (err) {
-          logger.error('Save & Exit: answer save failed', err);
-          saveFailed = true;
-          setExitErr(lang === 'tr'
-            ? 'Cevap kaydedilemedi. Yine de çıkmak istiyor musunuz?'
-            : 'Could not save your answer. Exit anyway?');
-        }
-
-        if (!saveFailed && answerId && files.length > 0) {
-          for (const file of files) {
-            try { await attemptAPI.uploadDocument(answerId, file); } catch { /* file upload non-fatal — already uploaded answers are preserved */ }
-          }
-        }
+      const answerId      = await saveCurrentAnswer();
+      const failedUploads = answerId === null ? [] : await uploadFiles(answerId);
+      // Files of a question without an answer, here or further back, have nothing to be attached to.
+      const waiting = Object.entries(pendingFiles).some(([qid, list]) =>
+        list.length > 0 && (answerId === null || Number(qid) !== q?.id));
+      if (failedUploads.length > 0) {
+        problem = lang === 'tr'
+          ? `Bazı belgeler yüklenemedi: ${failedUploads.join(', ')}. Yine de çıkmak istiyor musunuz?`
+          : `Some documents failed to upload: ${failedUploads.join(', ')}. Exit anyway?`;
+      } else if (waiting) {
+        problem = lang === 'tr'
+          ? 'Eklediğiniz belge, sorusu cevaplanmadan kaydedilemez. Yine de çıkmak istiyor musunuz?'
+          : 'A document you added cannot be saved until its question is answered. Exit anyway?';
       }
+    } catch (err) {
+      logger.error('Save & Exit: answer save failed', err);
+      problem = lang === 'tr'
+        ? 'Cevap kaydedilemedi. Yine de çıkmak istiyor musunuz?'
+        : 'Could not save your answer. Exit anyway?';
     } finally {
       setExitSaving(false);
+      submitLockRef.current = false;
     }
-    // Only navigate when the save actually succeeded.
-    if (!saveFailed) {
-      router.push(exitPath);
-    }
+    // Only navigate when everything was saved.
+    if (problem) setExitErr(problem);
+    else router.push(exitPath);
   };
+
+  /* ── Leaving without one of the buttons ── */
+  const leavingRef = useRef({ hasUnsaved: (): boolean => false, saveQuietly: () => {} });
+  useEffect(() => {
+    leavingRef.current = {
+      hasUnsaved: () => Object.values(pendingFiles).some((list) => list.length > 0)
+        || questions.some((question) => isUnsaved(question, entries, savedRef.current)),
+      saveQuietly: () => {
+        if (!q || !isUnsaved(q, entries, savedRef.current)) return;
+        saveCurrentAnswer()
+          .then(() => emitDataChange({ source: 'questionnaire', id }))
+          .catch((err) => logger.error('Failed to save the answer after leaving:', err));
+      },
+    };
+  });
+
+  useEffect(() => {
+    // Closing or reloading the tab: the browser asks first. Not when the session has just ended,
+    // because nothing can be saved any more and the way to the login page must stay open.
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!hasSession() || !leavingRef.current.hasUnsaved()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      // The browser's Back button only swaps the page, so there is still time to save.
+      if (hasSession()) leavingRef.current.saveQuietly();
+    };
+  }, []);
 
   /** Read-only chapter overview for the navigation rail: visible questions grouped by
    *  category (in questionnaire order) with answered counts. Pure derivation — it does

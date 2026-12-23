@@ -10,7 +10,7 @@ import AppNav from '@/components/AppNav';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { actionTaskAPI, type ActionTask } from '@/lib/api';
-import { levelLabel, priorityColor } from '@/lib/utils';
+import { levelLabel, priorityColor, textColor } from '@/lib/utils';
 
 /* ─── Status helpers ─────────────────────────────────── */
 const STATUS_ORDER: ActionTask['status'][] = ['todo', 'in_progress', 'done', 'wont_do'];
@@ -145,7 +145,7 @@ export default function ActionPlanPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 28 }}>
           {[
             { label: tr('To Do', 'Yapılacak'),        value: todoCount,       color: 'var(--ink-3)' },
-            { label: tr('In Progress', 'Devam Ediyor'), value: inProgressCount, color: 'var(--amber)' },
+            { label: tr('In Progress', 'Devam Ediyor'), value: inProgressCount, color: 'var(--amber-text)' },
             { label: tr('Done', 'Tamamlandı'),          value: doneCount,       color: 'var(--olive-deep)' },
           ].map(s => (
             <div key={s.label} style={{ padding: '16px 20px', background: 'var(--paper)', border: '1px solid var(--line)' }}>
@@ -231,7 +231,7 @@ export default function ActionPlanPage() {
                         </span>
                       )}
                       {task.priority && (
-                        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: priorityColor(task.priority), letterSpacing: '0.08em' }}>
+                        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: textColor(priorityColor(task.priority)), letterSpacing: '0.08em' }}>
                           {levelLabel(task.priority, lang)}
                         </span>
                       )}
@@ -257,12 +257,13 @@ export default function ActionPlanPage() {
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0, alignItems: 'center' }}>
                     {/* Status selector */}
                     <select
+                      aria-label={tr(`Status: ${task.title}`, `Durum: ${task.title}`)}
                       value={task.status}
                       onChange={e => handleStatusChange(task, e.target.value as ActionTask['status'])}
                       style={{
                         fontFamily: "'IBM Plex Mono', monospace", fontSize: 10,
                         padding: '4px 8px', border: '1px solid var(--line)',
-                        background: 'var(--cream)', color: statusColor(task.status),
+                        background: 'var(--cream)', color: textColor(statusColor(task.status)),
                         cursor: 'pointer', outline: 'none',
                       }}
                     >
@@ -279,6 +280,7 @@ export default function ActionPlanPage() {
                         setEditNotes(task.notes ?? '');
                         setEditDue(task.due_date ?? '');
                       }}
+                      aria-label={isEditing ? undefined : tr('Edit task', 'Görevi düzenle')}
                       style={{
                         background: 'transparent', border: '1px solid var(--line)',
                         color: 'var(--ink-3)', padding: '4px 10px', cursor: 'pointer',
@@ -306,10 +308,11 @@ export default function ActionPlanPage() {
                   <div style={{ marginTop: 14, padding: '12px 14px', background: 'rgba(0,0,0,0.025)', border: '1px solid var(--line)' }}>
                     <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
                       <div style={{ flex: 1, minWidth: 160 }}>
-                        <label style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>
+                        <label htmlFor={`task-due-${task.id}`} style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>
                           {tr('Due Date', 'Son Tarih')}
                         </label>
                         <input
+                          id={`task-due-${task.id}`}
                           type="date"
                           value={editDue}
                           onChange={e => setEditDue(e.target.value)}
@@ -317,10 +320,11 @@ export default function ActionPlanPage() {
                         />
                       </div>
                     </div>
-                    <label style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>
+                    <label htmlFor={`task-notes-${task.id}`} style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>
                       {tr('Notes', 'Notlar')}
                     </label>
                     <textarea
+                      id={`task-notes-${task.id}`}
                       value={editNotes}
                       onChange={e => setEditNotes(e.target.value)}
                       rows={2}

@@ -15,7 +15,7 @@ import { mergeRecommendations, shortList } from '@/lib/combined-report';
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
 import { categoryAvailable } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
-import { sanitizeHtml, gradeColor, priorityColor, scoreColor } from '@/lib/utils';
+import { sanitizeHtml, gradeColor, priorityColor, scoreColor, textColor } from '@/lib/utils';
 
 /* ─── Colour helpers (page-specific — not in shared utils) ── */
 function scoreLabel(pct: number, lang: string): string {
@@ -94,7 +94,7 @@ function ScoreRing({ score, grade }: { score: number; grade: string }) {
       {/* Fix L-4: IBM Plex Mono should fall back to monospace, not sans-serif */}
       <text x={cx} y={cy + 16} textAnchor="middle"
         fontFamily="'IBM Plex Mono', monospace" fontWeight="700" fontSize="14"
-        fill={color}>{grade}</text>
+        fill={textColor(color)}>{grade}</text>
     </svg>
   );
 }
@@ -106,7 +106,7 @@ function MiniGauge({ label, value, color }: { label: string; value: number; colo
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{label}</span>
         {/* Fix L-19: cap displayed value at 100 to match the bar cap — prevents "102" label with a maxed-out bar */}
-        <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 12, color }}>{Math.min(Math.round(value), 100)}</span>
+        <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 12, color: textColor(color) }}>{Math.min(Math.round(value), 100)}</span>
       </div>
       <div style={{ height: 4, background: 'var(--line)', borderRadius: 2 }}>
         <div style={{ width: `${Math.min(value, 100)}%`, height: '100%', background: color, borderRadius: 2, transition: 'width 1s ease' }} />
@@ -371,7 +371,7 @@ export default function ResultsPage() {
                   <span style={{
                     display: 'inline-block', marginTop: 4,
                     fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 10,
-                    color: gradeColor(grade), letterSpacing: '0.06em', textTransform: 'uppercase',
+                    color: textColor(gradeColor(grade)), letterSpacing: '0.06em', textTransform: 'uppercase',
                     background: 'var(--olive-wash)', padding: '2px 8px',
                   }}>
                     {maturity.label}
@@ -511,7 +511,7 @@ export default function ResultsPage() {
                         {/* Percentage */}
                         <span style={{
                           fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 18,
-                          color, textAlign: 'right', letterSpacing: '-0.02em',
+                          color: textColor(color), textAlign: 'right', letterSpacing: '-0.02em',
                           fontVariantNumeric: 'tabular-nums',
                         }}>
                           {scored ? `${pct}%` : '—'}
@@ -521,7 +521,7 @@ export default function ResultsPage() {
                           display: 'inline-block', padding: '3px 8px', textAlign: 'center',
                           fontSize: 9.5, fontFamily: "'IBM Plex Mono', monospace",
                           fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
-                          color, border: `1px solid ${color}`, borderRadius: 2,
+                          color: textColor(color), border: `1px solid ${color}`, borderRadius: 2,
                         }}>
                           {label}
                         </span>
@@ -613,7 +613,7 @@ export default function ResultsPage() {
                       padding: '10px 20px', background: 'var(--paper)',
                       border: `1px solid ${color}`, display: 'flex', gap: 10, alignItems: 'center',
                     }}>
-                      <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 28, color, letterSpacing: '-0.03em' }}>{count}</span>
+                      <span style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 28, color: textColor(color), letterSpacing: '-0.03em' }}>{count}</span>
                       <span style={{ fontSize: 11, color: 'var(--ink-3)' }}>{lbl}</span>
                     </div>
                   ))}
@@ -636,7 +636,7 @@ export default function ResultsPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                             <span style={{
                               fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, fontWeight: 700,
-                              color: pColor, letterSpacing: '0.1em', textTransform: 'uppercase',
+                              color: textColor(pColor), letterSpacing: '0.1em', textTransform: 'uppercase',
                               border: `1px solid ${pColor}`, padding: '2px 7px',
                             }}>
                               {r.priority === 'High' ? (lang === 'tr' ? 'Yüksek' : 'High') :
@@ -658,7 +658,7 @@ export default function ResultsPage() {
                             {r.score_pct !== undefined && (
                               <span style={{
                                 fontSize: 9.5, fontFamily: "'IBM Plex Mono', monospace",
-                                color: scoreColor(r.score_pct), letterSpacing: '0.04em',
+                                color: textColor(scoreColor(r.score_pct)), letterSpacing: '0.04em',
                               }}>
                                 {r.applies_to.length > 1 ? (lang === 'tr' ? 'en düşük ' : 'lowest ') : ''}{r.score_pct}%{r.applies_to.length > 1 ? '' : (lang === 'tr' ? ' mevcut' : ' current')}
                               </span>
@@ -666,7 +666,7 @@ export default function ResultsPage() {
                             {r.effort && (
                               <span style={{
                                 fontSize: 9, fontFamily: "'IBM Plex Mono', monospace",
-                                color: effortColor(r.effort), letterSpacing: '0.06em',
+                                color: textColor(effortColor(r.effort)), letterSpacing: '0.06em',
                                 textTransform: 'uppercase', border: `1px solid ${effortColor(r.effort)}`,
                                 padding: '1px 6px',
                               }}>
@@ -724,7 +724,7 @@ export default function ResultsPage() {
                           <span className="rp-applies-label">{lang === 'tr' ? 'İlgili kategoriler' : 'Applies to'}</span>
                           {r.applies_to.map(({ category, score_pct }) => (
                             <span key={category} className="rp-chip">
-                              {category}{score_pct !== undefined && <b style={{ color: scoreColor(score_pct) }}> {score_pct}%</b>}
+                              {category}{score_pct !== undefined && <b style={{ color: textColor(scoreColor(score_pct)) }}> {score_pct}%</b>}
                             </span>
                           ))}
                         </div>

@@ -12,7 +12,7 @@ import { useLang } from '@/lib/i18n';
 import { attemptAPI } from '@/lib/api';
 import { assessmentNames, compareCycles } from '@/lib/compare-cycles';
 import type { DashAttempt } from '@/lib/dashboard-data';
-import { gradeColor, scoreColor } from '@/lib/utils';
+import { gradeColor, scoreColor, textColor } from '@/lib/utils';
 
 /* ─── Helpers ────────────────────────────────────────────── */
 function diffColor(d: number): string {
@@ -142,10 +142,11 @@ export default function ComparePage() {
             {/* Cycle selectors */}
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', marginBottom: 36 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <label style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                <label htmlFor="cycle-a" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   {tr('Cycle A (baseline)', 'Dönem A (baz)')}
                 </label>
                 <select
+                  id="cycle-a"
                   value={cycleA}
                   onChange={e => setCycleA(e.target.value)}
                   style={selectStyle}
@@ -160,10 +161,11 @@ export default function ComparePage() {
               <div style={{ paddingTop: 22, fontFamily: "'IBM Plex Mono', monospace", fontSize: 16, color: 'var(--ink-3)' }}>vs</div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <label style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                <label htmlFor="cycle-b" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   {tr('Cycle B (comparison)', 'Dönem B (karşılaştırma)')}
                 </label>
                 <select
+                  id="cycle-b"
                   value={cycleB}
                   onChange={e => setCycleB(e.target.value)}
                   style={selectStyle}
@@ -193,7 +195,7 @@ export default function ComparePage() {
                     <div style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 52, color: 'var(--ink)', lineHeight: 1, letterSpacing: '-2px' }}>
                       {total.a.score}
                     </div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: gradeColor(total.a.grade), marginTop: 6 }}>
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: textColor(gradeColor(total.a.grade)), marginTop: 6 }}>
                       {total.a.grade}
                     </div>
                   </div>
@@ -223,7 +225,7 @@ export default function ComparePage() {
                     <div style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 300, fontSize: 52, color: 'var(--ink)', lineHeight: 1, letterSpacing: '-2px' }}>
                       {total.b.score}
                     </div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: gradeColor(total.b.grade), marginTop: 6 }}>
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 18, color: textColor(gradeColor(total.b.grade)), marginTop: 6 }}>
                       {total.b.grade}
                     </div>
                   </div>
