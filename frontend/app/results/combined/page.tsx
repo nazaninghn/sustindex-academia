@@ -15,7 +15,7 @@ import { CORE_INDEX, SECTOR_STANDARDS } from '@/lib/gri-content-index';
 import type { IndexRow } from '@/lib/gri-content-index';
 import { PHASE_COPY, phaseTitle } from '@/lib/phase-copy';
 import { surveyLabel } from '@/lib/survey-names';
-import { sanitizeHtml, gradeColor, priorityColor } from '@/lib/utils';
+import { sanitizeHtml, gradeColor, priorityColor, scoreColor } from '@/lib/utils';
 
 /* ─── Types ─────────────────────────────────────────────────── */
 interface CategoryScore {
@@ -50,13 +50,6 @@ interface FullAttempt {
 }
 
 /* ─── Colour helpers ─────────────────────────────────────────── */
-function scoreColor(pct: number): string {
-  if (pct >= 80) return 'var(--olive-deep)';
-  if (pct >= 60) return '#4a7c6f';
-  if (pct >= 40) return 'var(--amber)';
-  if (pct >= 20) return '#e07b39';
-  return 'var(--danger)';
-}
 function scoreLabel(pct: number, lang: string): string {
   if (pct >= 80) return lang === 'tr' ? 'Mükemmel' : 'Excellent';
   if (pct >= 60) return lang === 'tr' ? 'İyi'       : 'Good';

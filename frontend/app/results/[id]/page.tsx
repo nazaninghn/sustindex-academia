@@ -15,16 +15,9 @@ import { mergeRecommendations, shortList } from '@/lib/combined-report';
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
 import { categoryAvailable } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
-import { sanitizeHtml, gradeColor, priorityColor } from '@/lib/utils';
+import { sanitizeHtml, gradeColor, priorityColor, scoreColor } from '@/lib/utils';
 
 /* ─── Colour helpers (page-specific — not in shared utils) ── */
-function scoreColor(pct: number): string {
-  if (pct >= 80) return 'var(--olive-deep)';
-  if (pct >= 60) return '#4a7c6f';
-  if (pct >= 40) return 'var(--amber)';
-  if (pct >= 20) return '#e07b39';
-  return 'var(--danger)';
-}
 function scoreLabel(pct: number, lang: string): string {
   if (pct >= 80) return lang === 'tr' ? 'Mükemmel' : 'Excellent';
   if (pct >= 60) return lang === 'tr' ? 'İyi' : 'Good';

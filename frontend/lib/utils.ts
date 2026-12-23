@@ -30,6 +30,15 @@ export function gradeColor(g: string | null | undefined): string {
   return 'var(--danger)';
 }
 
+/* ─── Colour of a percentage (bars of the result and compare pages) ── */
+export function scoreColor(pct: number): string {
+  if (pct >= 80) return 'var(--olive-deep)';
+  if (pct >= 60) return '#4a7c6f';
+  if (pct >= 40) return 'var(--amber)';
+  if (pct >= 20) return '#e07b39';
+  return 'var(--danger)';
+}
+
 /* ─── High / Medium / Low label (priority, effort) ──────── */
 export function levelLabel(level: string, lang: string): string {
   const tr: Record<string, string> = { High: 'Yüksek', Medium: 'Orta', Low: 'Düşük' };
