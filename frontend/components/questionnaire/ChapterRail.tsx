@@ -91,7 +91,7 @@ export function ChapterRail({ chapters, GRI_PHASES, currentCategory, unlockedUpT
           type="button"
           disabled={locked}
           aria-current={isCurrent ? 'true' : undefined}
-          aria-label={`${ch.label}: ${ch.answered}/${ch.total} ${tr ? 'cevaplandı' : 'answered'}, ${status}`}
+          aria-label={`${code ? `${code} ` : ''}${ch.label} ${ch.answered}/${ch.total} ${tr ? 'cevaplandı' : 'answered'}, ${status}`}
           title={locked ? (tr ? 'Önceki aşamayı tamamlayın' : 'Complete the previous phase first') : undefined}
           className={`qx-chap${isCurrent ? ' is-current' : ''}${done ? ' is-done' : ''}`}
           onClick={() => {
@@ -101,9 +101,9 @@ export function ChapterRail({ chapters, GRI_PHASES, currentCategory, unlockedUpT
         >
           <StatusRing pct={pct} done={done} locked={locked} />
           <span className="qx-chap-main">
-            {code && <span className="qx-chap-code">{code}</span>}
+            {code && <span className="qx-chap-code">{code}</span>}{' '}
             <span className="qx-chap-name">{ch.label}</span>
-          </span>
+          </span>{' '}
           <span className="qx-chap-n">{ch.answered}/{ch.total}</span>
         </button>
       );

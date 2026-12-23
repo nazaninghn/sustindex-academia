@@ -5,6 +5,7 @@
    answer control (binary, numerical, single/multi choice, text).
    The GRI phase stepper now lives in <ChapterRail /> (phase + chapter navigation). */
 
+import { useEffect, useRef } from 'react';
 import { sanitizeHtml } from '@/lib/utils';
 import DownloadButton from '@/components/DownloadButton';
 import { questionAttachmentPath } from '@/lib/api';
@@ -18,11 +19,11 @@ import './questionnaire.css';
 /* ── Layer badge helpers ────────────────────────────────────────── */
 const LAYER_LABEL: Record<string, { en: string; tr: string; color: string }> = {
   GATE:        { en: 'Gate',            tr: 'Kapı',             color: '#c0392b' },
-  P:           { en: 'Policy',          tr: 'Politika',         color: '#2980b9' },
-  I:           { en: 'Implementation',  tr: 'Uygulama',         color: '#27ae60' },
+  P:           { en: 'Policy',          tr: 'Politika',         color: '#2471a3' },
+  I:           { en: 'Implementation',  tr: 'Uygulama',         color: '#1e7e45' },
   M:           { en: 'Measurement',     tr: 'Ölçüm',            color: '#8e44ad' },
-  R:           { en: 'Results',         tr: 'Sonuçlar',         color: '#d35400' },
-  CONDITIONAL: { en: 'Bonus',           tr: 'Bonus',            color: '#b5891b' },
+  R:           { en: 'Results',         tr: 'Sonuçlar',         color: '#a44e1e' },
+  CONDITIONAL: { en: 'Bonus',           tr: 'Bonus',            color: '#8A6717' },
 };
 
 interface Props {
@@ -91,6 +92,16 @@ export function QuestionView({
   const chapterName = (lang === 'tr' ? q.category_name_tr : q.category_name_en) || q.category_name || catLabel;
   const off         = isNA ? ' is-off' : '';
 
+  /* Another question is shown: start there with the keyboard and the screen reader,
+     not at the top of the page. The first question of a visit does not take the focus. */
+  const questionRef = useRef<HTMLDivElement>(null);
+  const shownId     = useRef(q.id);
+  useEffect(() => {
+    if (shownId.current === q.id) return;
+    shownId.current = q.id;
+    questionRef.current?.focus();   // scrolls to it when it is out of sight
+  }, [q.id]);
+
   return (
     <article className="qx-card">
       {/* ── Header: criterion / chapter / badges / position ── */}
@@ -126,7 +137,7 @@ export function QuestionView({
             </span>
           )}
           {q.layer === 'CONDITIONAL' && (q.bonus_points ?? 0) > 0 && (
-            <span style={{ color: '#b5891b' }}>
+            <span style={{ color: '#8A6717' }}>
               +{q.bonus_points} {lang === 'tr' ? 'bonus puan' : 'bonus pts'}
             </span>
           )}
@@ -135,13 +146,15 @@ export function QuestionView({
 
       <div className="qx-body">
         {/* ── Question number + text ── */}
-        <div className="qx-counter">
-          {lang === 'tr' ? 'Soru' : 'Question'} <b>{currentIdx + 1}</b> <span>/ {total}</span>
+        <div ref={questionRef} tabIndex={-1} className="qx-question">
+          <div className="qx-counter">
+            {lang === 'tr' ? 'Soru' : 'Question'} <b>{currentIdx + 1}</b> <span>/ {total}</span>
+          </div>
+          <div
+            className="prose qx-qtext"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(qText) }}
+          />
         </div>
-        <div
-          className="prose qx-qtext"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(qText) }}
-        />
         {q.condition_note && (
           <p className="qx-condition"><Ic name="info" size={13} /> {q.condition_note}</p>
         )}
