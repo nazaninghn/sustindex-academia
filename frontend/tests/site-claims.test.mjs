@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageTitle, SITE_DESCRIPTION, SITE_TITLE } from '../lib/page-titles.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -40,4 +41,29 @@ test('the login page makes no ISO, GDPR or KVKK compliance claim', () => {
   const claim = /(ISO|GDPR|KVKK)[^'"\n]{0,12}(Aligned|Compliant|Uyumlu)/i;
   assert.doesNotMatch(read('lib/i18n.tsx').replace(/ISO 26000/g, ''), claim);
   assert.doesNotMatch(read('app/login/page.tsx'), claim);
+});
+
+test('the description for search engines promises nothing the site does not do', () => {
+  // There is no comparison with other companies, and no question refers to ISO 26000.
+  for (const text of [SITE_DESCRIPTION, SITE_TITLE.en, SITE_TITLE.tr]) assert.doesNotMatch(text, /benchmark|peer|ISO|SASB|aligned/i);
+  assert.ok(SITE_DESCRIPTION.length > 80 && SITE_DESCRIPTION.length < 260);
+  assert.match(read('app/layout.tsx'), /description: SITE_DESCRIPTION/);
+});
+
+test('every page has its own name in the browser tab, in both languages', () => {
+  const pages = readdirSync(join(root, 'app'), { recursive: true }).map(String)
+    .filter((file) => file.endsWith('page.tsx') && file !== 'page.tsx')
+    .map((file) => '/' + file.replaceAll('\\', '/').replace('/page.tsx', '').replace('[id]', '7'));
+  assert.ok(pages.length > 15);
+  for (const lang of ['en', 'tr']) {
+    for (const path of pages) assert.notEqual(pageTitle(path, lang), SITE_TITLE[lang], path);
+    assert.equal(pageTitle('/', lang), SITE_TITLE[lang]);
+  }
+  assert.equal(pageTitle('/results/combined', 'tr'), 'Birleşik GRI raporu · Sustindex');
+  assert.equal(pageTitle('/results/12', 'en'), 'Assessment report · Sustindex');
+  assert.equal(pageTitle('/resultsX', 'en'), SITE_TITLE.en);
+});
+
+test('the browser tab has an icon', () => {
+  for (const file of ['favicon.ico', 'icon.png', 'apple-icon.png']) assert.ok(existsSync(join(root, 'app', file)), file);
 });

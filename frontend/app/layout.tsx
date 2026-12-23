@@ -3,11 +3,12 @@ import './globals.css';
 import { AuthProvider } from '@/lib/auth';
 import { LangProvider } from '@/lib/i18n';
 import AuthGate from '@/components/AuthGate';
+import PageTitle from '@/components/PageTitle';
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/page-titles';
 
 export const metadata: Metadata = {
-  title: 'Sustindex — Sustainability Performance Assessment',
-  description:
-    'A comprehensive ESG measurement platform — score your performance, benchmark against peers, and generate board-ready reports aligned with ISO 26000, GRI, and SASB.',
+  title: SITE_TITLE.en,
+  description: SITE_DESCRIPTION,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body>
         <LangProvider>
+          <PageTitle />
           <AuthProvider>
             <AuthGate>{children}</AuthGate>
           </AuthProvider>
