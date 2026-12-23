@@ -11,6 +11,7 @@ import { PHASES, questionsShown } from '@/lib/dashboard-data';
 import type { ResultPoint } from '@/lib/dashboard-data';
 import { useInView } from './motion';
 import { Ic } from './icons';
+import { fullDate } from '@/lib/dates';
 
 /** Restrained palette: forest + sage primary, navy / amber / plum as quiet secondaries. */
 export const PHASE_COLORS: Record<number, string> = {
@@ -28,7 +29,6 @@ export const phaseLabel = (num: number, lang: string) => {
 
 const loc = (lang: string) => (lang === 'tr' ? 'tr-TR' : 'en-GB');
 export const fmtShort = (iso: string, lang: string) => new Date(iso).toLocaleDateString(loc(lang), { day: '2-digit', month: 'short' });
-export const fmtFull  = (iso: string, lang: string) => new Date(iso).toLocaleDateString(loc(lang), { day: '2-digit', month: 'short', year: 'numeric' });
 
 /* ── Tooltip plumbing ─────────────────────────────────────────── */
 export function useTooltip() {
@@ -129,7 +129,7 @@ export function Legend({ items }: { items: { color: string; label: string; hollo
 const resultTip = (r: ResultPoint, lang: string) => (
   <TipRows title={phaseLabel(r.phase, lang)} rows={[
     [lang === 'tr' ? 'Skor' : 'Score', `${r.score.toFixed(1)}%${r.grade ? ' · ' + r.grade : ''}`],
-    [lang === 'tr' ? 'Tarih' : 'Completed', fmtFull(r.iso, lang)],
+    [lang === 'tr' ? 'Tarih' : 'Completed', fullDate(r.iso, lang)],
     ...(r.cycle ? [[lang === 'tr' ? 'Dönem' : 'Cycle', r.cycle] as [string, string]] : []),
     [lang === 'tr' ? 'Cevap' : 'Answered', `${r.attempt.answered_count} / ${questionsShown(r.attempt)}`],
   ]} />

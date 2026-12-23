@@ -15,8 +15,9 @@ import { combinedReportHref } from '@/lib/combined-report';
 import { useLang } from '@/lib/i18n';
 import { surveyLabel } from '@/lib/survey-names';
 import { levelLabel } from '@/lib/utils';
+import { fullDate } from '@/lib/dates';
 import {
-  HBars, Hint, Legend, PHASE_COLORS, PhaseColumns, Radar, RingStat, StackBar, TipRows, TrendChart, fmtFull, fmtShort, phaseLabel, useTooltip,
+  HBars, Hint, Legend, PHASE_COLORS, PhaseColumns, Radar, RingStat, StackBar, TipRows, TrendChart, fmtShort, phaseLabel, useTooltip,
 } from './charts';
 import type { BarRow } from './charts';
 import { Ic, PHASE_ICON } from './icons';
@@ -41,7 +42,7 @@ export type LoadState = 'idle' | 'loading' | 'done' | 'partial' | 'error';
 export const T = (lang: string, en: string, tr: string) => (lang === 'tr' ? tr : en);
 export const BAND_COLOR: Record<Band, string> = { strong: 'var(--olive-deep)', developing: 'var(--amber)', gap: 'var(--danger)' };
 export const scoreColor = (pct: number) => BAND_COLOR[bandOf(pct)];
-export const fmtDate = (iso: string | null, lang: string) => (iso ? fmtFull(iso, lang) : '—');
+export const fmtDate = (iso: string | null, lang: string) => fullDate(iso, lang) || '—';
 export const cycleLabel = (c: string | null | undefined, lang: string) => (c ? c : T(lang, 'Unnamed cycle', 'Adsız dönem'));
 const bandLabel = (b: Band, lang: string) => ({ strong: T(lang, 'Strong', 'Güçlü'), developing: T(lang, 'Developing', 'Gelişen'), gap: T(lang, 'Gap', 'Açık') }[b]);
 

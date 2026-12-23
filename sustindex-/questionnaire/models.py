@@ -560,11 +560,14 @@ class QuestionnaireAttempt(models.Model):
             ).distinct().order_by('order', 'pk')
         )
 
-    def get_category_breakdown(self):
+    def get_category_breakdown(self, questions=None):
         """Build dynamic category breakdown for the current attempt.
 
         Fix BB: previously issued 2 DB queries per category (filter + prefetch).
         Now uses a single bulk query for all questions, grouped in Python.
+
+        ``questions``: the active questions of the survey for this attempt's sector,
+        with their choices, from a caller that has them already (a list of attempts).
         """
         from collections import defaultdict
 
@@ -575,7 +578,9 @@ class QuestionnaireAttempt(models.Model):
         # sector-specific questions are included only when the attempt's
         # selected_sector matches.  Empty selected_sector = universal-only mode
         # (backward-compatible with all pre-branching attempts).
-        if self.survey:
+        if questions is not None:
+            all_questions = questions
+        elif self.survey:
             from django.db.models import Q as _Q
             _sector = self.selected_sector or ''
             all_questions = list(

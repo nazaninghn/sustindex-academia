@@ -145,6 +145,37 @@ class AttemptTests(APITestCase):
             f'Expected ≤ 12 with proper prefetch_related.',
         )
 
+    def test_more_completed_attempts_do_not_cost_more_queries(self):
+        """The list loads the questions and choices once per survey, and shows the same scores as the report."""
+        questions = list(self.survey.questions.all())
+
+        def complete(best):
+            attempt = QuestionnaireAttempt.objects.create(user=self.user, survey=self.survey, is_completed=True)
+            for i, q in enumerate(questions):
+                scores = q.choices.order_by('-score')
+                Answer.objects.create(attempt=attempt, question=q, choice=scores.first() if i < best else scores.last())
+            return attempt
+
+        def rows():
+            with CaptureQueriesContext(connection) as ctx:
+                res = self.client.get('/api/v1/attempts/my_attempts/')
+            return {r['id']: r for r in res.data}, len(ctx)
+
+        self.client.force_authenticate(user=self.user)
+        attempts = [complete(1)]
+        before = rows()[1]
+        attempts += [complete(best) for best in range(len(questions) + 1)]
+        listed, after = rows()
+        self.assertEqual(after, before)
+        self.assertEqual(listed[attempts[-1].pk]['total_score'], 100)
+        self.assertEqual(listed[attempts[1].pk]['total_score'], 0)
+        for attempt in attempts:
+            report = self.client.get(f'/api/v1/attempts/{attempt.pk}/').data
+            for field in ('total_score', 'overall_grade', 'answered_count', 'shown_questions'):
+                self.assertEqual(listed[attempt.pk][field], report[field], field)
+            self.assertEqual([c['percentage'] for c in listed[attempt.pk]['category_scores']],
+                             [c['percentage'] for c in report['category_scores']])
+
     def test_total_questions_is_counted_per_survey(self):
         """The count is shared between attempts of one survey, never between surveys."""
         bigger = make_survey(5, name='Bigger Survey')

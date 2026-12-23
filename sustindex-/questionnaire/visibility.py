@@ -36,6 +36,9 @@ def questions_and_gates(questions, answers):
     """
     by_id = {q.pk: q for q in questions}
     answer_of = {a.question_id: a for a in answers}
+    for a in answers:   # its question is needed to score it: one of these, not a query for each answer
+        if a.question_id in by_id and not type(a).question.is_cached(a):
+            a.question = by_id[a.question_id]
     gate_of = {}
     for q in questions:
         if q.criterion_code and is_gate(q):

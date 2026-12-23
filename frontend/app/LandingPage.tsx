@@ -7,6 +7,7 @@ import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
 import { useLang } from '@/lib/i18n';
 import { addressIn } from '@/lib/site-paths';
+import { useReveal, type Reveal } from '@/lib/use-reveal';
 import { Icon } from '@/components/shared';
 
 /* ============================================================
@@ -368,8 +369,10 @@ function HeroSlides({ go, onFirstLoad }: { go: boolean; onFirstLoad: () => void 
 function MissionHero() {
   const { t, lang } = useLang();
 
-  /* Start the sequence once the hero photo has loaded (so the reveal never
-     plays over an empty frame), with a short safety timeout. Reduced-motion
+  /* The text plays from the first paint, by CSS alone: on a slow phone it must not
+     wait for the scripts and the photo. The photo and what lies on it start once the
+     photo has loaded (so the reveal never plays over an empty frame), with a short
+     safety timeout. Reduced-motion
      users get the finished layout immediately (CSS also disables every
      animation). The layout is identical before, during and after the
      sequence — only opacity/transform/clip-path are animated. */
@@ -406,6 +409,8 @@ function MissionHero() {
     </div>
   );
 
+  const stage = go ? 'sx2-go' : 'sx2-wait';
+
   // Headline timing: two sentences; the last word of each is highlighted.
   const a = t('hx2_h1a');
   const b = t('hx2_h1b');
@@ -419,13 +424,13 @@ function MissionHero() {
   return (
     <section className="sx2-section">
       <noscript>
-        <style>{`.sx2-hero [data-sx],.sx2-hero .sx2-media-img img,.sx2-hero .sx2-marquee-in{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;animation:none!important}.sx2-hero .sx2-mark::before,.sx2-hero .sx2-marquee::before{transform:none!important}`}</style>
+        <style>{`.sx2-wait [data-sx],.sx2-hero .sx2-media-img img,.sx2-hero .sx2-marquee-in{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;animation:none!important}.sx2-hero .sx2-marquee::before{transform:none!important}`}</style>
       </noscript>
       <div className="wrap">
-        <div className={`sx2-hero${go ? ' sx2-go' : ''}`}>
+        <div className="sx2-hero">
           <div className="sx2-grid">
             {/* Left: message + CTAs + the three assessment steps */}
-            <div className="sx2-copy">
+            <div className="sx2-copy sx2-go">
               <span className="sx2-pill" data-sx="fade" style={sxDelay(60)}>
                 {t('hx4_pill')}
               </span>
@@ -454,20 +459,20 @@ function MissionHero() {
             </div>
 
             {/* Right: wide rounded photo with small floating cards */}
-            <div className="sx2-media">
-              <div className="sx2-media-img" data-sx="media" style={sxDelay(650)}>
+            <div className={`sx2-media ${stage}`}>
+              <div className="sx2-media-img" data-sx="media" style={sxDelay(350)}>
                 <HeroSlides go={go} onFirstLoad={startSequence} />
                 <div className="sx2-media-tint" aria-hidden="true" />
               </div>
 
               <ul className="sx2-tags" aria-label={t('hx2_a_focus')}>
-                <li data-sx="fade" style={sxDelay(1300)}>{t('hx_tag_assess')}</li>
-                <li data-sx="fade" style={sxDelay(1370)}>GRI</li>
-                <li data-sx="fade" style={sxDelay(1440)}>ESG</li>
+                <li data-sx="fade" style={sxDelay(1000)}>{t('hx_tag_assess')}</li>
+                <li data-sx="fade" style={sxDelay(1070)}>GRI</li>
+                <li data-sx="fade" style={sxDelay(1140)}>ESG</li>
               </ul>
 
               {/* Brand seal: official SustIndex logo centered, "SUSTAINABILITY • ESG • GRI •" set around the perimeter */}
-              <span className="sx2-badge" data-sx="pop" style={sxDelay(1500)}>
+              <span className="sx2-badge" data-sx="pop" style={sxDelay(1200)}>
                 <span className="sx2-badge-in" role="img" aria-label={t('hx2_a_seal')}>
                   <svg className="sx2-badge-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
                     <defs>
@@ -485,7 +490,7 @@ function MissionHero() {
               </span>
 
               {/* Small floating information cards — each enters on its own beat */}
-              <div className="sx2-float sx2-float-q" data-sx="card" style={sxDelay(1450)} aria-label={t('hx2_c1_t')}>
+              <div className="sx2-float sx2-float-q" data-sx="card" style={sxDelay(1150)} aria-label={t('hx2_c1_t')}>
                 <div className="sx2-float-card">
                   <span className="sx2-float-icon" aria-hidden="true"><ThemeIcon.clipboard strokeWidth="1.7" /></span>
                   <span className="sx2-float-text">
@@ -494,7 +499,7 @@ function MissionHero() {
                   </span>
                 </div>
               </div>
-              <div className="sx2-float sx2-float-r" data-sx="card" style={sxDelay(1650)} aria-label={t('hx2_c2_t')}>
+              <div className="sx2-float sx2-float-r" data-sx="card" style={sxDelay(1350)} aria-label={t('hx2_c2_t')}>
                 <div className="sx2-float-card">
                   <span className="sx2-float-text">
                     <strong>{t('hx2_c2_t')}</strong>
@@ -505,14 +510,14 @@ function MissionHero() {
               </div>
 
               {/* Notched bubble: grows up from the photo's bottom edge, then its text fades in */}
-              <div className="sx2-bubble" data-sx="grow" style={sxDelay(1800)}>
-                <p data-sx="fade" style={sxDelay(2050)}>{t('hx2_bubble')}</p>
+              <div className="sx2-bubble" data-sx="grow" style={sxDelay(1500)}>
+                <p data-sx="fade" style={sxDelay(1750)}>{t('hx2_bubble')}</p>
               </div>
             </div>
           </div>
 
           {/* Bottom topic strip — last to arrive */}
-          <div className="sx2-marquee" aria-label={t('hx2_a_topics')} style={sxDelay(1900)}>
+          <div className={`sx2-marquee ${stage}`} role="group" aria-label={t('hx2_a_topics')} style={sxDelay(1600)}>
             <div className="sx2-marquee-in">
               <div className="sx2-marquee-track">
                 {strip(false)}
@@ -578,40 +583,29 @@ const SX3_SCENES = [
     tr: 'Ampulün içinde büyüyen genç bir bitkiyi tutan eller' } },
 ];
 const SX3_EVERY_MS = 6500;
+const sx3Reveal = (state: Reveal) => (state === 'shown' ? '' : ` sx3-${state}`);
 
 function ExploreAssessment() {
   const { t, lang } = useLang();
-  const ref = React.useRef<HTMLElement>(null);
-  const [seen, setSeen] = React.useState(false);
+  const [ref, state] = useReveal<HTMLElement>(0.18);
   const [active, setActive] = React.useState(0);
   const [hover, setHover] = React.useState(false);
   const [tabHidden, setTabHidden] = React.useState(false);
   const [reduce, setReduce] = React.useState(false);
 
-  // Reveal once when the section scrolls into view (immediately for reduced motion / no IntersectionObserver).
   React.useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduce(mq.matches);
+    setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const onVis = () => setTabHidden(document.hidden);
     document.addEventListener('visibilitychange', onVis);
-    let io: IntersectionObserver | null = null;
-    if (mq.matches || typeof IntersectionObserver === 'undefined') {
-      setSeen(true);
-    } else if (ref.current) {
-      io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { setSeen(true); io?.disconnect(); }
-      }, { threshold: 0.18 });
-      io.observe(ref.current);
-    }
-    return () => { io?.disconnect(); document.removeEventListener('visibilitychange', onVis); };
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
   const paused = hover || tabHidden;
   React.useEffect(() => {
-    if (!seen || reduce || paused) return;
+    if (state === 'wait' || reduce || paused) return;
     const id = window.setTimeout(() => setActive((a) => (a + 1) % SX3_SCENES.length), SX3_EVERY_MS);
     return () => window.clearTimeout(id);
-  }, [seen, reduce, paused, active]);
+  }, [state, reduce, paused, active]);
 
   const titles = [t('hx5_s1_t'), t('hx5_s2_t'), t('hx5_s3_t')];
   const descs = [t('hx5_s1_d'), t('hx5_s2_d'), t('hx5_s3_d')];
@@ -626,10 +620,7 @@ function ExploreAssessment() {
 
   return (
     <>
-    <section ref={ref} id="methodology" className={`sx3-section sx3-bentosec${seen ? ' sx3-in' : ''}`}>
-      <noscript>
-        <style>{`.sx3-section [data-s3],.sx3-section .sx3-w>span{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;animation:none!important}.sx3-section .sx3-mark::before{transform:none!important}`}</style>
-      </noscript>
+    <section ref={ref} id="methodology" className={`sx3-section sx3-bentosec${sx3Reveal(state)}`}>
       <div className="wrap">
         {/* Header: label + heading on the left, supporting text on the right */}
         <div className="sx3-head">
@@ -685,7 +676,7 @@ function ExploreAssessment() {
               {SX3_SCENES.map((_, i) => {
                 const on = i === active;
                 return (
-                  <button key={i} type="button" className={`sx3-step${on ? ' is-on' : ''}`} aria-label={`${t('hx5_step')} ${i + 1}`} aria-current={on ? 'true' : undefined} onClick={() => setActive(i)}>
+                  <button key={i} type="button" className={`sx3-step${on ? ' is-on' : ''}`} aria-label={`${t('hx5_step')} 0${i + 1}: ${titles[i]}`} aria-current={on ? 'true' : undefined} onClick={() => setActive(i)}>
                     <span className="sx3-step-n">0{i + 1}</span>
                     <span className="sx3-step-line">
                       {on && <span key={`${active}-${paused}`} className={`sx3-step-fill${paused || reduce ? ' is-held' : ''}`} style={{ '--iv': `${SX3_EVERY_MS}ms` } as React.CSSProperties} />}
@@ -752,18 +743,7 @@ function ExploreAssessment() {
    SustIndex assessment. Its own scroll-triggered reveal. */
 function EsgExplainer() {
   const { t } = useLang();
-  const ref = React.useRef<HTMLElement>(null);
-  const [seen, setSeen] = React.useState(false);
-  React.useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches || typeof IntersectionObserver === 'undefined') { setSeen(true); return; }
-    let io: IntersectionObserver | null = null;
-    if (ref.current) {
-      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); io?.disconnect(); } }, { threshold: 0.2 });
-      io.observe(ref.current);
-    }
-    return () => io?.disconnect();
-  }, []);
+  const [ref, state] = useReveal<HTMLElement>(0.2);
 
   const items = [
     { k: 'E', name: t('pillar_env'), d: t('hx6_e_d'), icon: <ThemeIcon.leaf strokeWidth="1.6" /> },
@@ -773,10 +753,7 @@ function EsgExplainer() {
   const chips = [t('hx5_gri_t'), t('hx6_c2'), t('hx2_c2_t')];
 
   return (
-    <section ref={ref} className={`sx3-section sx3-esgsec${seen ? ' sx3-in' : ''}`}>
-      <noscript>
-        <style>{`.sx3-esgsec [data-s3]{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important;animation:none!important}`}</style>
-      </noscript>
+    <section ref={ref} className={`sx3-section sx3-esgsec${sx3Reveal(state)}`}>
       <div className="wrap">
         <div className="sx3-esg">
           <div className="sx3-esg-r">

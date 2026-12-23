@@ -915,19 +915,23 @@ button, input, select, textarea { font: inherit; }
    ENTRANCE SEQUENCE (modelled on the reference video) — all CSS,
    ~2.5s in total, layout never changes while it plays:
    elements carry data-sx="<kind>" and a start delay in --d (ms).
-   Before the hero gets .sx2-go they sit in their hidden state; with
-   .sx2-go the keyframes run with `backwards` fill, so after finishing
+   In .sx2-go the keyframes run with `backwards` fill, so after finishing
    they fall back to their normal styles (hover etc. keep working).
+   The text column is .sx2-go from the start: it plays from the first paint
+   and waits for nothing. The photo and the bottom strip are .sx2-wait
+   (hidden) until the photo has loaded.
+   Text, from the first paint:
      60     pill deblurs in
      140+   headline words rise out of a mask (stagger)
      ~660/900  highlight pills sweep behind the key words
      560    supporting paragraph
      700/820 CTAs: dot → circle → widens into a pill → label
-     650    photo wipes in from the right while it slowly zooms out
      1000+  the three steps
-     1300+  tags, badge, floating cards — one by one
-     1800   bubble grows from the photo edge, text follows at 2050
-     1900   bottom strip draws its rule and rises in (last)
+   Photo, from the moment it has loaded:
+     350    photo wipes in from the right while it slowly zooms out
+     1000+  tags, badge, floating cards — one by one
+     1500   bubble grows from the photo edge, text follows at 1750
+     1600   bottom strip draws its rule and rises in (last)
    ============================================================ */
 .sx2-section {
   --sx2-sage: #D6EBCA;
@@ -1075,18 +1079,14 @@ button, input, select, textarea { font: inherit; }
 @keyframes sx2-dot { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- Entrance sequence: hidden (pre-start) states ---------- */
-.sx2-hero:not(.sx2-go) [data-sx="fade"]  { opacity: 0; transform: translateY(12px); filter: blur(6px); }
-.sx2-hero:not(.sx2-go) [data-sx="pop"]   { opacity: 0; transform: scale(.3); }
-.sx2-hero:not(.sx2-go) [data-sx="card"]  { opacity: 0; transform: translateY(14px) scale(.97); filter: blur(4px); }
-.sx2-hero:not(.sx2-go) [data-sx="media"] { clip-path: inset(0 0 0 100% round 30px); }
-.sx2-hero:not(.sx2-go) [data-sx="grow"]  { clip-path: inset(100% 0 0 0 round 20px 20px 0 0); }
-.sx2-hero:not(.sx2-go) [data-sx="btn"]   { opacity: 0; transform: scale(.2); clip-path: inset(0 calc(100% - var(--sx2-bh)) 0 0 round 999px); }
-.sx2-hero:not(.sx2-go) [data-sx="btn"] .sx2-btn-label { opacity: 0; }
-.sx2-hero:not(.sx2-go) [data-sx="word"]  { transform: translateY(112%); }
-.sx2-hero:not(.sx2-go) .sx2-mark::before { transform: scaleX(0); }
-.sx2-hero:not(.sx2-go) .sx2-slides { transform: scale(1.14); }
-.sx2-hero:not(.sx2-go) .sx2-marquee::before { transform: scaleX(0); }
-.sx2-hero:not(.sx2-go) .sx2-marquee-in { opacity: 0; transform: translateY(60%); }
+.sx2-wait [data-sx="fade"]  { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+.sx2-wait [data-sx="pop"]   { opacity: 0; transform: scale(.3); }
+.sx2-wait [data-sx="card"]  { opacity: 0; transform: translateY(14px) scale(.97); filter: blur(4px); }
+.sx2-wait [data-sx="media"] { clip-path: inset(0 0 0 100% round 30px); }
+.sx2-wait [data-sx="grow"]  { clip-path: inset(100% 0 0 0 round 20px 20px 0 0); }
+.sx2-wait .sx2-slides { transform: scale(1.14); }
+.sx2-wait.sx2-marquee::before { transform: scaleX(0); }
+.sx2-wait .sx2-marquee-in { opacity: 0; transform: translateY(60%); }
 
 /* ---------- Entrance sequence: running (explicit from/to so clip-path interpolates) ---------- */
 .sx2-go [data-sx="word"]  { animation: sx2-word 800ms var(--sx2-ease) var(--d, 0ms) backwards; }
@@ -1095,7 +1095,7 @@ button, input, select, textarea { font: inherit; }
 .sx2-go [data-sx="pop"]   { animation: sx2-pop 550ms var(--sx2-ease) var(--d, 0ms) backwards; }
 .sx2-go [data-sx="card"]  { animation: sx2-card 750ms var(--sx2-ease) var(--d, 0ms) backwards; }
 .sx2-go [data-sx="media"] { animation: sx2-wipe 1050ms var(--sx2-wipe) var(--d, 0ms) backwards; }
-.sx2-go .sx2-slides { animation: sx2-zoom 1700ms var(--sx2-ease) 650ms backwards; }
+.sx2-go .sx2-slides { animation: sx2-zoom 1700ms var(--sx2-ease) 350ms backwards; }
 .sx2-go [data-sx="grow"]  { animation: sx2-grow 550ms var(--sx2-ease-io) var(--d, 0ms) backwards; }
 .sx2-go [data-sx="btn"] {
   animation:
@@ -1103,7 +1103,7 @@ button, input, select, textarea { font: inherit; }
     sx2-btn-open 600ms var(--sx2-ease-io) calc(var(--d, 0ms) + 220ms) backwards;
 }
 .sx2-go [data-sx="btn"] .sx2-btn-label { animation: sx2-label 400ms ease calc(var(--d, 0ms) + 600ms) backwards; }
-.sx2-go .sx2-marquee::before { animation: sx2-line 900ms var(--sx2-ease) var(--d, 0ms) backwards; }
+.sx2-go.sx2-marquee::before { animation: sx2-line 900ms var(--sx2-ease) var(--d, 0ms) backwards; }
 .sx2-go .sx2-marquee-in { animation: sx2-rise 800ms var(--sx2-ease) calc(var(--d, 0ms) + 120ms) backwards; }
 
 @keyframes sx2-word  { from { transform: translateY(112%); } }
@@ -1139,6 +1139,9 @@ button, input, select, textarea { font: inherit; }
 }
 @media (max-width: 560px) {
   .sx2-hero { padding: 18px 16px 0; border-radius: 24px; }
+  /* "Sürdürülebilirliğinizi" is 8.7 times as wide as its letters are high and cannot be broken: it has
+     to fit into the card. !important: the phone rule for all h1 has it too. */
+  .sx2-title { font-size: clamp(26px, calc((100vw - 64px) / 8.7), 44px) !important; }
   .sx2-grid { padding-bottom: 18px; }
   .sx2-ctas { width: 100%; flex-direction: column; }
   .sx2-btn { width: 100%; }
@@ -1167,7 +1170,11 @@ button, input, select, textarea { font: inherit; }
   .sx2-hero .sx2-mark::before,
   .sx2-hero .sx2-marquee::before { transform: none !important; }
   .sx2-hero *, .sx2-hero *::before { animation: none !important; }
-  .sx2-marquee { overflow-x: auto; }
+  /* the strip stands still: all topics at once, on as many lines as they need */
+  .sx2-marquee-in { -webkit-mask-image: none; mask-image: none; }
+  .sx2-marquee-track { width: auto; padding: 0 28px; }
+  .sx2-marquee-group { flex: 1; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding-right: 0; }
+  .sx2-marquee-group[aria-hidden] { display: none; }
 }
 
 
@@ -1236,8 +1243,8 @@ button, input, select, textarea { font: inherit; }
 .sx3-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sx3-steps { display: flex; gap: 14px; }
 .sx3-step { flex: 1; background: none; border: 0; padding: 0 0 2px; cursor: pointer; text-align: right; font: inherit; }
-.sx3-step-n { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3); opacity: .5; margin-bottom: 7px; transition: opacity .3s ease, color .3s ease; }
-.sx3-step.is-on .sx3-step-n { opacity: 1; color: var(--ink); }
+.sx3-step-n { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-3); margin-bottom: 7px; transition: color .3s ease; }
+.sx3-step.is-on .sx3-step-n { font-weight: 600; color: var(--ink); }
 .sx3-step-line { position: relative; display: block; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .sx3-step-fill { position: absolute; inset: 0; background: var(--sx3-forest); transform-origin: left center; animation: sx3-fill var(--iv, 6500ms) linear both; }
 .sx3-step-fill.is-held { animation: none; }
@@ -1295,15 +1302,15 @@ button, input, select, textarea { font: inherit; }
 .sx3-flow li { padding: 6px 12px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 500; color: var(--sx3-forest); white-space: nowrap; }
 .sx3-flow li + li::before { content: '→'; margin-right: 8px; color: var(--olive-deep); }
 
-/* ---------- entrance: hidden pre-start states ---------- */
-.sx3-section:not(.sx3-in) [data-s3="fade"]  { opacity: 0; transform: translateY(14px); filter: blur(6px); }
-.sx3-section:not(.sx3-in) [data-s3="word"]  { transform: translateY(112%); }
-.sx3-section:not(.sx3-in) .sx3-mark::before { transform: scaleX(0); }
-.sx3-section:not(.sx3-in) [data-s3="media"] { clip-path: inset(100% 0 0 0 round 32px); }
-.sx3-section:not(.sx3-in) [data-s3="notch"] { opacity: 0; transform: translateX(-18px); }
-.sx3-section:not(.sx3-in) [data-s3="pop"]   { opacity: 0; transform: scale(.86) translateY(10px); }
-.sx3-section:not(.sx3-in) [data-s3="card"]  { opacity: 0; transform: translateY(26px); filter: blur(6px); }
-.sx3-section:not(.sx3-in) [data-s3="grow"]  { clip-path: inset(0 100% 0 0 round 28px); }
+/* ---------- entrance: hidden while the section is still below the screen (lib/use-reveal.ts) ---------- */
+.sx3-wait [data-s3="fade"]  { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+.sx3-wait [data-s3="word"]  { transform: translateY(112%); }
+.sx3-wait .sx3-mark::before { transform: scaleX(0); }
+.sx3-wait [data-s3="media"] { clip-path: inset(100% 0 0 0 round 32px); }
+.sx3-wait [data-s3="notch"] { opacity: 0; transform: translateX(-18px); }
+.sx3-wait [data-s3="pop"]   { opacity: 0; transform: scale(.86) translateY(10px); }
+.sx3-wait [data-s3="card"]  { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+.sx3-wait [data-s3="grow"]  { clip-path: inset(0 100% 0 0 round 28px); }
 /* ---------- entrance: running ---------- */
 .sx3-in [data-s3="fade"]  { animation: sx3-fade 800ms var(--sx3-ease) var(--d, 0ms) backwards; }
 .sx3-in [data-s3="word"]  { animation: sx3-word 850ms var(--sx3-ease) var(--d, 0ms) backwards; }
