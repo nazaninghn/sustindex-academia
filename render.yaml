@@ -30,11 +30,11 @@ services:
         value: "1"
       - key: ALLOWED_HOSTS
         value: ".onrender.com,sustindex-academia-sustindex.onrender.com"
-      # Set FRONTEND_URL and CORS_EXTRA_ORIGINS to your actual Vercel URL.
-      # Find it in: Vercel dashboard → Project → Settings → Domains
+      # The public address of the site (Vercel dashboard → Project → Settings → Domains).
+      # FRONTEND_URL is the start of the links in password-reset e-mails.
       - key: FRONTEND_URL
-        value: "https://sustindex-academia.vercel.app"
+        value: "https://sustindex.com"
       - key: CORS_EXTRA_ORIGINS
-        value: "https://sustindex-academia.vercel.app"
+        value: "https://sustindex.com,https://sustindex-academia.vercel.app"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://sustindex-academia.vercel.app,https://sustindex-academia-sustindex.onrender.com"
+        value: "https://sustindex.com,https://sustindex-academia.vercel.app,https://sustindex-academia-sustindex.onrender.com"
