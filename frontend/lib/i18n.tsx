@@ -690,6 +690,18 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   hist_started:          { en: 'Started:',             tr: 'Başl:' },
   hist_finished:         { en: 'Finished:',            tr: 'Bitiş:' },
   hist_view_results:     { en: 'View Results',         tr: 'Sonuçlar' },
+  hist_delete:           { en: 'Delete',               tr: 'Sil' },
+  hist_delete_title:     { en: 'Delete this assessment?', tr: 'Bu değerlendirme silinsin mi?' },
+  hist_delete_text:      {
+    en: 'Its answers, notes, uploaded documents and score are deleted permanently. This cannot be undone.',
+    tr: 'Yanıtları, notları, yüklenen belgeleri ve puanı kalıcı olarak silinir. Bu işlem geri alınamaz.',
+  },
+  hist_delete_reports:   {
+    en: 'It will no longer appear in your reports or in the cycle comparison.',
+    tr: 'Raporlarınızda ve dönem karşılaştırmasında artık yer almaz.',
+  },
+  hist_delete_tasks:     { en: 'Tasks in your action plan stay.', tr: 'Eylem planınızdaki görevler kalır.' },
+  hist_deleted:          { en: 'The assessment was deleted.', tr: 'Değerlendirme silindi.' },
 };
 
 /* ============================================================

@@ -367,6 +367,19 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
 
             serializer.save(user=self.request.user)
 
+    def destroy(self, request, *args, **kwargs):
+        """
+        The owner deletes an assessment for good, with its answers, notes, documents
+        and their files. Action plan tasks made from it stay in the plan.
+        Staff delete other people's records in the admin panel, not here: their own
+        pages list everyone's assessments, so a slip would remove a customer's data.
+        """
+        attempt = get_object_or_404(
+            QuestionnaireAttempt.objects.filter(user=request.user), pk=kwargs['pk'],
+        )
+        attempt.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     @action(detail=True, methods=['post'])
     def complete(self, request, pk=None):
         # Fix HIGH-05: scope to request.user regardless of staff status to prevent
@@ -839,6 +852,20 @@ class UserDocumentViewSet(viewsets.ModelViewSet):
         get_object() already verifies ownership via get_queryset().
         """
         return file_download(self.get_object().file)
+
+    def destroy(self, request, *args, **kwargs):
+        """The owner deletes a document and its file, also after the assessment is completed."""
+        with transaction.atomic():
+            document = get_object_or_404(
+                UserDocument.objects.select_related('answer').filter(answer__attempt__user=request.user),
+                pk=kwargs['pk'],
+            )
+            attempt = QuestionnaireAttempt.objects.select_for_update().get(pk=document.answer.attempt_id)
+            document.delete()
+            if attempt.is_completed:
+                # The stored score may include the document's bonus points.
+                attempt.calculate_scores()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def perform_create(self, serializer):
         file = self.request.FILES.get('file')

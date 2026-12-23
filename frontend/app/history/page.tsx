@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
@@ -9,6 +9,7 @@ import { categoryAvailable, isInProgress } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
 import { gradeColor } from '@/lib/utils';
 import AppNav from '@/components/AppNav';
+import ConfirmDelete from '@/components/ConfirmDelete';
 import { useLang } from '@/lib/i18n';
 import { Icon } from '@/components/shared';
 import { CategoryScore } from '@/lib/types';
@@ -25,6 +26,7 @@ interface BookmarkedQuestion {
 
 interface Attempt {
   id: number;
+  user: number;                 // staff get everyone's assessments, and can delete only their own
   survey_name: string;
   survey_name_tr?: string | null;
   survey_name_en?: string | null;
@@ -59,6 +61,9 @@ export default function HistoryPage() {
   // New-cycle modal
   const [showNewCycleModal, setShowNewCycleModal] = useState(false);
   const [newCycleName,      setNewCycleName]      = useState('');
+  const [toDelete,   setToDelete]   = useState<Attempt | null>(null);
+  const [deleted,    setDeleted]    = useState(false);
+  const deletedNote = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (!authLoading && !user) router.push('/login');
@@ -84,6 +89,9 @@ export default function HistoryPage() {
     })();
     return () => { active = false; };
   }, [user, lang]);   // category names come in the UI language
+
+  // The deleted row had the focus; an effect, because the open dialog blocks the page behind it.
+  useEffect(() => { if (deleted) deletedNote.current?.focus({ preventScroll: true }); }, [deleted]);
 
   if (authLoading || loading) {
     return (
@@ -150,6 +158,26 @@ export default function HistoryPage() {
     }
     return true;
   });
+
+  const deleteAttempt = async (attempt: Attempt) => {
+    await attemptAPI.deleteAttempt(attempt.id);
+    try { localStorage.removeItem(`sx_bookmarks_${attempt.id}`); } catch { /* storage unavailable */ }
+    // The filters could be hidden once nothing matches them any more.
+    if (visible.length === 1) { setSurveyFilter('all'); setCycleSearch(''); setDateFrom(''); setDateTo(''); }
+    setAttempts((prev) => prev.filter((a) => a.id !== attempt.id));
+    setDeleted(true);
+    setToDelete(null);
+  };
+  const deleteButton = (attempt: Attempt) => attempt.user === user.id && (
+    <button
+      type="button"
+      className="btn btn-remove btn-sm"
+      aria-label={`${t('hist_delete')}: ${[surveyLabel(attempt, lang), attempt.cycle_name].filter(Boolean).join(' · ')}`}
+      onClick={() => { setDeleted(false); setToDelete(attempt); }}
+    >
+      {t('hist_delete')}
+    </button>
+  );
 
   return (
     <div style={{ background: 'var(--cream)', minHeight: '100vh' }}>
@@ -396,6 +424,8 @@ export default function HistoryPage() {
           </div>
         )}
 
+        <p ref={deletedNote} role="status" tabIndex={-1} className="cd-done">{deleted ? t('hist_deleted') : ''}</p>
+
         {/* Empty state */}
         {visible.length === 0 ? (
           <div style={{
@@ -623,18 +653,24 @@ export default function HistoryPage() {
                                   {Math.round(attempt.total_score)}%
                                 </div>
                               </div>
-                              <Link href={`/results/${attempt.id}`} style={{ textDecoration: 'none' }}>
-                                <button className="btn btn-primary btn-sm">
-                                  {t('hist_view_results')} <Icon.arrow />
-                                </button>
-                              </Link>
+                              <div className="hist-actions">
+                                <Link href={`/results/${attempt.id}`} style={{ textDecoration: 'none' }}>
+                                  <button className="btn btn-primary btn-sm">
+                                    {t('hist_view_results')} <Icon.arrow />
+                                  </button>
+                                </Link>
+                                {deleteButton(attempt)}
+                              </div>
                             </div>
                           ) : (
-                            <Link href={`/questionnaire/${attempt.id}`} style={{ textDecoration: 'none', flexShrink: 0 }}>
-                              <button className="btn btn-outline btn-sm">
-                                {isInProgress(attempt) ? t('courses_resume') : t('hist_open')} <Icon.arrow />
-                              </button>
-                            </Link>
+                            <div className="hist-actions" style={{ flexShrink: 0 }}>
+                              <Link href={`/questionnaire/${attempt.id}`} style={{ textDecoration: 'none' }}>
+                                <button className="btn btn-outline btn-sm">
+                                  {isInProgress(attempt) ? t('courses_resume') : t('hist_open')} <Icon.arrow />
+                                </button>
+                              </Link>
+                              {deleteButton(attempt)}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -646,6 +682,18 @@ export default function HistoryPage() {
           );
         })()}
       </main>
+
+      {toDelete && (
+        <ConfirmDelete
+          title={t('hist_delete_title')}
+          item={[surveyLabel(toDelete, lang), toDelete.cycle_name].filter(Boolean).join(' · ')}
+          onConfirm={() => deleteAttempt(toDelete)}
+          onClose={() => setToDelete(null)}
+        >
+          <p>{t('hist_delete_text')}</p>
+          <p>{toDelete.is_completed && `${t('hist_delete_reports')} `}{t('hist_delete_tasks')}</p>
+        </ConfirmDelete>
+      )}
 
       {/* ── New Assessment Modal ─────────────────────────────── */}
       {showNewCycleModal && (
