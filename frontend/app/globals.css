@@ -735,6 +735,7 @@ button, input, select, textarea { font: inherit; }
 /* ── Report rows (app/results/[id], app/results/combined) ───────── */
 .rp-cycle   { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; font-size: 13px; color: var(--ink-2); }
 .rp-cycle strong { color: var(--ink); }
+.rp-cycle > span { min-width: 0; overflow-wrap: anywhere; }   /* a name can be one long word */
 .rp-cycle select { max-width: 100%; padding: 6px 10px; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; text-overflow: ellipsis; }
 .rp-cycle .print-only { display: none; }
 .rp-row     { display: grid; align-items: center; gap: 16px; padding: 18px 24px; }
@@ -1321,6 +1322,7 @@ button, input, select, textarea { font: inherit; }
 /* ── Compare page: category | A | difference | B ── */
 .cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) 80px 80px 80px; }
 .cmp-row > :first-child { overflow-wrap: anywhere; }
+.cmp-total > *, .cmp-note { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .cmp-row { grid-template-columns: minmax(0, 1fr) 48px 64px 48px; }
 }

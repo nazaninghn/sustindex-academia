@@ -94,7 +94,7 @@ export default function ComparePage() {
     fontSize: 13, padding: '8px 12px',
     border: '1px solid var(--line)', borderRadius: 4,
     background: 'var(--cream)', color: 'var(--ink)',
-    minWidth: 200, cursor: 'pointer', outline: 'none',
+    minWidth: 200, maxWidth: '100%', textOverflow: 'ellipsis', cursor: 'pointer', outline: 'none',
   };
 
   return (
@@ -141,7 +141,7 @@ export default function ComparePage() {
           <>
             {/* Cycle selectors */}
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', marginBottom: 36 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>
                 <label htmlFor="cycle-a" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   {tr('Cycle A (baseline)', 'Dönem A (baz)')}
                 </label>
@@ -160,7 +160,7 @@ export default function ComparePage() {
 
               <div style={{ paddingTop: 22, fontFamily: "'IBM Plex Mono', monospace", fontSize: 16, color: 'var(--ink-3)' }}>vs</div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>
                 <label htmlFor="cycle-b" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   {tr('Cycle B (comparison)', 'Dönem B (karşılaştırma)')}
                 </label>
