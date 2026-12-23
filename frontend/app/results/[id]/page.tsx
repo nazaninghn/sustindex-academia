@@ -347,7 +347,7 @@ export default function ResultsPage() {
                 {pillars && !attempt.is_custom && (
                   <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
                     <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Çerçeve:' : 'Framework:'}</strong>
-                    {' '}GRI Universal · SASB · TCFD
+                    {' '}GRI Universal · TCFD
                   </span>
                 )}
               </div>

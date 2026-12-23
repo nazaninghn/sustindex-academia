@@ -397,7 +397,7 @@ function CombinedReport() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginBottom: 12 }}>
                 <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
                   <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Çerçeve:' : 'Framework:'}</strong>
-                  {' '}GRI Universal Standards · SASB · TCFD
+                  {' '}GRI Universal Standards · TCFD
                 </span>
                 <span style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
                   <strong style={{ color: 'var(--ink)' }}>{lang === 'tr' ? 'Tamamlanan Aşama:' : 'Phases:'}</strong>

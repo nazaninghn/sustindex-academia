@@ -47,6 +47,15 @@ test('ISO 26000 is not named as a basis of the site: no question refers to it', 
   for (const file of sources) assert.doesNotMatch(read(file), /ISO[ -]?26000/, file);
 });
 
+test('only GRI and TCFD are named as the basis of the site: SASB and the SDGs are hardly in the questions', () => {
+  // The names of courses and the answers of the question bank may still mention them.
+  const basis = read('lib/i18n.tsx').split('\n').filter((line) => !/^\s*course_/.test(line)).join('\n');
+  for (const text of [basis, ...sources.filter((file) => !file.endsWith('i18n.tsx')).map(read)]) {
+    assert.doesNotMatch(text, /SASB|\bSDGs?\b|BM SKA/);
+  }
+  for (const file of ['app/about/page.tsx', 'components/SiteFooter.tsx']) assert.match(read(file), /\['GRI', 'TCFD'\]/, file);
+});
+
 test('the description for search engines promises nothing the site does not do', () => {
   // There is no comparison with other companies.
   for (const text of [SITE_DESCRIPTION, SITE_TITLE.en, SITE_TITLE.tr]) assert.doesNotMatch(text, /benchmark|peer|ISO|SASB|aligned/i);
