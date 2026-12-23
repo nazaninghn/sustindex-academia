@@ -4,6 +4,7 @@ import { expireSession } from '@/lib/session';
 import { isCredentialEndpoint } from '@/lib/auth-paths';
 import { fileNameFrom } from '@/lib/download';
 import { allPages } from '@/lib/paging';
+import { currentLang } from '@/lib/ui-lang';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
@@ -39,9 +40,7 @@ api.interceptors.request.use((config) => {
     const token = getToken('access_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
 
-    // Fix BUG-15: wrap in try/catch — localStorage throws in Safari ITP / incognito / quota exceeded.
-    let lang = 'en';
-    try { lang = (typeof window !== 'undefined' && localStorage.getItem('sx_lang')) || 'en'; } catch { /* ignore */ }
+    const lang = currentLang();
     config.headers['Accept-Language'] = lang;
     // Fix M-2: only append ?lang= on safe/read methods (GET, HEAD, OPTIONS).
     // Appending it to POST/PUT/PATCH/DELETE mutations is redundant (Accept-Language

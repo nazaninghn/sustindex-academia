@@ -67,6 +67,9 @@ NEXT_PUBLIC_API_URL=https://sustindex.onrender.com/api/v1
 NEXT_PUBLIC_SITE_URL=https://your-domain.com
 ```
 
+`NEXT_PUBLIC_SITE_URL` is the address in link previews, `robots.txt` and `sitemap.xml`. It is optional on Vercel: without it the
+production address of the project is used.
+
 ## 🏗️ Build for Production
 
 ```bash

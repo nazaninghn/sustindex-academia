@@ -2,8 +2,9 @@
 /* CO-2: Notes & Evidence panel.
    Renders: notes textarea + file upload button + file list (compact two-column card). */
 
-import type { RefObject } from 'react';
+import { useState, type DragEvent, type RefObject } from 'react';
 import { formatBytes } from '@/lib/utils';
+import { ACCEPTED_FILES } from '@/lib/upload-files';
 import { Ic } from '@/components/dashboard/icons';
 import { PaperclipIcon } from './utils';
 import './questionnaire.css';
@@ -34,8 +35,17 @@ export function EvidencePanel({
   onAddFiles,
   onRemoveFile,
 }: Props) {
+  // Files can be dropped anywhere on this card; without preventDefault() the browser would open them instead of the page.
+  const [dragging, setDragging] = useState(false);
+  const withFiles = (e: DragEvent) => e.dataTransfer.types.includes('Files');
+
   return (
-    <section className="qx-evidence">
+    <section
+      className="qx-evidence"
+      onDragOver={(e) => { if (withFiles(e)) { e.preventDefault(); setDragging(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
+      onDrop={(e) => { if (withFiles(e)) { e.preventDefault(); setDragging(false); onAddFiles(e.dataTransfer.files); } }}
+    >
       {/* Fix L-02: 'Kanit' → 'Kanıt' (dotless ı, U+0131) */}
       <h3 className="qx-evidence-title">
         {lang === 'tr' ? 'Kanıt (isteğe bağlı)' : 'Evidence (optional)'}
@@ -88,7 +98,7 @@ export function EvidencePanel({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="qx-upload"
+            className={`qx-upload${dragging ? ' is-drop' : ''}`}
           >
             <PaperclipIcon />
             {lang === 'tr' ? 'Dosya seç veya sürükle' : 'Choose file or drag & drop'}
@@ -97,7 +107,7 @@ export function EvidencePanel({
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+            accept={ACCEPTED_FILES}
             style={{ display: 'none' }}
             onChange={(e) => onAddFiles(e.target.files)}
           />

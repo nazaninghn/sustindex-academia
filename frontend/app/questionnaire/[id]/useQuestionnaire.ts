@@ -17,6 +17,7 @@ import {
   phaseMatchName, toggleSelection,
 } from '@/lib/questionnaire-answers';
 import { answerKey, answerKind, answerToSave, isAnswer, isUnsaved, type Entries } from '@/lib/questionnaire-save';
+import { aboutFile, fileProblem, uploadProblem } from '@/lib/upload-files';
 import { isQuestionVisible, nextVisibleIdx, prevVisibleIdx, type GivenAnswers } from '@/lib/questionnaire-visibility';
 import type { Question, GriPhase, PhaseBoundary, ChapterInfo } from '@/components/questionnaire/types';
 
@@ -404,20 +405,16 @@ export function useQuestionnaire() {
     setError('');
   };
 
-  const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
   const addFiles = (newFiles: FileList | null) => {
     if (!newFiles || !q) return;
     const qid = q.id;
-    const oversized: string[] = [];
+    const refused: string[] = [];
     const valid = Array.from(newFiles).filter((f) => {
-      if (f.size > MAX_FILE_BYTES) { oversized.push(f.name); return false; }
-      return true;
+      const problem = fileProblem(f, lang);
+      if (problem) refused.push(aboutFile(f.name, problem));
+      return !problem;
     });
-    if (oversized.length) {
-      setError(lang === 'tr'
-        ? `Bu dosyalar 10 MB sınırını aşıyor: ${oversized.join(', ')}`
-        : `These files exceed the 10 MB limit: ${oversized.join(', ')}`);
-    }
+    setError(refused.length ? `${lang === 'tr' ? 'Eklenemedi.' : 'Not added.'} ${refused.join(' ')}` : '');
     // Fix C-3: functional updater — prev captures the latest state
     if (valid.length) setPendingFiles((prev) => ({ ...prev, [qid]: [...(prev[qid] ?? []), ...valid] }));
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -507,14 +504,21 @@ export function useQuestionnaire() {
   };
 
   /** Upload the files chosen for the current question. Those that fail stay in the list; their names are returned. */
+  /** Uploads the files of this question and returns what went wrong, one text for each file that failed. */
   const uploadFiles = async (answerId: number): Promise<string[]> => {
     if (!q || files.length === 0) return [];
     const qid = q.id;
     // Fix FM-8: in parallel, so 5 files take as long as one. Promise.allSettled never throws.
     const results = await Promise.allSettled(files.map((file) => attemptAPI.uploadDocument(answerId, file)));
-    const failed  = files.filter((_, i) => results[i].status === 'rejected');
+    const failed: File[] = [];
+    const problems: string[] = [];
+    results.forEach((result, i) => {
+      if (result.status === 'fulfilled') return;
+      failed.push(files[i]);
+      problems.push(aboutFile(files[i].name, uploadProblem(result.reason, lang)));
+    });
     setPendingFiles((prev) => ({ ...prev, [qid]: failed }));
-    return failed.map((file) => file.name);
+    return problems;
   };
 
   /** Flash the "✓ Saved" indicator for 1.8 s */
@@ -543,8 +547,8 @@ export function useQuestionnaire() {
       const failedUploads = answerId ? await uploadFiles(answerId) : [];
       if (failedUploads.length > 0) {
         setError(lang === 'tr'
-          ? `Bazı belgeler yüklenemedi: ${failedUploads.join(', ')}`
-          : `Some documents failed to upload: ${failedUploads.join(', ')}`);
+          ? `Yüklenemeyen belgeler var. ${failedUploads.join(' ')}`
+          : `Some documents failed to upload. ${failedUploads.join(' ')}`);
         // Fix H-06: do NOT complete the attempt when uploads failed on the
         // last question — the user must retry or acknowledge before we mark
         // the assessment complete.
@@ -611,8 +615,8 @@ export function useQuestionnaire() {
       if (failedUploads.length === 0) return true;
       // Fix R4-M-04: the user decides whether to go on without the files that failed.
       const proceed = window.confirm(lang === 'tr'
-        ? `${failedUploads.length} dosya yüklenemedi: ${failedUploads.join(', ')}.\nYine de devam etmek istiyor musunuz? Dosyalar kaydedilmeyecek.`
-        : `${failedUploads.length} file(s) failed to upload: ${failedUploads.join(', ')}.\nProceed anyway? Those files will not be saved.`);
+        ? `${failedUploads.length} dosya yüklenemedi.\n${failedUploads.join('\n')}\n\nYine de devam etmek istiyor musunuz? Dosyalar kaydedilmeyecek.`
+        : `${failedUploads.length} file(s) failed to upload.\n${failedUploads.join('\n')}\n\nProceed anyway? Those files will not be saved.`);
       if (proceed) setPendingFiles((prev) => ({ ...prev, [q.id]: [] }));
       return proceed;
     } catch (err) {
@@ -683,8 +687,8 @@ export function useQuestionnaire() {
         list.length > 0 && (answerId === null || Number(qid) !== q?.id));
       if (failedUploads.length > 0) {
         problem = lang === 'tr'
-          ? `Bazı belgeler yüklenemedi: ${failedUploads.join(', ')}. Yine de çıkmak istiyor musunuz?`
-          : `Some documents failed to upload: ${failedUploads.join(', ')}. Exit anyway?`;
+          ? `Yüklenemeyen belgeler var. ${failedUploads.join(' ')} Yine de çıkmak istiyor musunuz?`
+          : `Some documents failed to upload. ${failedUploads.join(' ')} Exit anyway?`;
       } else if (waiting) {
         problem = lang === 'tr'
           ? 'Eklediğiniz belge, sorusu cevaplanmadan kaydedilemez. Yine de çıkmak istiyor musunuz?'

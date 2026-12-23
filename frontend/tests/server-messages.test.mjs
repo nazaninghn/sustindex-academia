@@ -16,7 +16,7 @@ test('other messages stay as they are, and nothing gives an empty string', () =>
 });
 
 test('the backend still sends exactly these sentences', () => {
-  const read = (f) => readFileSync(new URL(`../../sustindex-/accounts/${f}`, import.meta.url), 'utf8');
-  const source = read('api_views.py') + read('serializers.py');
+  const source = ['accounts/api_views.py', 'accounts/serializers.py', 'questionnaire/api_views.py', 'filestore/storage.py']
+    .map((f) => readFileSync(new URL(`../../sustindex-/${f}`, import.meta.url), 'utf8')).join('');
   for (const message of TRANSLATED_MESSAGES) assert.ok(source.includes(message), message);
 });

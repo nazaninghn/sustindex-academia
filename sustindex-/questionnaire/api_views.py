@@ -17,6 +17,7 @@ from .models import (
     Survey, SurveySession, Category, Question, Choice,
     QuestionnaireAttempt, Answer, UserDocument, ActionTask,
 )
+from .file_types import is_allowed
 from .phases import ASSESSMENT_PHASES, PROJECT_SURVEY_PKS, is_custom_survey, phase_of_survey
 from .serializers import (
     SurveySerializer, SurveyListSerializer, SurveySessionSerializer, CategorySerializer,
@@ -25,24 +26,6 @@ from .serializers import (
     AnswerSerializer, AnswerCreateSerializer, UserDocumentSerializer,
     ActionTaskSerializer,
 )
-
-# Fix O (Round 4): try python-magic for magic-bytes MIME validation;
-# fall back to header-only check if the package isn't installed.
-try:
-    import magic as _magic
-    _MAGIC_AVAILABLE = True
-except ImportError:
-    _magic = None           # type: ignore
-    _MAGIC_AVAILABLE = False
-
-_ALLOWED_CONTENT_TYPES = {
-    'application/pdf',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-}
 
 
 class SurveyViewSet(viewsets.ReadOnlyModelViewSet):
@@ -899,35 +882,8 @@ class UserDocumentViewSet(viewsets.ModelViewSet):
         if file.size > MAX_BYTES:
             raise DRFValidationError({'file': 'File too large. Maximum size is 10 MB.'})
 
-        # Fix O (Round 4): magic-bytes check when python-magic is installed;
-        # fall back to Content-Type header check otherwise.
-        # Fix UPLOAD-02: wrap the magic call in try/except to handle the case
-        # where python-magic is importable but libmagic.so is not available at
-        # runtime (e.g. the shared library is missing on the deploy host).
-        # The original 'except ImportError' guard only caught install-time
-        # failures — a runtime MagicException / OSError would bubble up as an
-        # unhandled 500, causing the upload to fail with "Some documents failed
-        # to upload" even for perfectly valid files like a 725 KB PDF.
-        _detected_mime = None
-        if _MAGIC_AVAILABLE:
-            try:
-                header = file.read(2048)
-                file.seek(0)
-                _detected_mime = _magic.from_buffer(header, mime=True)
-            except Exception:
-                # libmagic runtime unavailable — fall through to header check
-                pass
-
-        if _detected_mime is not None:
-            if _detected_mime not in _ALLOWED_CONTENT_TYPES:
-                raise DRFValidationError(
-                    {'file': f'Unsupported file type detected by magic bytes: {_detected_mime}.'}
-                )
-        else:
-            if file.content_type not in _ALLOWED_CONTENT_TYPES:
-                raise DRFValidationError(
-                    {'file': f'Unsupported file type: {file.content_type}.'}
-                )
+        if not is_allowed(file):
+            raise DRFValidationError({'file': 'This is not a PDF, Word, Excel or image file.'})
 
         # Fix BUG-01 + #34 CRITICAL: require answer, verify ownership, and pass
         # the Answer instance to serializer.save() so the non-nullable FK is set.

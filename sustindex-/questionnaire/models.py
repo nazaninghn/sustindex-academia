@@ -955,9 +955,10 @@ class Answer(models.Model):
 class UserDocument(models.Model):
     """User uploaded documents for questions"""
     answer = models.ForeignKey(Answer, on_delete=models.CASCADE, related_name='documents', verbose_name=_('Answer'))
-    title = models.CharField(max_length=200, verbose_name=_('Document Title'))
+    # A file name has up to 255 letters on every system; the file storage holds as many.
+    title = models.CharField(max_length=255, verbose_name=_('Document Title'))
     description = models.TextField(blank=True, verbose_name=_('Description'))
-    file = models.FileField(upload_to='user_documents/', verbose_name=_('Document File'))
+    file = models.FileField(upload_to='user_documents/', max_length=255, verbose_name=_('Document File'))
     uploaded_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Uploaded At'))
     file_size = models.IntegerField(default=0, verbose_name=_('File Size (bytes)'))
 

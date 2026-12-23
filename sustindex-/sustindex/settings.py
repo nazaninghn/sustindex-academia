@@ -409,6 +409,9 @@ if REST_FRAMEWORK_INSTALLED:
         'SERVE_INCLUDE_SCHEMA': False,
     }
 
+# ── Export in the Django admin (django-import-export) ──────────────────────
+from .spreadsheet import EXPORT_FORMATS  # noqa: E402,F401  texts typed by users never become a formula or a script
+
 # ── Email ──────────────────────────────────────────────────────────────────
 # Development default: prints email to the console (no SMTP needed).
 # Production: set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
