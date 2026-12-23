@@ -448,11 +448,8 @@ export default function LoginPage() {
           {/* Fix L-04: use i18n key so year is always current and
               the copy matches the rest of the site */}
           <span>{t('foot_copy')}</span>
-          <div style={{ display: 'flex', gap: 14 }}>
-            <span>{t('login_secure')}</span><span>·</span>
-            <span>{t('login_iso')}</span><span>·</span>
-            <span>{t('login_gdpr')}</span>
-          </div>
+          {/* No compliance claims here (ISO, GDPR, KVKK) unless there is evidence for them. */}
+          <span>{t('login_secure')}</span>
         </div>
       </footer>
     </div>
