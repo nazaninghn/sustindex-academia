@@ -270,7 +270,7 @@ export default function ResultsPage() {
           <div className="rp-actions">
             <Link href="/action-plan" style={{ textDecoration: 'none' }}>
               <button className="btn btn-outline btn-sm">
-                📋 {lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}
+                📋 {lang === 'tr' ? 'Eylem Planı' : 'Action Plan'}
               </button>
             </Link>
             <Link href="/surveys" style={{ textDecoration: 'none' }}>
@@ -435,7 +435,7 @@ export default function ResultsPage() {
           }}>
           {([
             ['overview', lang === 'tr' ? 'Performans Özeti' : 'Performance Summary'],
-            ['actions',  lang === 'tr' ? `Aksiyon Planı${recs.length > 0 ? ` (${recs.length})` : ''}` : `Action Plan${recs.length > 0 ? ` (${recs.length})` : ''}`],
+            ['actions',  lang === 'tr' ? `Eylem Planı${recs.length > 0 ? ` (${recs.length})` : ''}` : `Action Plan${recs.length > 0 ? ` (${recs.length})` : ''}`],
             ['evidence', lang === 'tr' ? `Notlar & Kanıtlar${evidenceAnswers.length > 0 ? ` (${evidenceAnswers.length})` : ''}` : `Notes & Evidence${evidenceAnswers.length > 0 ? ` (${evidenceAnswers.length})` : ''}`],
           ] as [typeof tab, string][]).map(([key, label]) => (
             <button
@@ -579,7 +579,7 @@ export default function ResultsPage() {
         {(tab === 'actions' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-actions" aria-labelledby="tab-actions"
             className="print-break-before" style={{ marginTop: 24 }}>
-            {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}</div>}
+            {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Eylem Planı' : 'Action Plan'}</div>}
             {recs.length === 0 ? (
               <div style={{
                 background: 'var(--paper)', border: '1px solid var(--line)',
@@ -733,7 +733,7 @@ export default function ResultsPage() {
                         <div className="no-print" style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                           {trackedRecs.has(i) ? (
                             <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--olive-deep)', letterSpacing: '0.06em' }}>
-                              ✓ {lang === 'tr' ? 'Aksiyon planına eklendi' : 'Added to action plan'}
+                              ✓ {lang === 'tr' ? 'Eylem planına eklendi' : 'Added to action plan'}
                             </span>
                           ) : (
                             <button
@@ -787,7 +787,7 @@ export default function ResultsPage() {
                       return (
                         <div key={days} style={{ borderTop: '2px solid var(--line)', paddingTop: 12 }}>
                           <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--ink-4)', marginBottom: 8, letterSpacing: '0.06em' }}>
-                            {lbl} ({bucket.length} {lang === 'tr' ? 'aksiyon' : 'actions'})
+                            {lbl} ({bucket.length} {lang === 'tr' ? 'eylem' : 'actions'})
                           </div>
                           {bucket.slice(0, 3).map((r, j) => (
                             <div key={j} style={{ fontSize: 11, color: 'var(--ink-2)', marginBottom: 4, lineHeight: 1.4 }}>

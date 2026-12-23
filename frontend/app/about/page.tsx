@@ -6,35 +6,20 @@ import './about.css';
 import SiteNav from '@/components/SiteNav';
 import SiteFooter from '@/components/SiteFooter';
 import { useLang } from '@/lib/i18n';
+import { useReveal, type Reveal } from '@/lib/use-reveal';
 import { Icon } from '@/components/shared';
 
 /* ------------------------------------------------------------------
    About — an editorial company profile. Deliberately a different
    composition from the landing page: square-edged, hairline running
    headers, a distinct layout for every section, no photography.
-   Reveal motion is minimal: fades and drawn hairlines, triggered once
-   per section (immediately when reduced motion is on).
+   Reveal motion is minimal: fades and drawn hairlines. The first section
+   plays from the first paint; the others once, when they scroll in.
    ------------------------------------------------------------------ */
 const d = (ms: number) => ({ '--d': `${ms}ms` } as React.CSSProperties);
 
-function useSeen<T extends HTMLElement>(threshold = 0.15, immediate = false) {
-  const ref = React.useRef<T>(null);
-  const [seen, setSeen] = React.useState(false);
-  React.useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches || typeof IntersectionObserver === 'undefined') { setSeen(true); return; }
-    if (immediate) { const id = requestAnimationFrame(() => setSeen(true)); return () => cancelAnimationFrame(id); }
-    let io: IntersectionObserver | null = null;
-    if (ref.current) {
-      io = new IntersectionObserver((es) => {
-        if (es.some((e) => e.isIntersecting)) { setSeen(true); io?.disconnect(); }
-      }, { threshold, rootMargin: '0px 0px -8% 0px' });
-      io.observe(ref.current);
-    }
-    return () => io?.disconnect();
-  }, [threshold, immediate]);
-  return [ref, seen] as const;
-}
+const reveal = (state: Reveal) => (state === 'shown' ? '' : ` ab-${state}`);
+const useSection = (threshold: number) => useReveal<HTMLElement>(threshold, '0px 0px -8% 0px');
 
 /* Magazine-style running header: hairline, section number + name on the left, a quiet tag on the right. */
 function Run({ n, label, right }: { n: string; label: string; right?: string }) {
@@ -52,16 +37,13 @@ function splitFirst(text: string): [string, string] {
   return i === -1 ? [text, ''] : [text.slice(0, i + 1), text.slice(i + 2)];
 }
 
-const NOSCRIPT = `.ab [data-ab]{opacity:1!important;transform:none!important;animation:none!important}.ab .ab-run::before,.ab .ab-flow li::before,.ab .ab-rows li::before{transform:none!important}`;
-
 /* ------------------------------------------------------------------ */
 
 function Intro() {
   const { t } = useLang();
-  const [ref, seen] = useSeen<HTMLElement>(0.1, true);
   const [first] = splitFirst(t('about_desc'));
   return (
-    <section ref={ref} className={`ab-sec ab-r ab-intro${seen ? ' ab-in' : ''}`}>
+    <section className="ab-sec ab-intro ab-in">
       <div className="wrap">
         <Run n="00" label={t('ab_pill')} right={t('ab_seal')} />
         <div className="ab-intro-grid">
@@ -79,11 +61,11 @@ function Intro() {
 
 function Story() {
   const { t } = useLang();
-  const [ref, seen] = useSeen<HTMLElement>(0.2);
+  const [ref, state] = useSection(0.2);
   const [, rest] = splitFirst(t('about_desc'));
   const quote = `${t('about_title_1')} ${t('about_title_2')} ${t('about_title_3')}`;
   return (
-    <section ref={ref} id="story" className={`ab-r ab-story${seen ? ' ab-in' : ''}`}>
+    <section ref={ref} id="story" className={`ab-story${reveal(state)}`}>
       <div className="wrap">
         <Run n="01" label={t('ab_story')} />
         <div className="ab-story-grid">
@@ -111,10 +93,10 @@ function Story() {
 
 function Mission() {
   const { t } = useLang();
-  const [ref, seen] = useSeen<HTMLElement>(0.2);
+  const [ref, state] = useSection(0.2);
   const trio = [t('ab_m1'), t('ab_m2'), t('ab_m3')];
   return (
-    <section ref={ref} id="mission" className={`ab-sec ab-r ab-mission${seen ? ' ab-in' : ''}`}>
+    <section ref={ref} id="mission" className={`ab-sec ab-mission${reveal(state)}`}>
       <div className="wrap">
         <Run n="02" label={t('ab_mission_s')} />
         <h2 className="ab-statement" data-ab="fade" style={d(150)}>{t('about_mission_h')}</h2>
@@ -139,7 +121,7 @@ function Mission() {
 
 function WhatWeDo() {
   const { t } = useLang();
-  const [ref, seen] = useSeen<HTMLElement>(0.1);
+  const [ref, state] = useSection(0.1);
   const rows = [
     [t('about_o_1_t'), t('about_o_1_d')],
     [t('about_o_2_t'), t('about_o_2_d')],
@@ -147,7 +129,7 @@ function WhatWeDo() {
     [t('about_o_4_t'), t('about_o_4_d')],
   ];
   return (
-    <section ref={ref} id="what" className={`ab-sec ab-r ab-what${seen ? ' ab-in' : ''}`}>
+    <section ref={ref} id="what" className={`ab-sec ab-what${reveal(state)}`}>
       <div className="wrap">
         <Run n="03" label={t('ab_do')} />
         <h2 className="ab-h2" data-ab="fade" style={d(120)}>{t('ab_do_h')}</h2>
@@ -167,7 +149,7 @@ function WhatWeDo() {
 
 function Approach() {
   const { t } = useLang();
-  const [ref, seen] = useSeen<HTMLElement>(0.12);
+  const [ref, state] = useSection(0.12);
   const nodes: [string, string, string | null][] = [
     [t('hx5_s1_t'), t('hx5_s1_d'), t('ab_ph1')],
     [t('hx5_gri_t'), t('hx5_gri_d'), null],
@@ -176,7 +158,7 @@ function Approach() {
     [t('hx5_s3_t'), t('hx5_s3_d'), t('ab_ph3')],
   ];
   return (
-    <section ref={ref} id="approach" className={`ab-sec ab-r ab-approach${seen ? ' ab-in' : ''}`}>
+    <section ref={ref} id="approach" className={`ab-sec ab-approach${reveal(state)}`}>
       <div className="wrap">
         <Run n="04" label={t('ab_app')} />
         <h2 className="ab-h2" data-ab="fade" style={d(120)}>{t('ab_app_h')}</h2>
@@ -204,7 +186,7 @@ function Approach() {
 
 function Values() {
   const { t } = useLang();
-  const [ref, seen] = useSeen<HTMLElement>(0.15);
+  const [ref, state] = useSection(0.15);
   const vals = [
     [t('ab_v1_t'), t('ab_v1_d')],
     [t('ab_v2_t'), t('ab_v2_d')],
@@ -212,7 +194,7 @@ function Values() {
     [t('ab_v4_t'), t('ab_v4_d')],
   ];
   return (
-    <section ref={ref} id="values" className={`ab-sec ab-r ab-values${seen ? ' ab-in' : ''}`}>
+    <section ref={ref} id="values" className={`ab-sec ab-values${reveal(state)}`}>
       <div className="wrap">
         <Run n="05" label={t('ab_val')} />
         <h2 className="ab-h2" data-ab="fade" style={d(120)}>{t('ab_val_h')}</h2>
@@ -233,7 +215,6 @@ function Values() {
 export default function AboutPage() {
   return (
     <div className="ab" style={{ background: 'var(--cream)', minHeight: '100vh' }}>
-      <noscript><style>{NOSCRIPT}</style></noscript>
       <SiteNav />
       <main>
         <Intro />

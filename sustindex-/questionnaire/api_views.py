@@ -219,9 +219,12 @@ class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
         # Fix N: single queryset definition with all joins — reused by every action.
         # Fix #29: prefetch survey__categories so get_survey_categories() hits the
         # cache instead of issuing an extra query per completed attempt.
+        attempts = QuestionnaireAttempt.objects.select_related('user', 'survey', 'session')
+        if self.action in ('list', 'my_attempts'):
+            # The list shows scores, not answers; its serializer loads the questions once per survey.
+            return attempts.prefetch_related('answers__choice', 'answers__choices', 'survey__categories')
         return (
-            QuestionnaireAttempt.objects
-            .select_related('user', 'survey', 'session')
+            attempts
             .prefetch_related(
                 'answers__question__choices',
                 'answers__choice',

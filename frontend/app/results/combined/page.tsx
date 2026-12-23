@@ -587,7 +587,7 @@ function CombinedReport() {
           }}>
           {([
             ['overview', lang === 'tr' ? `Performans Analizi (${allCategories.length})` : `Performance Analysis (${allCategories.length})`],
-            ['actions',  lang === 'tr' ? `Aksiyon Planı (${allRecs.length})` : `Action Plan (${allRecs.length})`],
+            ['actions',  lang === 'tr' ? `Eylem Planı (${allRecs.length})` : `Action Plan (${allRecs.length})`],
             ['evidence', lang === 'tr' ? `Kanıt Kaydı (${allEvidence.length})` : `Evidence Register (${allEvidence.length})`],
             ['index',    lang === 'tr' ? 'GRI Açıklama Endeksi' : 'GRI Content Index'],
           ] as [typeof tab, string][]).map(([key, label]) => (
@@ -715,11 +715,11 @@ function CombinedReport() {
         {(tab === 'actions' || isPrinting) && (
           <div role="tabpanel" id="tabpanel-actions" aria-labelledby="tab-actions"
             className="print-break-before" style={{ marginTop: 24 }}>
-            {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Aksiyon Planı' : 'Action Plan'}</div>}
+            {isPrinting && <div className="print-section-header">{lang === 'tr' ? 'Eylem Planı' : 'Action Plan'}</div>}
             {allRecs.length === 0 ? (
               <div style={{ background: 'var(--paper)', border: '1px solid var(--line)', padding: '56px 40px', textAlign: 'center' }}>
                 <p style={{ fontSize: 14, fontWeight: 500, marginBottom: 8 }}>
-                  {lang === 'tr' ? 'Tebrikler — Aksiyon önerisi bulunmuyor!' : 'Excellent — No Action Items Found!'}
+                  {lang === 'tr' ? 'Tebrikler — Eylem önerisi bulunmuyor!' : 'Excellent — No Action Items Found!'}
                 </p>
                 <p style={{ fontSize: 12, color: 'var(--ink-3)' }}>
                   {lang === 'tr' ? 'Tüm kategorilerde mükemmel performans.' : 'Excellent performance across all categories.'}
@@ -733,7 +733,7 @@ function CombinedReport() {
                     { count: highRecs.length,   label: lang === 'tr' ? 'Yüksek Öncelik' : 'High Priority',   color: '#c1121f' },
                     { count: mediumRecs.length, label: lang === 'tr' ? 'Orta Öncelik'   : 'Medium Priority',  color: '#b5835a' },
                     { count: lowRecs.length,    label: lang === 'tr' ? 'Düşük Öncelik'  : 'Low Priority',     color: '#52796f' },
-                    { count: allRecs.length,    label: lang === 'tr' ? 'Toplam Aksiyon' : 'Total Actions',    color: 'var(--ink)' },
+                    { count: allRecs.length,    label: lang === 'tr' ? 'Toplam Eylem' : 'Total Actions',    color: 'var(--ink)' },
                   ].filter(({ count }) => count > 0).map(({ count, label, color }) => (
                     <div key={label} style={{
                       padding: '12px 20px', background: 'var(--paper)',
@@ -870,7 +870,7 @@ function CombinedReport() {
                             {label}
                           </div>
                           <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: 'var(--ink-4)', marginBottom: 10 }}>
-                            {bucket.length} {lang === 'tr' ? 'aksiyon' : 'actions'} · {sub}
+                            {bucket.length} {lang === 'tr' ? 'eylem' : 'actions'} · {sub}
                           </div>
                           {bucket.slice(0, 5).map((r, j) => (
                             <div key={j} style={{
@@ -1132,7 +1132,7 @@ function CombinedReport() {
             </h3>
             <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
               {lang === 'tr'
-                ? 'Tüm GRI aşamaları, aksiyon planı ve kanıt kaydı tek belgede — yönetim kurulu ve yatırımcı sunumuna hazır.'
+                ? 'Tüm GRI aşamaları, eylem planı ve kanıt kaydı tek belgede — yönetim kurulu ve yatırımcı sunumuna hazır.'
                 : 'All GRI phases, action plan and evidence register in one document — board-ready and investor-ready.'}
             </p>
           </div>

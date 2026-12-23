@@ -10,6 +10,7 @@ import AppNav from '@/components/AppNav';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { actionTaskAPI, type ActionTask } from '@/lib/api';
+import { fullDate, isPast } from '@/lib/dates';
 import { levelLabel, priorityColor, textColor } from '@/lib/utils';
 
 /* ─── Status helpers ─────────────────────────────────── */
@@ -131,12 +132,12 @@ export default function ActionPlanPage() {
             </span>
           </Link>
           <h1 style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 600, fontSize: 22, color: 'var(--ink)', marginTop: 12, marginBottom: 4 }}>
-            {tr('Action Plan', 'Aksiyon Planı')}
+            {tr('Action Plan', 'Eylem Planı')}
           </h1>
           <p style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 13, color: 'var(--ink-3)' }}>
             {tr(
               'Track recommendations from your assessments. Add tasks from results pages to build your sustainability action plan.',
-              'Değerlendirmelerinizdeki önerileri takip edin. Sürdürülebilirlik aksiyon planınızı oluşturmak için sonuç sayfalarından görev ekleyin.',
+              'Değerlendirmelerinizdeki önerileri takip edin. Sürdürülebilirlik eylem planınızı oluşturmak için sonuç sayfalarından görev ekleyin.',
             )}
           </p>
         </div>
@@ -188,7 +189,7 @@ export default function ActionPlanPage() {
               {tasks.length === 0
                 ? tr(
                     'No action tasks yet. Go to a completed assessment\'s results page and click "Track" on any recommendation to add it here.',
-                    'Henüz aksiyon görevi yok. Tamamlanmış bir değerlendirmenin sonuç sayfasına gidip herhangi bir önerideki "Takip Et" düğmesine tıklayarak buraya ekleyin.',
+                    'Henüz eylem görevi yok. Tamamlanmış bir değerlendirmenin sonuç sayfasına gidip herhangi bir önerideki "Takip Et" düğmesine tıklayarak buraya ekleyin.',
                   )
                 : tr('No tasks match the selected filter.', 'Seçilen filtre ile eşleşen görev yok.')}
             </p>
@@ -204,8 +205,7 @@ export default function ActionPlanPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {filteredTasks.map(task => {
             const isEditing = editing === task.id;
-            const isOverdue = task.due_date && task.status !== 'done' && task.status !== 'wont_do'
-              && new Date(task.due_date) < new Date();
+            const isOverdue = task.status !== 'done' && task.status !== 'wont_do' && isPast(task.due_date);
             return (
               <div
                 key={task.id}
@@ -237,7 +237,7 @@ export default function ActionPlanPage() {
                       )}
                       {task.due_date && (
                         <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: isOverdue ? 'var(--danger)' : 'var(--ink-4)', letterSpacing: '0.08em' }}>
-                          {isOverdue ? '⚠ ' : ''}{tr('Due', 'Son Tarih')}: {new Date(task.due_date).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-GB')}
+                          {isOverdue ? '⚠ ' : ''}{tr('Due', 'Son Tarih')}: {fullDate(task.due_date, lang)}
                         </span>
                       )}
                     </div>

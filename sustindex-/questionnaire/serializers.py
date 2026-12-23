@@ -416,7 +416,7 @@ class AttemptBreakdownMixin:
             }
             setattr(self, cache_attr, empty)
             return empty
-        result = obj.get_category_breakdown()
+        result = obj.get_category_breakdown(self._questions_of(obj))
         setattr(self, cache_attr, result)
         return result
 
@@ -425,27 +425,27 @@ class AttemptBreakdownMixin:
         of them have an answer (or are marked N/A)."""
         counts = self.__dict__.setdefault('_cached_answer_counts', {})
         if obj.pk not in counts:
+            questions = self._questions_of(obj)
             answers = list(obj.answers.all())   # prefetched by the viewset
-            if obj.survey_id:
-                sector = obj.selected_sector or ''
-                questions = [q for q in self._active_questions(obj.survey_id) if q.sector in ('', sector)]
+            if questions is not None:
                 shown = shown_question_ids(questions, answers)
             else:   # the survey was deleted: only the answers are left
                 shown = {a.question_id for a in answers}
             counts[obj.pk] = (sum(1 for a in answers if a.question_id in shown), len(shown))
         return counts[obj.pk]
 
-    def _active_questions(self, survey_id) -> list:
-        """Loaded once per survey: a list holds many attempts of the same few surveys."""
+    def _questions_of(self, obj):
+        """The active questions of the attempt's survey for its sector, with their choices;
+        None without a survey. Loaded once per survey: a list holds many attempts of the
+        same few surveys."""
+        if not obj.survey_id:
+            return None
         surveys = self.__dict__.setdefault('_cached_questions', {})
-        if survey_id not in surveys:
-            surveys[survey_id] = list(
-                Question.objects.filter(survey_id=survey_id, is_active=True).only(
-                    'sector', 'criterion_code', 'layer', 'is_gate', 'gate_no_effect',
-                    'conditional_on_question', 'conditional_on_min_score', 'conditional_on_min_value',
-                )
+        if obj.survey_id not in surveys:
+            surveys[obj.survey_id] = list(
+                Question.objects.filter(survey_id=obj.survey_id, is_active=True).prefetch_related('choices')
             )
-        return surveys[survey_id]
+        return [q for q in surveys[obj.survey_id] if q.sector in ('', obj.selected_sector or '')]
 
     def get_answered_count(self, obj):
         return self._answer_counts(obj)[0]

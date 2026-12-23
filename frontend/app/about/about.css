@@ -53,8 +53,8 @@
 
 /* ---------- 02 Mission: statement-led ---------- */
 .ab-statement { margin: 0; max-width: 21em; font-size: clamp(28px, 3.5vw, 48px); line-height: 1.14; font-weight: 300; letter-spacing: -0.035em; color: var(--ab-forest); }
-.ab-trio { list-style: none; display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 3vw, 44px); margin: 36px 0 0; padding: 0; font-size: clamp(22px, 2.6vw, 34px); font-weight: 300; letter-spacing: -0.03em; }
-.ab-trio-1 { color: #A9D39B; } .ab-trio-2 { color: var(--olive); } .ab-trio-3 { color: var(--olive-deep); }
+.ab-trio { list-style: none; display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 3vw, 44px); margin: 36px 0 0; padding: 0; font-size: clamp(24px, 2.6vw, 34px); font-weight: 300; letter-spacing: -0.03em; }
+.ab-trio-1 { color: #5C9A5E; } .ab-trio-2 { color: var(--olive-text); } .ab-trio-3 { color: var(--olive-deep); }
 .ab-trio li + li::before { content: '—'; margin-right: clamp(20px, 3vw, 44px); color: var(--ab-line); }
 .ab-mission-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; margin-top: 72px; }
 .ab-mission-p { grid-column: 1 / 7; margin: 0; padding-top: 22px; border-top: 1px solid var(--ab-line); font-size: 16px; line-height: 1.8; color: var(--ink-2); }
@@ -107,10 +107,11 @@
 /* last section sits directly above the site footer */
 .ab-values { padding-bottom: 88px; }
 
-/* ---------- reveal: minimal. Fade + 12px rise, drawn hairlines. ---------- */
-.ab-r:not(.ab-in) [data-ab="fade"] { opacity: 0; transform: translateY(12px); }
-.ab-r:not(.ab-in) .ab-run::before { transform: scaleX(0); }
-.ab-r:not(.ab-in) .ab-flow li::before { transform: scaleX(0); }
+/* ---------- reveal: minimal. Fade + 12px rise, drawn hairlines. Hidden (.ab-wait) only
+   while a section is still below the screen: lib/use-reveal.ts. ---------- */
+.ab-wait [data-ab="fade"] { opacity: 0; transform: translateY(12px); }
+.ab-wait .ab-run::before { transform: scaleX(0); }
+.ab-wait .ab-flow li::before { transform: scaleX(0); }
 .ab-in [data-ab="fade"] { animation: ab-fade 1000ms var(--ab-ease) var(--d, 0ms) backwards; }
 .ab-in .ab-run::before { animation: ab-line 1300ms var(--ab-ease) backwards; }
 .ab-in .ab-flow li::before { animation: ab-line 1200ms var(--ab-ease) calc(var(--d, 0ms) + 150ms) backwards; }

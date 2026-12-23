@@ -407,7 +407,7 @@ export default function DashboardPage() {
               position: 'absolute', top: 14, right: 16,
               background: 'none', border: 'none', cursor: 'pointer',
               fontSize: 20, color: 'var(--ink-4)', lineHeight: 1, padding: '2px 6px',
-            }} aria-label="Close">×</button>
+            }} aria-label={T(lang, 'Close', 'Kapat')}>×</button>
 
             <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-4)', display: 'block', marginBottom: 12 }}>
               {lang === 'tr' ? 'Yeni Değerlendirme' : 'New Assessment'}
