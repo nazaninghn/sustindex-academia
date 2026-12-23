@@ -1,6 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { addressIn, hasTwoLanguages, isTurkishAddress } from '@/lib/site-paths';
 import { currentLang, rememberLang } from '@/lib/ui-lang';
 
 /* ============================================================
@@ -17,6 +19,8 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   nav_surveys:     { en: 'Surveys',     tr: 'Anketler' },
   nav_results:     { en: 'Results',     tr: 'Sonuçlar' },
   nav_history:     { en: 'History',     tr: 'Geçmiş' },
+  nav_menu_open:   { en: 'Open menu',   tr: 'Menüyü aç' },
+  nav_menu_close:  { en: 'Close menu',  tr: 'Menüyü kapat' },
   nav_back_home:   { en: 'Back to home', tr: 'Ana sayfaya dön' },
   nav_courses:     { en: 'Courses',      tr: 'Kurslar' },
   nav_logout:      { en: 'Log out',      tr: 'Çıkış yap' },
@@ -117,6 +121,14 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   hx2_c1_d:        { en: 'Sector-aware questions',     tr: 'Sektöre duyarlı sorular' },
   hx2_c2_t:        { en: 'Structured report',          tr: 'Yapılandırılmış rapor' },
   hx2_c2_d:        { en: 'E/S/G breakdown & recommendations', tr: 'E/S/G dağılımı ve öneriler' },
+  /* what screen readers say for pictures and groups of the landing page */
+  hx2_a_pictures:  { en: 'Pictures about sustainability', tr: 'Sürdürülebilirlik görselleri' },
+  hx2_a_picture:   { en: 'Show picture {n} of {of}',   tr: '{of} görselden {n}. görseli göster' },
+  hx2_a_steps:     { en: 'How it works',               tr: 'Nasıl çalışır' },
+  hx2_a_focus:     { en: 'Focus areas',                tr: 'Odak alanları' },
+  hx2_a_seal:      { en: 'Sustindex: sustainability, ESG, GRI', tr: 'Sustindex: sürdürülebilirlik, ESG, GRI' },
+  hx2_a_topics:    { en: 'Topics',                     tr: 'Konular' },
+  hx2_a_checklist: { en: 'Drawing of a clipboard with a checklist and a pen', tr: 'Kontrol listeli pano ve kalem çizimi' },
   hx2_bubble:      { en: 'At the end of the assessment, you receive a structured sustainability report.', tr: 'Değerlendirme sonunda yapılandırılmış bir sürdürülebilirlik raporu alırsınız.' },
   cta_short:     { en: 'Ready to begin?',  tr: 'Başlamaya hazır mısınız?' },
   cta_desc_short:{ en: 'Free to start. No card, no setup.', tr: 'Ücretsiz başlayın. Kart yok, kurulum yok.' },
@@ -730,21 +742,35 @@ const LangCtx = createContext<LangContextType>({
   t: (k) => k,
 });
 
+function replaceAddress(lang: 'en' | 'tr') {
+  const { pathname, search, hash } = window.location;
+  window.history.replaceState(null, '', addressIn(lang, pathname + search + hash));
+}
+
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  // Fix FE-H4: always start with 'en' to match the server render — avoids hydration mismatch.
-  // After mount, change to the language the user chose, or else to the one of the browser.
-  const [lang, setLangState] = useState<'en' | 'tr'>('en');
-  const [mounted, setMounted] = useState(false);
+  // The server knows only the address: Turkish under /tr, English elsewhere. The first render in the browser must be
+  // the same; after it comes the language the user chose, or else the one of the browser (lib/site-paths.ts).
+  const path = usePathname() ?? '';
+  const [lang, setLangState] = useState<'en' | 'tr'>(isTurkishAddress(path) ? 'tr' : 'en');
+  const latest = useRef<'en' | 'tr' | null>(null);   // null until the first effect
 
   useEffect(() => {
-    setMounted(true);
-    setLangState(currentLang());
-  }, []);
+    latest.current = isTurkishAddress(path) ? 'tr' : latest.current ?? currentLang();
+    setLangState(latest.current);
+  }, [path]);
 
-  const setLang = (l: 'en' | 'tr') => {
+  // A page with an address in both languages shows the one that belongs to its language. Next.js keeps the page as
+  // it is when only the address is replaced, so nothing is loaded again.
+  useEffect(() => {
+    if (lang === 'tr' && hasTwoLanguages(path) && !isTurkishAddress(path)) replaceAddress('tr');
+  }, [lang, path]);
+
+  const setLang = useCallback((l: 'en' | 'tr') => {
+    latest.current = l;
     setLangState(l);
     rememberLang(l);
-  };
+    if (l === 'en' && isTurkishAddress(window.location.pathname)) replaceAddress('en');
+  }, []);
 
   const t = useCallback((key: string, vars?: Record<string, string>): string => {
     const entry = TRANSLATIONS[key];
@@ -763,16 +789,8 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     return raw;
   }, [lang]);
 
-  // Fix H-4: keep <html lang="..."> in sync with the active language so that
-  // screen readers, browser translation prompts, and SEO crawlers see the
-  // correct language code rather than the hardcoded "en" in layout.tsx.
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('lang', lang);
-    }
-  }, [lang]);
-
-  return <LangCtx.Provider value={{ lang, setLang, t }}>{children}</LangCtx.Provider>;
+  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
+  return <LangCtx.Provider value={value}>{children}</LangCtx.Provider>;
 }
 
 export function useLang() { return useContext(LangCtx); }

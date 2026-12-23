@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 
 export default function NotFound() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <div style={{
       minHeight: '100vh', background: 'var(--cream)',
@@ -30,7 +31,7 @@ export default function NotFound() {
         </p>
 
         <div style={{ display: 'inline-flex', gap: 10 }}>
-          <Link href="/" style={{ textDecoration: 'none' }}>
+          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}>
             <button className="btn btn-primary">← {t('nf_home')}</button>
           </Link>
           <Link href="/dashboard" style={{ textDecoration: 'none' }}>

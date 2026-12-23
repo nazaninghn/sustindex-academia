@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Logo from './Logo';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 
 export default function SiteFooter() {
   const { t, lang } = useLang();
@@ -53,8 +54,8 @@ export default function SiteFooter() {
             </h5>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
-                [t('foot_overview'),    '/'],
-                [t('foot_methodology'), '/#methodology'],
+                [t('foot_overview'),    addressIn(lang, '/')],
+                [t('foot_methodology'), addressIn(lang, '/#methodology')],
                 [t('foot_assessments'), '/surveys'],
                 [t('foot_reports'),     '/history'],
               ].map(([label, href]) => (

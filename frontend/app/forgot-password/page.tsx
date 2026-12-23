@@ -4,13 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 import { userAPI } from '@/lib/api';
 import { Icon } from '@/components/shared';
 
 export default function ForgotPasswordPage() {
   // Fix R13-02: destructure `t` — all strings now go through t() for consistent
   // bilingual i18n instead of raw lang === 'tr' ? … : … ternaries.
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   const [email,   setEmail]   = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,7 +45,7 @@ export default function ForgotPasswordPage() {
       {/* Top bar */}
       <header style={{ borderBottom: '1px solid var(--line)' }}>
         <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 32px' }}>
-          <Link href="/" style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
+          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
           <Link href="/login" style={{ textDecoration: 'none', fontSize: 11.5, color: 'var(--ink-3)' }}>
             {t('fp_back_login')}
           </Link>

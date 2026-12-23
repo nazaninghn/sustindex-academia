@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 import { useRouter, usePathname } from 'next/navigation';
 
 export default function DashboardNavbar() {
@@ -20,7 +21,7 @@ export default function DashboardNavbar() {
     setMobileMenuOpen(false);
     setProfileMenuOpen(false);
     // Force redirect to homepage
-    window.location.href = '/';
+    window.location.href = addressIn(language, '/');
   };
 
   const handleLanguageChange = (lang: 'tr' | 'en') => {

@@ -9,9 +9,36 @@ export const SITE_TITLE = {
   tr: 'Sustindex — Sürdürülebilirlik Performans Değerlendirmesi',
 };
 
-export const SITE_DESCRIPTION =
-  'Measure the sustainability performance of your organization: answer a questionnaire based on the GRI Standards, '
-  + 'see your environmental, social, governance and economic scores, and get a report with recommendations.';
+/** What a search result says under the name of a page. Longer than about 160 letters is cut off there. */
+export const PAGE_DESCRIPTIONS = {
+  '/': {
+    en: "Measure your organization's sustainability performance: a questionnaire based on the GRI Standards, "
+      + 'ESG scores and a report with recommendations.',
+    tr: 'Kuruluşunuzun sürdürülebilirlik performansını ölçün: GRI Standartlarına dayalı anket, ESG puanları ve '
+      + 'öneriler içeren bir rapor.',
+  },
+  '/about': {
+    en: 'Sustindex is the ESG assessment platform from Academia Consulting: our story, our mission, what we offer '
+      + 'and how the assessment works.',
+    tr: "Sustindex, Academia Danışmanlık'ın ESG değerlendirme platformudur: hikâyemiz, misyonumuz, sunduklarımız ve "
+      + 'değerlendirmenin nasıl işlediği.',
+  },
+  '/register': {
+    en: 'Create a free Sustindex account and start the sustainability assessment of your organization. No card needed.',
+    tr: 'Ücretsiz Sustindex hesabınızı oluşturun ve kuruluşunuzun sürdürülebilirlik değerlendirmesine başlayın. '
+      + 'Kart gerekmez.',
+  },
+  '/login': {
+    en: 'Sign in to Sustindex to continue your sustainability assessments and see your reports and action plan.',
+    tr: 'Sürdürülebilirlik değerlendirmelerinize devam etmek, raporlarınızı ve eylem planınızı görmek için '
+      + "Sustindex'e giriş yapın.",
+  },
+};
+
+export type DescribedPage = keyof typeof PAGE_DESCRIPTIONS;
+
+/** For the pages without a description of their own. */
+export const SITE_DESCRIPTION = PAGE_DESCRIPTIONS['/'].en;
 
 /** What a chat or social network shows for a link to the site. In English like the page the server sends. */
 export const LINK_PREVIEW = {

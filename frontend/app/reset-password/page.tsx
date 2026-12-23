@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { useLang } from '@/lib/i18n';
+import { addressIn } from '@/lib/site-paths';
 import { serverMessage } from '@/lib/server-messages';
 import { userAPI } from '@/lib/api';
 import { Icon } from '@/components/shared';
@@ -159,13 +160,13 @@ function ResetPasswordForm() {
 /* ── Page shell ─────────────────────────────────────────────────────────────── */
 export default function ResetPasswordPage() {
   // Fix R13-03: use t() for consistent i18n — no more lang ternaries in shell.
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--cream)', display: 'flex', flexDirection: 'column' }}>
       <header style={{ borderBottom: '1px solid var(--line)' }}>
         <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 32px' }}>
-          <Link href="/" style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
+          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
           <Link href="/login" style={{ textDecoration: 'none', fontSize: 11.5, color: 'var(--ink-3)' }}>
             {t('fp_back_login')}
           </Link>
