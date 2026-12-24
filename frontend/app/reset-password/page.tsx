@@ -77,10 +77,8 @@ function ResetPasswordForm() {
             {t('rp_invalid_body')}
           </p>
         </div>
-        <Link href="/forgot-password" style={{ textDecoration: 'none' }}>
-          <button className="btn btn-primary" style={{ width: '100%' }}>
-            {t('rp_req_new_link')} <Icon.arrow />
-          </button>
+        <Link href="/forgot-password" className="btn btn-primary" style={{ width: '100%' }}>
+          {t('rp_req_new_link')} <Icon.arrow />
         </Link>
       </div>
     );

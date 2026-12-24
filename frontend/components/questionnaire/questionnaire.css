@@ -30,7 +30,7 @@
 .qx-prog-pct { margin-left: 6px; padding: 2px 8px; font-weight: 600; color: var(--olive-deep); background: var(--olive-wash); border-radius: 999px; }
 .qx-saved { display: inline-flex; align-items: center; gap: 4px; min-width: 62px; font: 500 12px var(--qx-font); color: var(--olive-deep); transition: opacity .4s ease; pointer-events: none; }
 .qx-flagcount { display: inline-flex; align-items: center; gap: 4px; font: 600 12px var(--qx-font); color: var(--qx-warn); }
-.qx-header .btn { height: 32px; padding: 0 14px; border-radius: var(--qx-r-sm); font-size: 12.5px; }
+.qx-header .btn { width: auto; flex-shrink: 0; height: 32px; padding: 0 14px; border-radius: var(--qx-r-sm); font-size: 12.5px; }
 .qx-hairline { height: 3px; background: var(--line-soft); }
 .qx-hairline > div { height: 100%; background: var(--olive-deep); transition: width .4s ease; }
 
@@ -287,4 +287,11 @@
 }
 @media (max-width: 520px) {
   .qx-survey, .qx-sep { display: none; }
+}
+/* phones: the logo, the count and the button must fit side by side; the percentage is also in the line below */
+@media (max-width: 430px) {
+  .qx-prog-pct { display: none; }
+}
+@media (max-width: 359px) {
+  .qx-prog-txt:has(+ .qx-flagcount) { display: none; }
 }

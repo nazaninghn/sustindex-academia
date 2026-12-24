@@ -31,12 +31,8 @@ export default function NotFound() {
         </p>
 
         <div style={{ display: 'inline-flex', gap: 10 }}>
-          <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}>
-            <button className="btn btn-primary">← {t('nf_home')}</button>
-          </Link>
-          <Link href="/dashboard" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-outline">{t('nav_overview')}</button>
-          </Link>
+          <Link href={addressIn(lang, '/')} className="btn btn-primary" style={{ width: 'auto' }}>← {t('nf_home')}</Link>
+          <Link href="/dashboard" className="btn btn-outline" style={{ width: 'auto' }}>{t('nav_overview')}</Link>
         </div>
       </div>
     </div>

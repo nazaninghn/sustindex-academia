@@ -98,6 +98,7 @@ h1, h2, h3, h4, h5, .display {
   padding: 9px 16px; border-radius: 999px;
   transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
   letter-spacing: 0.005em; white-space: nowrap;
+  text-decoration: none;   /* a link can look like a button */
 }
 .btn-primary  { background: var(--ink);   color: var(--cream); }
 .btn-primary:hover { background: var(--olive-deep); }
@@ -299,6 +300,8 @@ table.t tbody tr:hover { background: var(--cream-deep); }
 /* Register page layout */
 .reg-layout { display: grid; grid-template-columns: 300px 1fr; gap: 56px; }
 .reg-aside  { position: sticky; top: 80px; height: fit-content; }
+.reg-top .btn { width: auto; flex-shrink: 0; }
+@media (max-width: 359px) { .reg-top-ask { display: none; } }   /* the button says enough */
 .reg-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 
 /* Homepage sections */
@@ -642,7 +645,6 @@ button, input, select, textarea { font: inherit; }
     align-items: stretch;
   }
   .cta-btns > a { width: 100%; }
-  .cta-btns > a .btn { width: 100%; justify-content: center; }
 
   /* ── Register page ── */
   .reg-submit-row {
@@ -678,13 +680,9 @@ button, input, select, textarea { font: inherit; }
     width: 100%;
     justify-content: space-between !important;
   }
-  .site-nav-actions > a,
-  .site-nav-actions > a .btn {
+  .site-nav-actions > a {
     flex: 1;
   }
-
-  /* Hero CTA buttons — always full width on phones */
-  .cta-btns > a .btn { width: 100% !important; }
 
   /* Score number — scale down on phones */
   .activity-row { padding: 12px 14px !important; }

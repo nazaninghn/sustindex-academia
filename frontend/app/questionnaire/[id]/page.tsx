@@ -36,9 +36,7 @@ export default function QuestionnairePage() {
           {/* Fix L-3: correct Turkish diacritics */}
           {qs.error || (qs.lang === 'tr' ? 'Soru bulunamadı.' : 'No questions found.')}
         </p>
-        <Link href="/surveys" style={{ textDecoration: 'none' }}>
-          <button className="btn btn-outline">{qs.lang === 'tr' ? '← Anketlere Dön' : '← Back to Surveys'}</button>
-        </Link>
+        <Link href="/surveys" className="btn btn-outline" style={{ width: 'auto' }}>{qs.lang === 'tr' ? '← Anketlere Dön' : '← Back to Surveys'}</Link>
       </div>
     );
   }

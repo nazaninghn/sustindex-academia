@@ -888,15 +888,11 @@ function CTABanner() {
             {t('cta_desc_short')}
           </p>
           <div className="cta-btns" style={{ display: 'inline-flex', gap: 10 }}>
-            <Link href="/register" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-primary btn-lg">
-                {t('hero_cta_main')} <Icon.arrow />
-              </button>
+            <Link href="/register" className="btn btn-primary btn-lg">
+              {t('hero_cta_main')} <Icon.arrow />
             </Link>
-            <Link href="/login" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline btn-lg">
-                {t('nav_signin')}
-              </button>
+            <Link href="/login" className="btn btn-outline btn-lg">
+              {t('nav_signin')}
             </Link>
           </div>
         </div>

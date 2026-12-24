@@ -130,10 +130,8 @@ export default function CourseDetailPage() {
         <p style={{ fontSize: 13, color: 'var(--danger)' }}>
           {error || t('course_not_found')}
         </p>
-        <Link href="/courses" style={{ textDecoration: 'none' }}>
-          <button className="btn btn-outline" style={{ fontSize: 12 }}>
-            {t('course_back')}
-          </button>
+        <Link href="/courses" className="btn btn-outline" style={{ fontSize: 12, width: 'auto' }}>
+          {t('course_back')}
         </Link>
       </div>
     );
@@ -406,10 +404,8 @@ export default function CourseDetailPage() {
 
           {/* ── Bottom nav ── */}
           <div style={{ marginTop: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Link href="/courses" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline" style={{ fontSize: 12, padding: '10px 16px' }}>
-                ← {t('dash_all_courses')}
-              </button>
+            <Link href="/courses" className="btn btn-outline" style={{ fontSize: 12, padding: '10px 16px' }}>
+              ← {t('dash_all_courses')}
             </Link>
             {progressPct < 100 && course.total_lessons > 0 && (
               <p style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>
@@ -417,10 +413,8 @@ export default function CourseDetailPage() {
               </p>
             )}
             {progressPct === 100 && (
-              <Link href="/dashboard" style={{ textDecoration: 'none' }}>
-                <button className="btn btn-primary" style={{ fontSize: 12, padding: '10px 16px' }}>
-                  {t('course_back_dash')} <Icon.arrow />
-                </button>
+              <Link href="/dashboard" className="btn btn-primary" style={{ fontSize: 12, padding: '10px 16px' }}>
+                {t('course_back_dash')} <Icon.arrow />
               </Link>
             )}
           </div>
