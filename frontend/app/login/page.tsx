@@ -426,10 +426,8 @@ export default function LoginPage() {
             {gLoading ? t('login_google_wait') : t('login_google')}
           </button>
 
-          <Link href="/register" style={{ textDecoration: 'none', display: 'block' }}>
-            <button className="btn btn-outline" style={{ width: '100%', padding: '12px 18px', fontSize: 12.5 }}>
-              {t('login_create')}
-            </button>
+          <Link href="/register" className="btn btn-outline" style={{ width: '100%', padding: '12px 18px', fontSize: 12.5 }}>
+            {t('login_create')}
           </Link>
           </>)}
           </>)}

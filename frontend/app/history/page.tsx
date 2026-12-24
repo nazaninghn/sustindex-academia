@@ -210,10 +210,8 @@ export default function HistoryPage() {
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0, alignSelf: 'center' }}>
               {/* Compare button — visible when 2+ completed cycles exist */}
               {Array.from(new Set(griCompleted.map(a => a.cycle_name).filter(Boolean))).length >= 2 && (
-                <Link href="/compare" style={{ textDecoration: 'none' }}>
-                  <button className="btn btn-outline btn-sm" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    ⇄ {lang === 'tr' ? 'Dönem Karşılaştır' : 'Compare Cycles'}
-                  </button>
+                <Link href="/compare" className="btn btn-outline btn-sm" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  ⇄ {lang === 'tr' ? 'Dönem Karşılaştır' : 'Compare Cycles'}
                 </Link>
               )}
               {/* New Assessment — always visible */}
@@ -301,18 +299,17 @@ export default function HistoryPage() {
               {visible.length} {t('courses_results')}
             </span>
             {griCompleted.length > 0 && (
-              <Link href="/results/combined" style={{ textDecoration: 'none' }}>
-                <button style={{
-                  padding: '7px 16px',
-                  background: 'var(--olive-deep)', color: '#fff',
-                  border: 'none', cursor: 'pointer',
-                  fontFamily: "'IBM Plex Sans', sans-serif",
-                  fontWeight: 600, fontSize: 11.5,
-                  letterSpacing: '0.02em',
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                }}>
-                  📊 {lang === 'tr' ? 'Birleşik GRI Raporu' : 'Combined GRI Report'}
-                </button>
+              <Link href="/results/combined" style={{
+                padding: '7px 16px',
+                background: 'var(--olive-deep)', color: '#fff',
+                border: 'none', cursor: 'pointer',
+                fontFamily: "'IBM Plex Sans', sans-serif",
+                fontWeight: 600, fontSize: 11.5,
+                letterSpacing: '0.02em',
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                textDecoration: 'none',
+              }}>
+                📊 {lang === 'tr' ? 'Birleşik GRI Raporu' : 'Combined GRI Report'}
               </Link>
             )}
           </div>
@@ -655,20 +652,16 @@ export default function HistoryPage() {
                                 </div>
                               </div>
                               <div className="hist-actions">
-                                <Link href={`/results/${attempt.id}`} style={{ textDecoration: 'none' }}>
-                                  <button className="btn btn-primary btn-sm">
-                                    {t('hist_view_results')} <Icon.arrow />
-                                  </button>
+                                <Link href={`/results/${attempt.id}`} className="btn btn-primary btn-sm">
+                                  {t('hist_view_results')} <Icon.arrow />
                                 </Link>
                                 {deleteButton(attempt)}
                               </div>
                             </div>
                           ) : (
                             <div className="hist-actions" style={{ flexShrink: 0 }}>
-                              <Link href={`/questionnaire/${attempt.id}`} style={{ textDecoration: 'none' }}>
-                                <button className="btn btn-outline btn-sm">
-                                  {isInProgress(attempt) ? t('courses_resume') : t('hist_open')} <Icon.arrow />
-                                </button>
+                              <Link href={`/questionnaire/${attempt.id}`} className="btn btn-outline btn-sm">
+                                {isInProgress(attempt) ? t('courses_resume') : t('hist_open')} <Icon.arrow />
                               </Link>
                               {deleteButton(attempt)}
                             </div>

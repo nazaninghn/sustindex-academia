@@ -269,7 +269,7 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
 
   /* Surveys */
   surv_desc:      { en: 'Each survey is calibrated to a different scope. Start with the core baseline, or jump straight to a focused review.', tr: 'Her anket farklı bir kapsama göre kalibre edilmiştir. Temel değerlendirme ile başlayın veya doğrudan odaklı bir incelemeye geçin.' },
-  surv_start_err: { en: 'Could not start. Please try again.',   tr: 'Başlatılamadı, tekrar dene.' },
+  surv_start_err: { en: 'Could not start. Please try again.',   tr: 'Başlatılamadı. Lütfen tekrar deneyin.' },
   surv_opening:   { en: 'Opening…',                             tr: 'Açılıyor…' },
   surv_questions: { en: 'questions', tr: 'soru' },
   surv_start:     { en: 'Start',     tr: 'Başla' },
@@ -476,10 +476,10 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   /* ── Forgot Password (R13-02) ────────────────────────────────────────────── */
   fp_back_login:    { en: '← Back to Login',          tr: '← Girişe Dön' },
   fp_eyebrow:       { en: 'Password Reset',            tr: 'Şifre Sıfırlama' },
-  fp_title:         { en: 'Forgot your password?',     tr: 'Şifreni mi unuttun?' },
+  fp_title:         { en: 'Forgot your password?',     tr: 'Şifrenizi mi unuttunuz?' },
   fp_desc:          {
     en: "Enter the email address associated with your account and we'll send you a reset link.",
-    tr: 'Hesabınla ilişkili e-posta adresini gir; sıfırlama bağlantısını göndereceğiz.',
+    tr: 'Hesabınızla ilişkili e-posta adresini girin; size sıfırlama bağlantısı gönderelim.',
   },
   fp_email_label:   { en: 'Email Address',             tr: 'E-posta Adresi' },
   fp_sending:       { en: 'Sending…',                  tr: 'Gönderiliyor…' },
@@ -511,7 +511,7 @@ const TRANSLATIONS: Record<string, { en: string; tr: string }> = {
   },
 
   /* ── Reset Password (R13-03) ─────────────────────────────────────────────── */
-  rp_title:         { en: 'Set a new password',        tr: 'Yeni şifre belirle' },
+  rp_title:         { en: 'Set a new password',        tr: 'Yeni şifre belirleyin' },
   rp_invalid_title: { en: 'Invalid Link',              tr: 'Geçersiz Bağlantı' },
   rp_invalid_body:  {
     en: 'This password-reset link is invalid or has expired. Please request a new one.',

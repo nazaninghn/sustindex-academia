@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AppNav from '@/components/AppNav';
+import LoadError from '@/components/LoadError';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { actionTaskAPI, type ActionTask } from '@/lib/api';
@@ -43,6 +44,9 @@ export default function ActionPlanPage() {
 
   const [tasks,   setTasks]   = useState<ActionTask[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed,  setFailed]  = useState(false);
+  const [tries,   setTries]   = useState(0);   // "Try again" asks once more
+  const [taskErr, setTaskErr] = useState<{ id: number; text: string } | null>(null);   // a change that was not saved
   const [editing, setEditing] = useState<number | null>(null);  // task id being edited
   const [editNotes, setEditNotes]   = useState('');
   const [editDue,   setEditDue]     = useState('');
@@ -58,28 +62,33 @@ export default function ActionPlanPage() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    setFailed(false);
     (async () => {
       try {
         const data = await actionTaskAPI.getMyTasks();
         if (active) setTasks(data);
-      } catch { /* ignore */ }
+      } catch { if (active) setFailed(true); }
       finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  }, [user]);
+  }, [user, tries]);
+
+  const notSaved = tr('Your change could not be saved. Please try again.', 'Değişiklik kaydedilemedi. Lütfen tekrar deneyin.');
 
   const handleStatusChange = async (task: ActionTask, newStatus: ActionTask['status']) => {
+    setTaskErr(null);
     setTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: newStatus } : t));
     try {
       await actionTaskAPI.updateTask(task.id, { status: newStatus });
     } catch {
       // Revert on failure
       setTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: task.status } : t));
+      setTaskErr({ id: task.id, text: notSaved });
     }
   };
 
   const handleSaveEdit = async (taskId: number) => {
-    setSaving(true);
+    setSaving(true); setTaskErr(null);
     try {
       const updated = await actionTaskAPI.updateTask(taskId, {
         notes:    editNotes,
@@ -87,19 +96,18 @@ export default function ActionPlanPage() {
       });
       setTasks(prev => prev.map(t => t.id === taskId ? updated : t));
       setEditing(null);
-    } catch { /* ignore */ }
+    } catch { setTaskErr({ id: taskId, text: notSaved }); }
     finally { setSaving(false); }
   };
 
   const handleDelete = async (taskId: number) => {
     if (!confirm(tr('Delete this task?', 'Bu görevi silmek istediğinizden emin misiniz?'))) return;
-    setTasks(prev => prev.filter(t => t.id !== taskId));
+    setTaskErr(null);
     try {
       await actionTaskAPI.deleteTask(taskId);
+      setTasks(prev => prev.filter(t => t.id !== taskId));
     } catch {
-      // Reload on failure
-      const fresh = await actionTaskAPI.getMyTasks();
-      setTasks(fresh);
+      setTaskErr({ id: taskId, text: tr('The task could not be deleted. Please try again.', 'Görev silinemedi. Lütfen tekrar deneyin.') });
     }
   };
 
@@ -142,6 +150,12 @@ export default function ActionPlanPage() {
           </p>
         </div>
 
+        {failed ? (
+          <LoadError
+            message={tr('Your action plan could not be loaded.', 'Eylem planınız yüklenemedi.')}
+            onRetry={() => { setLoading(true); setTries(n => n + 1); }}
+          />
+        ) : (<>
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 28 }}>
           {[
@@ -193,10 +207,8 @@ export default function ActionPlanPage() {
                   )
                 : tr('No tasks match the selected filter.', 'Seçilen filtre ile eşleşen görev yok.')}
             </p>
-            <Link href="/history" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline btn-sm">
-                {tr('View Assessments', 'Değerlendirmeleri Görüntüle')}
-              </button>
+            <Link href="/history" className="btn btn-outline btn-sm">
+              {tr('View Assessments', 'Değerlendirmeleri Görüntüle')}
             </Link>
           </div>
         )}
@@ -303,6 +315,10 @@ export default function ActionPlanPage() {
                   </div>
                 </div>
 
+                {taskErr?.id === task.id && (
+                  <p role="alert" style={{ marginTop: 10, fontSize: 12, color: 'var(--danger)' }}>{taskErr.text}</p>
+                )}
+
                 {/* Inline edit form */}
                 {isEditing && (
                   <div style={{ marginTop: 14, padding: '12px 14px', background: 'rgba(0,0,0,0.025)', border: '1px solid var(--line)' }}>
@@ -346,6 +362,7 @@ export default function ActionPlanPage() {
             );
           })}
         </div>
+        </>)}
       </main>
     </div>
   );

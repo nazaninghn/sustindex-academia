@@ -176,9 +176,9 @@ export default function DashboardPage() {
       .finally(() => { if (mountedRef.current) setLoading(false); });
   }, [user]);
 
-  const refreshTasks = useCallback(() => {
+  const refreshTasks = useCallback(async () => {
     if (!user) return;
-    actionTaskAPI.getMyTasks()
+    await actionTaskAPI.getMyTasks()
       .then((list) => { if (mountedRef.current) { setTasks(list); setTasksState('done'); } })
       .catch(() => { if (mountedRef.current) setTasksState('error'); });
   }, [user]);

@@ -142,7 +142,7 @@ export function KpiRow({ m, lang }: P) {
         </div>
         <div className="da-kpi-val">{m.answered}<small>/ {m.applicable}</small></div>
         <div className="da-bar" role="img" aria-label={`${qPct}%`}><div className="da-anim-w" style={{ width: shown ? `${qPct}%` : '0%' }} /></div>
-        <p className="da-kpi-note">{qPct}% · {m.applicableComplete ? T(lang, 'of applicable questions', 'geçerli soruların') : T(lang, 'sector not counted yet', 'sektör henüz sayılmadı')}</p>
+        <p className="da-kpi-note">{qPct}% · {m.applicableComplete ? T(lang, 'of applicable questions', 'geçerli sorular içinde') : T(lang, 'sector not counted yet', 'sektör henüz sayılmadı')}</p>
       </article>
 
       {/* Completion — five discrete phases, so a segmented bar */}
@@ -585,7 +585,7 @@ export function LatestCard({ m, details, names, go, lang }: P & { details: Recor
 
 /* ═══════════════════════ Recommendations & action plan ═══════════════════════ */
 export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, lang }: P & {
-  recs: RecWithPhase[]; state: LoadState; tasks: ActionTask[]; tasksState: LoadState; onAdded: () => void;
+  recs: RecWithPhase[]; state: LoadState; tasks: ActionTask[]; tasksState: LoadState; onAdded: () => Promise<void>;
 }) {
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -598,7 +598,7 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
     try {
       // identical payload to the "Add to action plan" button on the Results page
       await actionTaskAPI.createTask({ attempt: r.attemptId, title: r.title, description: r.description ?? '', category: r.category ?? '', priority: r.priority ?? '', status: 'todo' });
-      onAdded();
+      await onAdded();   // until then the button would offer the same task again
     } catch { setErr(T(lang, 'Could not add the task. Please try again.', 'Görev eklenemedi. Lütfen tekrar deneyin.')); }
     finally { setBusy(null); }
   };
@@ -631,7 +631,7 @@ export function RecommendationsCard({ recs, state, tasks, tasksState, onAdded, l
                   <div className="da-rec-title">{r.title}</div>
                   <div className="da-rec-meta">{r.quick_win || r.description}{r.timeline_days ? ` · ~${r.timeline_days} ${T(lang, 'days', 'gün')}` : ''}{r.effort ? ` · ${levelLabel(r.effort, lang)} ${T(lang, 'effort', 'efor')}` : ''}</div>
                 </div>
-                <button type="button" className={`da-btn da-btn-sm${added ? ' is-done' : ''}`} disabled={added || busy === k} onClick={() => add(r)}>
+                <button type="button" className={`da-btn da-btn-sm${added ? ' is-done' : ''}`} disabled={added || busy === k || tasksState !== 'done'} onClick={() => add(r)}>
                   {added ? <><Ic name="check" size={12} />{T(lang, 'In plan', 'Planda')}</> : busy === k ? '…' : <><Ic name="plus" size={12} />{T(lang, 'Add to plan', 'Plana ekle')}</>}
                 </button>
               </div>

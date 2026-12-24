@@ -114,11 +114,9 @@ export default function RegisterPage() {
       <header style={{ borderBottom: '1px solid var(--line)' }}>
         <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 32px' }}>
           <Link href={addressIn(lang, '/')} style={{ textDecoration: 'none' }}><Logo size={22} /></Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: 'var(--ink-3)' }}>
-            {t('reg_top_member')}
-            <Link href="/login" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline btn-sm">{t('nav_signin')}</button>
-            </Link>
+          <div className="reg-top" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: 'var(--ink-3)' }}>
+            <span className="reg-top-ask">{t('reg_top_member')}</span>
+            <Link href="/login" className="btn btn-outline btn-sm">{t('nav_signin')}</Link>
           </div>
         </div>
       </header>

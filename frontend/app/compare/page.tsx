@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AppNav from '@/components/AppNav';
+import LoadError from '@/components/LoadError';
 import { useAuth } from '@/lib/auth';
 import { useLang } from '@/lib/i18n';
 import { attemptAPI } from '@/lib/api';
@@ -36,6 +37,8 @@ export default function ComparePage() {
 
   const [attempts,  setAttempts]  = useState<DashAttempt[]>([]);
   const [loading,   setLoading]   = useState(true);
+  const [failed,    setFailed]    = useState(false);
+  const [tries,     setTries]     = useState(0);   // "Try again" asks once more
   const [cycleA,    setCycleA]    = useState('');
   const [cycleB,    setCycleB]    = useState('');
 
@@ -48,6 +51,7 @@ export default function ComparePage() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    setFailed(false);
     (async () => {
       try {
         const data = await attemptAPI.getMyAttempts();
@@ -56,11 +60,11 @@ export default function ComparePage() {
           : Array.isArray(data?.results) ? data.results : [];
         // Questionnaires made in the admin have their own score; they are not part of a cycle's GRI score.
         setAttempts(list.filter(a => a.is_completed && !a.is_custom));
-      } catch { /* ignore */ }
+      } catch { if (active) setFailed(true); }
       finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  }, [user, lang]);   // category names come in the UI language
+  }, [user, lang, tries]);   // category names come in the UI language
 
   /* Build unique, sorted cycle name list from completed attempts */
   const cycleNames = useMemo(() => {
@@ -121,7 +125,14 @@ export default function ComparePage() {
           </p>
         </div>
 
-        {cycleNames.length < 2 && (
+        {failed && (
+          <LoadError
+            message={tr('Your assessments could not be loaded.', 'Değerlendirmeleriniz yüklenemedi.')}
+            onRetry={() => { setLoading(true); setTries(n => n + 1); }}
+          />
+        )}
+
+        {!failed && cycleNames.length < 2 && (
           <div style={{ padding: '32px 24px', textAlign: 'center', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8 }}>
             <p style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 14, color: 'var(--ink-3)' }}>
               {tr(
@@ -129,15 +140,13 @@ export default function ComparePage() {
                 'Karşılaştırma yapabilmek için en az iki tamamlanmış değerlendirme dönemine ihtiyacınız var.',
               )}
             </p>
-            <Link href="/surveys" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-primary" style={{ marginTop: 16 }}>
-                {tr('Start an Assessment', 'Değerlendirme Başlat')}
-              </button>
+            <Link href="/surveys" className="btn btn-primary" style={{ marginTop: 16 }}>
+              {tr('Start an Assessment', 'Değerlendirme Başlat')}
             </Link>
           </div>
         )}
 
-        {cycleNames.length >= 2 && (
+        {!failed && cycleNames.length >= 2 && (
           <>
             {/* Cycle selectors */}
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', marginBottom: 36 }}>

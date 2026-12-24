@@ -8,12 +8,12 @@ import { useLang } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/shared';
 import DocumentCard from '@/components/DocumentCard';
-import { attemptAPI, actionTaskAPI } from '@/lib/api';
+import { attemptAPI, actionTaskAPI, type ActionTask, type ActionTaskPayload } from '@/lib/api';
 import { mergeRecommendations, shortList } from '@/lib/combined-report';
 // Fix M-04/M-05: import gradeColor and priorityColor from the single source of
 // truth in utils.ts so colours are consistent across dashboard, history, and
 // results pages, and so Turkish priority labels ('Yüksek' etc.) are handled.
-import { categoryAvailable } from '@/lib/dashboard-data';
+import { categoryAvailable, inActionPlan } from '@/lib/dashboard-data';
 import { surveyLabel } from '@/lib/survey-names';
 import { sanitizeHtml, gradeColor, priorityColor, scoreColor, textColor } from '@/lib/utils';
 
@@ -44,7 +44,7 @@ interface CategoryScore {
 }
 interface Recommendation {
   category: string; priority: string;
-  gri_standard?: string; title?: string; description?: string;
+  gri_standard?: string; title?: string; title_tr?: string; title_en?: string; description?: string;
   quick_win?: string; timeline_days?: number; effort?: string;
   score_pct?: number;
   /* legacy */
@@ -130,8 +130,11 @@ export default function ResultsPage() {
   const [tab,        setTab]        = useState<'overview' | 'actions' | 'evidence'>('overview');
   /** When true, all tab panels render simultaneously so window.print() captures everything */
   const [isPrinting, setIsPrinting] = useState(false);
-  /** Set of recommendation indices that have been added to the action plan */
-  const [trackedRecs, setTrackedRecs] = useState<Set<number>>(new Set());
+  /** The tasks already made from this report; null until they are known */
+  const [tasks,      setTasks]      = useState<ActionTask[] | null>(null);
+  /** Index of the recommendation that is being added, and of the one that could not be added */
+  const [adding,     setAdding]     = useState<number | null>(null);
+  const [addFailed,  setAddFailed]  = useState<number | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) router.push('/login');
@@ -171,6 +174,26 @@ export default function ResultsPage() {
   }, [user, id, lang]);   // category names, recommendations and the summary come in the UI language
 
   useEffect(() => {
+    if (!user || !id) return;
+    let active = true;
+    actionTaskAPI.getMyTasks({ attempt: Number(id) })
+      .then((list) => { if (active) setTasks(list); })
+      .catch(() => { /* track() asks again before it adds anything */ });
+    return () => { active = false; };
+  }, [user, id]);
+
+  /** Adds a recommendation to the action plan, unless it is there already. */
+  const track = async (i: number, rec: { title: string; title_tr?: string; title_en?: string }, task: ActionTaskPayload) => {
+    setAdding(i); setAddFailed(null);
+    try {
+      const known = tasks ?? await actionTaskAPI.getMyTasks({ attempt: Number(id) });
+      const there = inActionPlan({ ...rec, attemptId: Number(id) }, known);
+      setTasks(there ? known : [...known, await actionTaskAPI.createTask(task)]);
+    } catch { setAddFailed(i); }
+    finally { setAdding(null); }
+  };
+
+  useEffect(() => {
     if (!loading && attempt && !attempt.is_completed) {
       router.replace(`/questionnaire/${id}`);
     }
@@ -192,9 +215,7 @@ export default function ResultsPage() {
         <p style={{ fontSize: 13, color: fetchError ? 'var(--danger)' : 'var(--ink-3)' }}>
           {fetchError || (lang === 'tr' ? 'Değerlendirme bulunamadı.' : 'Assessment not found.')}
         </p>
-        <Link href="/history" style={{ textDecoration: 'none' }}>
-          <button className="btn btn-outline">{lang === 'tr' ? '← Geçmişe Dön' : '← Back to History'}</button>
-        </Link>
+        <Link href="/history" className="btn btn-outline" style={{ width: 'auto' }}>{lang === 'tr' ? '← Geçmişe Dön' : '← Back to History'}</Link>
       </div>
     );
   }
@@ -268,15 +289,11 @@ export default function ResultsPage() {
               : (lang === 'tr' ? 'Panele Dön' : 'Back to Dashboard')}
           </Link>
           <div className="rp-actions">
-            <Link href="/action-plan" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline btn-sm">
-                📋 {lang === 'tr' ? 'Eylem Planı' : 'Action Plan'}
-              </button>
+            <Link href="/action-plan" className="btn btn-outline btn-sm">
+              📋 {lang === 'tr' ? 'Eylem Planı' : 'Action Plan'}
             </Link>
-            <Link href="/surveys" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline btn-sm">
-                {lang === 'tr' ? 'Yeni Değerlendirme' : 'New Assessment'} <Icon.plus />
-              </button>
+            <Link href="/surveys" className="btn btn-outline btn-sm">
+              {lang === 'tr' ? 'Yeni Değerlendirme' : 'New Assessment'} <Icon.plus />
             </Link>
             {/* Email report link — opens default mail client with pre-filled subject/body */}
             {attempt && (
@@ -731,7 +748,12 @@ export default function ResultsPage() {
 
                         {/* Track button — adds this recommendation to the action plan */}
                         <div className="no-print" style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                          {trackedRecs.has(i) ? (
+                          {addFailed === i && (
+                            <span role="alert" style={{ alignSelf: 'center', fontSize: 12, color: 'var(--danger)' }}>
+                              {lang === 'tr' ? 'Eklenemedi. Lütfen tekrar deneyin.' : 'Could not be added. Please try again.'}
+                            </span>
+                          )}
+                          {inActionPlan({ title, title_tr: r.title_tr, title_en: r.title_en, attemptId: attempt.id }, tasks ?? []) ? (
                             <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: 'var(--olive-deep)', letterSpacing: '0.06em' }}>
                               ✓ {lang === 'tr' ? 'Eylem planına eklendi' : 'Added to action plan'}
                             </span>
@@ -739,19 +761,15 @@ export default function ResultsPage() {
                             <button
                               type="button"
                               className="btn btn-outline btn-sm"
-                              onClick={async () => {
-                                try {
-                                  await actionTaskAPI.createTask({
-                                    attempt:     attempt ? attempt.id : undefined,
-                                    title:       title ?? r.category,
-                                    description: desc ?? '',
-                                    category:    shortList(r.categories).slice(0, 200),
-                                    priority:    r.priority ?? '',
-                                    status:      'todo',
-                                  });
-                                  setTrackedRecs(prev => new Set([...prev, i]));
-                                } catch { /* ignore */ }
-                              }}
+                              disabled={adding !== null}
+                              onClick={() => track(i, { title, title_tr: r.title_tr, title_en: r.title_en }, {
+                                attempt:     attempt.id,
+                                title,
+                                description: desc ?? '',
+                                category:    shortList(r.categories).slice(0, 200),
+                                priority:    r.priority ?? '',
+                                status:      'todo',
+                              })}
                             >
                               📋 {lang === 'tr' ? 'Takip Et' : 'Track'}
                             </button>

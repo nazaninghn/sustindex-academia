@@ -181,9 +181,7 @@ function CombinedReport() {
         <div className="no-print"><AppNav /></div>
         <main className="wrap" style={{ padding: '64px 32px', textAlign: 'center' }}>
           <p style={{ fontSize: 13, color: 'var(--danger)' }}>{fetchError}</p>
-          <Link href="/history" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-outline" style={{ marginTop: 16 }}>← {lang === 'tr' ? 'Geri' : 'Back'}</button>
-          </Link>
+          <Link href="/history" className="btn btn-outline" style={{ marginTop: 16 }}>← {lang === 'tr' ? 'Geri' : 'Back'}</Link>
         </main>
       </div>
     );
@@ -204,10 +202,8 @@ function CombinedReport() {
               ? 'Birleştirilmiş GRI raporu için en az bir aşama (Yönetişim, Çevre, Sosyal, Ekonomik veya Sektör) tamamlanmalıdır.'
               : 'Complete at least one phase (Governance, Environment, Social, Economic or Sector) to generate your consolidated report.'}
           </p>
-          <Link href="/surveys" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-primary">
-              {lang === 'tr' ? 'Değerlendirmeye Başla' : 'Start GRI Assessment'} <Icon.arrow />
-            </button>
+          <Link href="/surveys" className="btn btn-primary">
+            {lang === 'tr' ? 'Değerlendirmeye Başla' : 'Start GRI Assessment'} <Icon.arrow />
           </Link>
         </main>
       </div>
@@ -293,10 +289,8 @@ function CombinedReport() {
             ← {lang === 'tr' ? 'Geçmişe Dön' : 'Back to History'}
           </Link>
           <div style={{ display: 'flex', gap: 8 }}>
-            <Link href="/surveys" style={{ textDecoration: 'none' }}>
-              <button className="btn btn-outline btn-sm">
-                {lang === 'tr' ? 'Değerlendirmeler' : 'Assessments'} <Icon.plus />
-              </button>
+            <Link href="/surveys" className="btn btn-outline btn-sm">
+              {lang === 'tr' ? 'Değerlendirmeler' : 'Assessments'} <Icon.plus />
             </Link>
             {/* Email share button */}
             <button

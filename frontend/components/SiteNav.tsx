@@ -55,10 +55,8 @@ export default function SiteNav() {
           <Link href="/login" style={{ fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 12, fontWeight: 500, color: 'var(--ink)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
             {t('nav_signin')}
           </Link>
-          <Link href="/register" style={{ textDecoration: 'none' }}>
-            <button className="btn btn-primary btn-sm" style={{ whiteSpace: 'nowrap' }}>
-              {t('nav_get_started')} →
-            </button>
+          <Link href="/register" className="btn btn-primary btn-sm" style={{ whiteSpace: 'nowrap' }}>
+            {t('nav_get_started')} →
           </Link>
         </div>
 
@@ -123,15 +121,11 @@ export default function SiteNav() {
 
           {/* Auth actions */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <Link href="/register" style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
-              <button className="btn btn-primary" style={{ width: '100%', padding: '14px 18px', fontSize: 14 }}>
-                {t('nav_get_started')} →
-              </button>
+            <Link href="/register" className="btn btn-primary" style={{ width: '100%', padding: '14px 18px', fontSize: 14 }} onClick={() => setOpen(false)}>
+              {t('nav_get_started')} →
             </Link>
-            <Link href="/login" style={{ textDecoration: 'none' }} onClick={() => setOpen(false)}>
-              <button className="btn btn-outline" style={{ width: '100%', padding: '14px 18px', fontSize: 14 }}>
-                {t('nav_signin')}
-              </button>
+            <Link href="/login" className="btn btn-outline" style={{ width: '100%', padding: '14px 18px', fontSize: 14 }} onClick={() => setOpen(false)}>
+              {t('nav_signin')}
             </Link>
           </div>
         </div>

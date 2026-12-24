@@ -166,7 +166,7 @@ export default function DocumentLibraryPage() {
         <AppNav />
         <main className="wrap" style={{ padding: '64px 32px', textAlign: 'center' }}>
           <p style={{ fontSize: 13, color: 'var(--danger)' }}>{error}</p>
-          <Link href="/dashboard"><button className="btn btn-outline" style={{ marginTop: 20 }}>← Dashboard</button></Link>
+          <Link href="/dashboard" className="btn btn-outline" style={{ marginTop: 20 }}>← {tr('Dashboard', 'Ana Sayfa')}</Link>
         </main>
       </div>
     );
@@ -303,10 +303,8 @@ export default function DocumentLibraryPage() {
                 : tr('No documents match your search.', 'Arama kriterlerine uyan belge bulunamadı.')}
             </p>
             {docs.length === 0 && (
-              <Link href="/surveys" style={{ textDecoration: 'none' }}>
-                <button className="btn btn-primary">
-                  {tr('Start Assessment', 'Değerlendirme Başlat')} →
-                </button>
+              <Link href="/surveys" className="btn btn-primary">
+                {tr('Start Assessment', 'Değerlendirme Başlat')} →
               </Link>
             )}
           </div>
@@ -414,16 +412,15 @@ export default function DocumentLibraryPage() {
                             ↓ {tr('Download', 'İndir')}
                           </DownloadButton>
                           {doc.attempt_id && (
-                            <Link href={`/results/${doc.attempt_id}`} style={{ textDecoration: 'none' }}>
-                              <button style={{
-                                padding: '5px 12px',
-                                background: 'transparent', color: 'var(--ink-3)',
-                                border: '1px solid var(--line)',
-                                fontFamily: "'IBM Plex Mono', monospace", fontSize: 10,
-                                letterSpacing: '0.06em', cursor: 'pointer',
-                              }}>
-                                {tr('Report →', 'Rapor →')}
-                              </button>
+                            <Link href={`/results/${doc.attempt_id}`} style={{
+                              padding: '5px 12px',
+                              background: 'transparent', color: 'var(--ink-3)',
+                              border: '1px solid var(--line)',
+                              fontFamily: "'IBM Plex Mono', monospace", fontSize: 10,
+                              letterSpacing: '0.06em', cursor: 'pointer',
+                              display: 'inline-block', textDecoration: 'none',
+                            }}>
+                              {tr('Report →', 'Rapor →')}
                             </Link>
                           )}
                           {doc.user === user?.id && (
