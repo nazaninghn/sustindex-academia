@@ -27,6 +27,7 @@ from elearning.models import Course, Lesson, LessonProgress
 from questionnaire.models import (
     ActionTask, Answer, Category, Question, QuestionnaireAttempt, Survey, UserDocument,
 )
+from sustindex.query import number_param
 from sustindex.spreadsheet import safe_cell
 from sustindex.text_search import match_text
 
@@ -502,10 +503,11 @@ def _attempt_queryset(request):
         cutoff = timezone.now() - datetime.timedelta(days=STALLED_AFTER_DAYS)
         qs = qs.filter(is_completed=False).filter(
             Q(last_answer__lt=cutoff) | Q(last_answer__isnull=True, started_at__lt=cutoff))
-    if (p.get('survey') or '').isdigit():
-        qs = qs.filter(survey_id=int(p['survey']))
-    if (p.get('user') or '').isdigit():
-        qs = qs.filter(user_id=int(p['user']))
+    survey_id, user_id = number_param(request, 'survey'), number_param(request, 'user')
+    if survey_id is not None:
+        qs = qs.filter(survey_id=survey_id)
+    if user_id is not None:
+        qs = qs.filter(user_id=user_id)
     if p.get('grade') in GRADE_ORDER:
         qs = qs.filter(is_completed=True, overall_grade=p['grade'])
     if p.get('sector') in SECTOR_LABELS:

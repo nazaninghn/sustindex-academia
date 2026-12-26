@@ -1,5 +1,5 @@
 import logging
-from rest_framework import viewsets, status
+from rest_framework import mixins, viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, IsAdminUser
@@ -208,7 +208,14 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
         return file_download(self.get_object().attachment)
 
 
-class QuestionnaireAttemptViewSet(viewsets.ModelViewSet):
+class NoUpdateModelViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin,
+                           mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Records that are made, read and deleted, but not edited: PUT and PATCH answer 405."""
+
+
+class QuestionnaireAttemptViewSet(NoUpdateModelViewSet):
+    # Not editable: the owner stays the owner, and only `complete` finishes an
+    # assessment.  Bookmarks have their own action.
     # Fix BUG-07: .none() prevents unfiltered exposure if get_queryset() is bypassed
     # (schema generation, router introspection, etc.)
     queryset = QuestionnaireAttempt.objects.none()
@@ -739,6 +746,9 @@ class AnswerViewSet(viewsets.ModelViewSet):
         if attempt.is_completed:
             raise DRFValidationError({'detail': 'Cannot modify a completed attempt.'})
 
+        if serializer.validated_data['question'].survey_id != attempt.survey_id:
+            raise DRFValidationError({'question': ['This question is not part of the assessment.']})
+
         # Fix R6-08: derive question_id from validated_data instead of raw
         # request.data so we bypass the serializer's own validation (the
         # 'question' field is a PrimaryKeyRelatedField → already resolved to an
@@ -828,18 +838,23 @@ class AnswerViewSet(viewsets.ModelViewSet):
         The upsert logic in perform_create makes update/partial_update redundant,
         but we guard them anyway so the REST interface is consistent.
         """
-        instance = serializer.instance
-        if instance.attempt.is_completed:
-            from rest_framework.exceptions import PermissionDenied
-            raise PermissionDenied("Cannot modify answers on a completed attempt.")
-        # Ownership check — ensure the attempt belongs to the requesting user
-        if instance.attempt.user != self.request.user:
-            from rest_framework.exceptions import PermissionDenied
-            raise PermissionDenied("You do not own this answer.")
+        self._check_editable(serializer.instance)
         serializer.save()
 
+    def perform_destroy(self, instance):
+        self._check_editable(instance)
+        instance.delete()
 
-class UserDocumentViewSet(viewsets.ModelViewSet):
+    def _check_editable(self, answer):
+        """Staff see every answer, but only its owner changes it, and only until the assessment is completed."""
+        if answer.attempt.is_completed:
+            raise PermissionDenied("Cannot modify answers on a completed attempt.")
+        if answer.attempt.user_id != self.request.user.id:
+            raise PermissionDenied("You do not own this answer.")
+
+
+class UserDocumentViewSet(NoUpdateModelViewSet):
+    # Not editable: the checks of an upload would not see an exchanged file.
     # Fix HIGH: .none() prevents full data exposure during schema generation /
     # router introspection — same pattern as QuestionnaireAttemptViewSet & AnswerViewSet.
     queryset = UserDocument.objects.none()
@@ -945,12 +960,9 @@ class ActionTaskViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = ActionTask.objects.filter(user=self.request.user).select_related('attempt')
         # Optional filter: ?attempt=<id> to get tasks for a specific attempt
-        attempt_id = self.request.query_params.get('attempt')
-        if attempt_id:
-            try:
-                qs = qs.filter(attempt_id=int(attempt_id))
-            except (TypeError, ValueError):
-                pass
+        attempt_id = number_param(self.request, 'attempt')
+        if attempt_id is not None:
+            qs = qs.filter(attempt_id=attempt_id)
         # Optional filter: ?status=todo|in_progress|done|wont_do
         status_filter = self.request.query_params.get('status')
         if status_filter:

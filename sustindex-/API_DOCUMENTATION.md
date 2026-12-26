@@ -89,17 +89,22 @@ Authorization: Bearer your_access_token
 - `GET /api/v1/attempts/{id}/results/` - Get attempt results
 - `DELETE /api/v1/attempts/{id}/` - Delete one of your own attempts with its answers, notes, documents and files (action tasks stay). For someone else's attempt the answer is 404, for staff too: they delete it in the admin panel
 - `GET /api/v1/attempts/my_attempts/` - Get current user's attempts
+- `PATCH /api/v1/attempts/{id}/bookmarks/` - Save the questions flagged for review. Body: `{"bookmarked_questions": [1, 5]}`
+
+An attempt itself cannot be edited (`PUT` and `PATCH` answer 405): it stays with its owner, and only `complete/` finishes it.
 
 ### Answers
 - `GET /api/v1/answers/` - List user's answers
-- `POST /api/v1/answers/` - Submit answer
+- `POST /api/v1/answers/` - Submit answer, or replace the one given to this question before. The question must be part of the attempt's survey
 - `GET /api/v1/answers/{id}/` - Get answer details
-- `PUT /api/v1/answers/{id}/` - Update answer
+- `PUT /api/v1/answers/{id}/` - Update answer (its question stays the same)
 - `DELETE /api/v1/answers/{id}/` - Delete answer
+
+Only the owner changes or deletes an answer, and only until the attempt is completed (403 after that).
 
 ### Documents
 - `GET /api/v1/documents/` - List user's documents
-- `POST /api/v1/documents/` - Upload document
+- `POST /api/v1/documents/` - Upload document. It cannot be edited afterwards (`PUT` and `PATCH` answer 405): delete it and upload the right one
 - `GET /api/v1/documents/{id}/` - Get document details
 - `DELETE /api/v1/documents/{id}/` - Delete one of your own documents and its file (404 for someone else's, for staff too). The score of a completed attempt is calculated again without the document's bonus points
 

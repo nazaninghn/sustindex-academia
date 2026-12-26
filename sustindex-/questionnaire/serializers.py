@@ -1,6 +1,7 @@
 import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from django.db.models import BigIntegerField
 from rest_framework import serializers
 from .thresholds import normalise_number_input, within_limits
 from .models import (
@@ -542,9 +543,17 @@ class AnswerSerializer(RequestLanguageMixin, serializers.ModelSerializer):
         fields = ['id', 'question', 'question_text', 'choice', 'choice_text',
                   'choices', 'choices_display', 'text_answer', 'notes', 'not_applicable',
                   'numerical_value', 'answered_at', 'total_score', 'document_bonus', 'documents']
+        # Used to read and to change an answer (AnswerCreateSerializer makes one):
+        # it stays the answer to its question.
+        read_only_fields = ['question']
     
     def validate(self, data):
-        question = data.get('question') or getattr(self.instance, 'question', None)
+        question = self.instance.question
+        for field, chosen in (('choice', [data.get('choice')]), ('choices', data.get('choices') or [])):
+            if any(choice and choice.question_id != question.pk for choice in chosen):
+                raise serializers.ValidationError(
+                    {field: 'The selected choice does not belong to this question.'}
+                )
         reject_not_applicable(question, data.get('not_applicable'))
         reject_impossible_number(question, data)
         return data
@@ -561,7 +570,7 @@ class AnswerSerializer(RequestLanguageMixin, serializers.ModelSerializer):
 
 class AnswerCreateSerializer(serializers.ModelSerializer):
     choices_ids = serializers.ListField(
-        child=serializers.IntegerField(),
+        child=serializers.IntegerField(min_value=1, max_value=BigIntegerField.MAX_BIGINT),
         write_only=True,
         required=False,
     )
@@ -887,9 +896,19 @@ class QuestionnaireAttemptCreateSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
 
+class VisibleAttemptField(serializers.PrimaryKeyRelatedField):
+    """An assessment the user can open: their own, any for staff. The rest do not exist for them."""
+
+    def get_queryset(self):
+        user = self.context['request'].user
+        attempts = QuestionnaireAttempt.objects.all()
+        return attempts if user.is_staff else attempts.filter(user_id=user.pk)
+
+
 class ActionTaskSerializer(serializers.ModelSerializer):
     """CRUD serializer for user action plan tasks."""
     user = serializers.HiddenField(default=serializers.CurrentUserDefault())
+    attempt = VisibleAttemptField(required=False, allow_null=True)
 
     class Meta:
         model  = ActionTask

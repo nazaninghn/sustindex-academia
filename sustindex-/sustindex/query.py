@@ -1,3 +1,4 @@
+from django.db.models import BigIntegerField
 from rest_framework.exceptions import ValidationError
 
 
@@ -7,6 +8,9 @@ def number_param(request, name):
     if not value:
         return None
     try:
-        return int(value)
+        number = int(value)
     except ValueError:
+        number = None
+    if number is None or abs(number) > BigIntegerField.MAX_BIGINT:   # the database cannot look for a larger one
         raise ValidationError({name: 'A valid number is required.'})
+    return number
